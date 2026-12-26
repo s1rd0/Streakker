@@ -23,7 +23,14 @@
   Śledź nawyki offline lub zaloguj się e-mailem, aby synchronizować serie między urządzeniami.
 </p>
 
-[Pierwsze kroki](#pierwsze-kroki) · [Konto i synchronizacja](#konto-i-synchronizacja) · [Widżet](#widżet-na-ekranie-głównym) · [Haptyka](#haptyka) · [Budowanie aplikacji](#budowanie-aplikacji) · [Testy](#testy)
+<p align="center">
+  <a href="#pierwsze-kroki">Pierwsze kroki</a> ·
+  <a href="#konto-i-synchronizacja">Konto i synchronizacja</a> ·
+  <a href="#widżet-na-ekranie-głównym">Widżet</a> ·
+  <a href="#haptyka">Haptyka</a> ·
+  <a href="#budowanie-aplikacji">Budowanie aplikacji</a> ·
+  <a href="#testy">Testy</a>
+</p>
 
 ## Pierwsze kroki
 

@@ -23,7 +23,14 @@
   Track daily habits offline or sign in with email to sync across devices.
 </p>
 
-[Quick start](#quick-start) · [Accounts and sync](#accounts-and-sync) · [Home screen widget](#home-screen-widget) · [Haptics](#haptics) · [Build from source](#build-from-source) · [Tests](#tests)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#accounts-and-sync">Accounts and sync</a> ·
+  <a href="#home-screen-widget">Home screen widget</a> ·
+  <a href="#haptics">Haptics</a> ·
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="#tests">Tests</a>
+</p>
 
 ## Quick start
 
