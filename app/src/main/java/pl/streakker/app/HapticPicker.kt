@@ -1,7 +1,7 @@
 package pl.streakker.app
 
 import android.os.Build
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -26,7 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,47 +50,95 @@ internal fun HapticSettings(
     val lifecycle = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value
     val enabled = remember(lifecycle, engine) { engine.systemEnabled() }
     val active = tracker.haptics && engine.available && enabled
-    val effect = if (motion) Modifier.animateContentSize(spring(dampingRatio = .92f, stiffness = 510f)) else Modifier
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val angle by animateFloatAsState(if (expanded) 180f else 0f,
+        if (motion) tween(230) else snap(), label = "haptic disclosure")
+    val heading = if (expanded) "Zwiń ustawienia haptyki" else "Rozwiń ustawienia haptyki"
+    val state = if (expanded) "Rozwinięte" else "Zwinięte"
+    val summary = when {
+        !engine.available -> engine.profile
+        !enabled -> "Wibracje dotyku są wyłączone w systemie"
+        !tracker.haptics -> "Wyłączona"
+        else -> engine.profile
+    }
+    fun setOpen(open: Boolean) {
+        if (!open) engine.stopFlame()
+        expanded = open
+    }
 
-    Column(Modifier.fillMaxWidth().clip(card).background(Panel).then(effect)) {
-        SettingRow(Glyph.Haptic, "Haptyka",
-            if (!enabled && engine.available) "Wibracje dotyku są wyłączone w systemie" else engine.profile,
-            Modifier.touchSwitch(tracker.haptics, engine.available) { on ->
-                val next = tracker.copy(haptics = on)
-                save(next)
-                if (on) engine.play(Cue.Enable, next) else engine.stop()
-            },
-        ) { Toggle(tracker.haptics && engine.available, engine.available) }
-        if (active) {
-            StrengthSelector(tracker.intensity, motion) { intensity ->
-                val next = tracker.copy(intensity = intensity)
-                save(next)
-                engine.play(Cue.Tab, next.copy(interfaceHaptics = true))
-            }
-            FlameSample(tracker, engine, motion)
-        }
-        Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Line))
-        SettingRow(
-            Glyph.Play, "Próba płomienia", "Pełny gest bez zapisu w historii.",
-            Modifier.touchClick(card, cue = Cue.Open, onClick = preview),
-        ) { IconArt(Glyph.Right, Secondary, Modifier.size(20.dp)) }
-        if (active) {
-            Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Line))
-            SettingRow(Glyph.Wave, "Styl wibracji", tracker.hapticStyle.label,
-                Modifier.touchClick(card, cue = Cue.Open) { picker = true },
-            ) {
-                PulseArt(tracker.hapticStyle, tracker.intensity, Ember, null)
+    Column(Modifier.fillMaxWidth().clip(card).background(Panel)) {
+        // The disclosure and the switch have disjoint touch targets and accessibility actions.
+        Row(Modifier.fillMaxWidth().padding(end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).testTag("haptics-section")
+                .touchClick(card, cue = if (expanded) Cue.Close else Cue.Open, label = heading) { setOpen(!expanded) }
+                .semantics {
+                    stateDescription = state
+                    if (expanded) collapse { setOpen(false); true } else expand { setOpen(true); true }
+                }.padding(start = 18.dp, end = 8.dp, top = 18.dp, bottom = 18.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                IconArt(Glyph.Haptic, Ink, Modifier.size(24.dp))
                 Spacer(Modifier.width(14.dp))
-                IconArt(Glyph.Right, Secondary, Modifier.size(20.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Haptyka", Modifier.weight(1f, fill = false), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(6.dp))
+                        IconArt(Glyph.Down, Secondary, Modifier.size(20.dp).graphicsLayer { rotationZ = angle })
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(summary, fontSize = 13.sp, lineHeight = 19.sp, color = Secondary)
+                }
             }
-            Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Line))
-            SettingRow(Glyph.Finger, "Wibracje interfejsu", "Zakładki, przyciski i przełączniki",
-                Modifier.touchSwitch(tracker.interfaceHaptics) { on ->
-                    val next = tracker.copy(interfaceHaptics = on)
+            Box(Modifier.size(60.dp, 54.dp).testTag("haptics-switch")
+                .semantics { contentDescription = "Wibracje w aplikacji" }
+                .touchSwitch(tracker.haptics && engine.available, engine.available) { on ->
+                    val next = tracker.copy(haptics = on)
                     save(next)
                     if (on) engine.play(Cue.Enable, next) else engine.stop()
-                },
-            ) { Toggle(tracker.interfaceHaptics) }
+                }, contentAlignment = Alignment.Center) {
+                Toggle(tracker.haptics && engine.available, engine.available)
+            }
+        }
+        AnimatedVisibility(
+            visible = expanded,
+            enter = if (motion) expandVertically(tween(300), expandFrom = Alignment.Top) + fadeIn(tween(190, 45))
+                else EnterTransition.None,
+            exit = if (motion) shrinkVertically(tween(220), shrinkTowards = Alignment.Top) + fadeOut(tween(130))
+                else ExitTransition.None,
+        ) {
+            val resize = if (motion) Modifier.animateContentSize(tween(220)) else Modifier
+            Column(Modifier.fillMaxWidth().testTag("haptics-content").then(resize)) {
+                if (active) {
+                    StrengthSelector(tracker.intensity, motion) { intensity ->
+                        val next = tracker.copy(intensity = intensity)
+                        save(next)
+                        engine.play(Cue.Tab, next.copy(interfaceHaptics = true))
+                    }
+                    FlameSample(tracker, engine, motion)
+                }
+                Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Line))
+                SettingRow(
+                    Glyph.Play, "Próba płomienia", "Pełny gest bez zapisu w historii.",
+                    Modifier.touchClick(card, cue = Cue.Open, onClick = preview),
+                ) { IconArt(Glyph.Right, Secondary, Modifier.size(20.dp)) }
+                if (active) {
+                    Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Line))
+                    SettingRow(Glyph.Wave, "Styl wibracji", tracker.hapticStyle.label,
+                        Modifier.touchClick(card, cue = Cue.Open) { picker = true },
+                    ) {
+                        PulseArt(tracker.hapticStyle, tracker.intensity, Ember, null)
+                        Spacer(Modifier.width(14.dp))
+                        IconArt(Glyph.Right, Secondary, Modifier.size(20.dp))
+                    }
+                    Box(Modifier.padding(horizontal = 18.dp).fillMaxWidth().height(1.dp).background(Line))
+                    SettingRow(Glyph.Finger, "Wibracje interfejsu", "Zakładki, przyciski i przełączniki",
+                        Modifier.touchSwitch(tracker.interfaceHaptics) { on ->
+                            val next = tracker.copy(interfaceHaptics = on)
+                            save(next)
+                            if (on) engine.play(Cue.Enable, next) else engine.stop()
+                        },
+                    ) { Toggle(tracker.interfaceHaptics) }
+                }
+            }
         }
     }
     if (picker && active) {
