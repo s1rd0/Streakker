@@ -20,17 +20,27 @@ data class Habit(
         return count
     }
 
-    val best: Int
-        get() {
-            var best = 0
-            for (day in days) {
-                if (day.minusDays(1) in days) continue
-                var count = 1
-                while (day.plusDays(count.toLong()) in days) count++
-                best = maxOf(best, count)
+    internal inline fun forEachRun(through: LocalDate, visit: (LocalDate, Int) -> Unit) {
+        for (start in days) {
+            if (start > through || (start > LocalDate.MIN && start.minusDays(1) in days)) continue
+            var end = start
+            var count = 1
+            while (end < through) {
+                end = end.plusDays(1)
+                if (end !in days) break
+                count++
             }
-            return best
+            visit(start, count)
         }
+    }
+
+    fun record(through: LocalDate): Int {
+        var longest = 0
+        forEachRun(through) { _, length -> longest = maxOf(longest, length) }
+        return longest
+    }
+
+    val best: Int get() = record(LocalDate.MAX)
 }
 
 enum class Intensity(@get:StringRes val label: Int, val scale: Float) {

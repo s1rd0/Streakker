@@ -8,12 +8,12 @@
 <p align="center">
   <strong>Śledź codzienne nawyki na Androidzie</strong><br>
   Dodaj nawyk, np. <em>Czytanie</em>. Po lekturze przytrzymaj płomień przez <strong>5&nbsp;sekund</strong>, żeby zaliczyć dzień.<br>
-  Po tygodniu codziennego czytania licznik pokaże <strong>7 dni z rzędu</strong>.
+  Czytaj przez <strong>7 dni z rzędu</strong>, żeby zdobyć odznakę <a href="docs/guide.pl.md#osiągnięcia">Pierwszy tydzień</a>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk"><img src="https://img.shields.io/badge/Pobierz_APK-C0440B?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Pobierz APK Streakkera 1.8"></a><br>
-  <sub>Android 8.0+ · <a href="https://github.com/s1rd0/Streakker/releases/tag/v1.8">Wydanie v1.8</a></sub>
+  <a href="https://github.com/s1rd0/Streakker/releases/download/v1.9/Streakker-1.9.apk"><img src="https://img.shields.io/badge/Pobierz_APK-C0440B?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Pobierz APK Streakkera 1.9"></a><br>
+  <sub>Android 8.0+ · <a href="https://github.com/s1rd0/Streakker/releases/tag/v1.9">Wydanie v1.9</a></sub>
 </p>
 
 <p align="center">

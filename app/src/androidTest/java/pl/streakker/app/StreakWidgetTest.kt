@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.compose.ui.graphics.toArgb
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
@@ -38,24 +39,53 @@ class StreakWidgetTest {
         val habit = Habit("Spacer", "outside", setOf(day, day.minusDays(1)))
         val second = Habit("Rower", "bike", setOf(day.minusDays(1)))
         store.save(Tracker(listOf(habit, second)))
-        assertNull(visibleDays(context, day, name))
+        assertNull(visibleStreak(context, day, name))
         account.chooseGuest()
-        assertEquals(2, visibleDays(context, day, name))
-        assertEquals(2, visibleDays(context, day.plusDays(1), name))
-        assertEquals(0, visibleDays(context, day.plusDays(2), name))
+        assertEquals(WidgetStreak(2, false), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(2, false), visibleStreak(context, day.plusDays(1), name))
+        assertEquals(WidgetStreak(0, false), visibleStreak(context, day.plusDays(2), name))
         store.save(store.tracker.select(second.id))
-        assertEquals(1, visibleDays(context, day, name))
+        assertEquals(WidgetStreak(1, false), visibleStreak(context, day, name))
         store.save(store.tracker.mark(second.id, day))
-        assertEquals(2, visibleDays(context, day, name))
+        assertEquals(WidgetStreak(2, false), visibleStreak(context, day, name))
         account.save(Session(userId, "test@example.invalid", "no-access", "no-refresh", 2_000_000_000L))
-        assertNull(visibleDays(context, day, name))
+        assertNull(visibleStreak(context, day, name))
         val member = TrackerStore(context, "${name}_$userId", true)
         member.save(Tracker(listOf(Habit("Inna", "signed-in", (0L..13L).map(day::minusDays).toSet()))))
-        assertEquals(14, visibleDays(context, day, name))
+        assertEquals(WidgetStreak(14, false), visibleStreak(context, day, name))
         account.clear()
-        assertNull(visibleDays(context, day, name))
+        assertNull(visibleStreak(context, day, name))
         account.chooseGuest()
-        assertEquals(2, visibleDays(context, day, name))
+        assertEquals(WidgetStreak(2, false), visibleStreak(context, day, name))
+    }
+
+    @Test fun goldFollowsTheRecordAndProfileButRespectsMonochrome() = runBlocking {
+        reset()
+        val profile = SessionVault(context, name)
+        profile.chooseGuest()
+        val store = TrackerStore(context, name)
+        val habit = Habit("Czytanie", days = (0L..999L).map(day::minusDays).toSet())
+        val other = Habit("Spacer", days = setOf(day))
+        store.save(Tracker(listOf(habit, other)))
+        assertEquals(WidgetStreak(999, false), visibleStreak(context, day.minusDays(1), name))
+        assertEquals(WidgetStreak(1000, true), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(0, true), visibleStreak(context, day.plusDays(2), name))
+        store.save(store.tracker.select(other.id))
+        assertEquals(WidgetStreak(1, false), visibleStreak(context, day, name))
+        profile.clear()
+        assertNull(visibleStreak(context, day, name))
+
+        for (layout in IconLayout.entries) {
+            val mono = StreakIcon(context, true).render(layout, 1000, 392)
+            assertTrue(mono.sameAs(StreakIcon(context, true, true).render(layout, 1000, 392)))
+            val gold = StreakIcon(context, false, true).render(layout, 1000, 392)
+            assertFalse(gold.sameAs(StreakIcon(context, false).render(layout, 1000, 392)))
+            if (layout != IconLayout.Flame) {
+                assertTrue((0 until gold.width).any { x ->
+                    (0 until gold.height).any { y -> gold.getPixel(x, y) == Gold.toArgb() }
+                })
+            }
+        }
     }
 
     @Test fun allFourLauncherShapesInflateWithCorrectLabelAndNoHabitName() {

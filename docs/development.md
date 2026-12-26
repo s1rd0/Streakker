@@ -6,7 +6,7 @@
 
 ## Build from source
 
-The [Streakker 1.8 APK](https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.8) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
+The [Streakker 1.9 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9/Streakker-1.9.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
 
 1. Install JDK 17 or 21, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0.
 2. Set `ANDROID_HOME` or add `sdk.dir` to `local.properties` in the project root.
@@ -83,6 +83,7 @@ For the Android UI tests, connect a test device or emulator with vibration suppo
 
 On macOS or Linux, replace `.\gradlew.bat` with `./gradlew`.
 
+- **[Milestone tests](../app/src/test/java/pl/streakker/app/MilestonesTest.kt)** check unlock dates, missed days and merged histories. [Device tests](../app/src/androidTest/java/pl/streakker/app/MilestoneDeviceTest.kt) cover the golden counter, previews and restored badges.
 - **UI tests** use isolated test data. They cover widget resizing, profile counters, calendar gestures, tab switching, streak editing, haptic settings, and the flame preview. They also check color fill in both motion modes, early release, and duplicate check-ins.
 - **[First sign-in tests](../app/src/androidTest/java/pl/streakker/app/FirstHabitTest.kt)** cover naming a first streak, restoring a session with guest history, copying data only after confirmation, reconnecting after an interruption, and concurrent edits on another device. Sign-in tests also cover returning from the email app and entering an existing code. HTTP tests use a local server and send no email.
 - **[Database isolation tests](../supabase/tests/isolation.sql)** check permissions and revision handling in a transaction that rolls back at the end.

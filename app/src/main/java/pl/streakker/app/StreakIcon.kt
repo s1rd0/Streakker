@@ -3,11 +3,14 @@ package pl.streakker.app
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.text.TextPaint
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
@@ -36,11 +39,19 @@ internal fun iconLayout(width: Float, height: Float, hasSeries: Boolean): IconLa
 
 /** The same artwork is used by RemoteViews and the in-app preview. Only pixels
  * and an accessible day count are ever passed to the launcher. */
-internal class StreakIcon(private val context: Context, private val mono: Boolean) {
-    private val foreground = if (mono) 0xFF5E5E5E.toInt() else android.graphics.Color.WHITE
+internal class StreakIcon(private val context: Context, private val mono: Boolean, golden: Boolean = false) {
+    private val foreground = when {
+        mono -> 0xFF5E5E5E.toInt()
+        golden -> Gold.toArgb()
+        else -> android.graphics.Color.WHITE
+    }
     private val fire = requireNotNull(AppCompatResources.getDrawable(context, R.drawable.ic_fire)).mutate().apply {
         setBounds(0, 0, 108, 108)
         if (mono) setTint(foreground)
+        else if (golden) {
+            // Shift the two existing flame tones toward gold while keeping the core lighter.
+            colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setScale(1f, 1.65f, 1.65f, 1f) })
+        }
     }
     private val ink by lazy {
         TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {

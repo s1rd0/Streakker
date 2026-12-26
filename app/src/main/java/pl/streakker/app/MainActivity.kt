@@ -101,7 +101,7 @@ internal fun App(store: TrackerStore, account: AccountModel? = null) {
     TouchProvider(store.tracker) { TrackerPages(store, account) }
 }
 
-private enum class TrackerScreen { Tabs, Haptics, Preview }
+private enum class TrackerScreen { Tabs, Haptics, Preview, Achievements, BadgePreview }
 
 @Composable
 private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
@@ -116,6 +116,7 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
     var history by rememberSaveable { mutableStateOf(false) }
     var calendarHeld by remember { mutableStateOf(false) }
     var screen by rememberSaveable { mutableStateOf(TrackerScreen.Tabs) }
+    var trialBadge by rememberSaveable { mutableStateOf(Milestone.Spark) }
     val resumed = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value == Lifecycle.State.RESUMED
     val active = resumed && LocalWindowInfo.current.isWindowFocused
     val today = currentDay(active)
@@ -126,7 +127,11 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
     }
     fun back() {
         haptics.stopFlame()
-        screen = if (screen == TrackerScreen.Preview) TrackerScreen.Haptics else TrackerScreen.Tabs
+        screen = when (screen) {
+            TrackerScreen.Preview -> TrackerScreen.Haptics
+            TrackerScreen.BadgePreview -> TrackerScreen.Achievements
+            else -> TrackerScreen.Tabs
+        }
     }
     BackHandler(enabled = screen != TrackerScreen.Tabs) {
         touch.play(Cue.Close)
@@ -145,6 +150,14 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
             },
         ) { page ->
             when (page) {
+                TrackerScreen.Achievements -> screens.SaveableStateProvider("achievements") {
+                    AchievementPage(tracker.selected, today, preview = {
+                        trialBadge = it
+                        screen = TrackerScreen.BadgePreview
+                    }, close = ::back)
+                }
+                TrackerScreen.BadgePreview ->
+                    FirePreview(tracker, active && screen == page, motion, haptics, ::back, trialBadge)
                 TrackerScreen.Preview ->
                     FirePreview(tracker, active && screen == page, motion, haptics, ::back)
                 TrackerScreen.Haptics -> screens.SaveableStateProvider("haptics") {
@@ -163,10 +176,15 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
                                         habit = habit, today = today, active = active && stationary, motion = motion,
                                         tracker = tracker, haptics = haptics,
                                         openHistory = { history = true },
+                                        openAchievements = { screen = TrackerScreen.Achievements },
                                         onCalendarHold = { calendarHeld = it },
                                         selectHabit = { go(Tab.Habits) },
                                         complete = {
-                                            if (today == LocalDate.now()) update(store.tracker.mark(habit.id, today))
+                                            val before = store.tracker
+                                            if (today == LocalDate.now() && before.selectedId == habit.id) {
+                                                update(before.mark(habit.id, today))
+                                                before.selected.milestoneForCheckIn(today)
+                                            } else null
                                         },
                                     )
                                 }

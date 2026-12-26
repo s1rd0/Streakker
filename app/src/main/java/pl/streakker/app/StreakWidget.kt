@@ -26,7 +26,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal suspend fun visibleDays(context: Context, today: LocalDate, namespace: String = "streakker"): Int? {
+internal data class WidgetStreak(val days: Int, val golden: Boolean)
+
+internal fun Habit.widgetStreak(today: LocalDate) = WidgetStreak(
+    current(today), Honors.forRecord(record(today)).golden,
+)
+
+internal suspend fun visibleStreak(
+    context: Context, today: LocalDate, namespace: String = "streakker",
+): WidgetStreak? {
     val profile = SessionVault(context, namespace)
     val file = when {
         profile.isGuest -> namespace
@@ -34,7 +42,7 @@ internal suspend fun visibleDays(context: Context, today: LocalDate, namespace: 
         else -> return null
     }
     val local = TrackerStore(context, file)
-    return if (local.hasTracker) local.tracker.selected.current(today) else null
+    return if (local.hasTracker) local.tracker.selected.widgetStreak(today) else null
 }
 
 /** No recurring poll, network access or copy of account data in the launcher. */
@@ -93,11 +101,11 @@ class StreakWidget : AppWidgetProvider() {
                 return
             }
             // No session or unreadable local state must clear the previous account's count.
-            val days = runCatching { visibleDays(context, today) }.getOrNull()
-            val art = StreakIcon(context, monochrome(context))
+            val streak = runCatching { visibleStreak(context, today) }.getOrNull()
+            val art = StreakIcon(context, monochrome(context), golden = streak?.golden == true)
             for (id in ids) {
                 val options = manager.getAppWidgetOptions(id)
-                val view = views(context, options, days, art)
+                val view = views(context, options, streak?.days, art)
                 manager.updateAppWidget(id, view)
             }
             schedule(context, today.plusDays(1))

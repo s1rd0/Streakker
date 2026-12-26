@@ -18,6 +18,14 @@ Let go early or slide off the flame to cancel. To try the gesture without loggin
 
 You can log each habit once per day. At local midnight the flame turns gray. Your streak stays active until the end of the new day. If you miss a full day, the streak ends, but your calendar and personal best stay intact.
 
+## Achievements
+
+Tap the trophy on **Home** to see your badges and progress toward the next one. Each habit has 12 badges, from 3 to 2,000 days in a row. Past streaks count, and you keep earned badges even if you miss a day.
+
+Bronze laurels appear at **100 days** and turn silver at **365**. At **1,000 days**, the lit flame, counter, laurels and completed dates turn gold. The home screen widget turns gold too, unless you use monochrome. At **2,000 days**, a crown replaces the trophy.
+
+Tap any badge and choose **Try this milestone** to preview the effect without changing your history.
+
 ## Accounts and sync
 
 **Guest mode** saves your history on this device. Install updates over the existing app. Uninstalling or clearing app storage erases guest history and any unsynced changes.

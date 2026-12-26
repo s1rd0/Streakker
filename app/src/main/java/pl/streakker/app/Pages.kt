@@ -84,15 +84,18 @@ fun Series(tracker: Tracker, today: LocalDate, update: (Tracker) -> Unit, choose
             items(tracker.habits, key = { it.id }) { habit ->
                 val done = today in habit.days
                 val selected = habit.id == tracker.selectedId
+                val honors = remember(habit.days, today) { Honors.forRecord(habit.record(today)) }
+                val tint = if (honors.golden) Gold else Ember
                 Row(
                     Modifier.fillMaxWidth()
                         .touchClick(card, cue = Cue.Select, label = stringResource(R.string.open_streak)) { choose(habit.id) }
                         .clip(card).background(Panel)
-                        .then(if (selected) Modifier.border(1.dp, Color(0xFF57575D), card) else Modifier)
+                        .then(if (selected) Modifier.border(1.dp,
+                            if (honors.golden) Gold.copy(alpha = .62f) else Color(0xFF57575D), card) else Modifier)
                         .padding(16.dp, 18.dp, 8.dp, 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MiniFire(48, done)
+                    MiniFire(48, done, honors.golden)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(habit.name, fontSize = 17.sp, fontWeight = FontWeight.Bold,
@@ -100,7 +103,8 @@ fun Series(tracker: Tracker, today: LocalDate, update: (Tracker) -> Unit, choose
                         Spacer(Modifier.height(6.dp))
                         Text(stringResource(if (done) R.string.streak_done else R.string.streak_pending,
                             LocalResources.current.streakLength(habit.current(today))),
-                            color = if (done) Ember else Secondary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            color = if (done || honors.golden) tint else Secondary,
+                            fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
                     RoundButton(Glyph.More, stringResource(R.string.edit_named_streak, habit.name), { editing = habit.id }, color = Secondary)
                 }

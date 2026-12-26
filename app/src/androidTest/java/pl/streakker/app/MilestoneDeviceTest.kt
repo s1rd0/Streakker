@@ -1,0 +1,124 @@
+package pl.streakker.app
+
+import android.graphics.Color
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.LocalDate
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class MilestoneDeviceTest {
+    @get:Rule val ui = createAndroidComposeRule<ComponentActivity>()
+    private val today = LocalDate.now()
+    private val filename = "streakker-milestones-test"
+    private val store by lazy { TrackerStore(ui.activity, filename) }
+
+    @After fun reset() {
+        ui.activity.getSharedPreferences(filename, 0).edit().clear().commit()
+    }
+
+    private fun habit(n: Int, last: LocalDate = today, name: String = "Czytanie") =
+        Habit(name, days = (0L until n.toLong()).map(last::minusDays).toSet())
+
+    private fun open(vararg habits: Habit, language: String = "pl") {
+        store.save(Tracker(habits.toList(), haptics = false, reduceMotion = true))
+        ui.setContent { TestLocale(language) { App(store) } }
+        ui.onNodeWithTag("flame").assertIsDisplayed()
+    }
+
+    private fun finishHold() {
+        ui.onNodeWithTag("flame").performSemanticsAction(SemanticsActions.OnClick)
+        ui.mainClock.advanceTimeBy(5200)
+        ui.waitUntil(7500L) {
+            ui.onAllNodesWithTag("charge").fetchSemanticsNodes().isEmpty()
+        }
+        ui.waitForIdle()
+    }
+
+    private fun goldCounter(): Boolean {
+        val bitmap = ui.onNodeWithTag("count", useUnmergedTree = true).captureToImage().asAndroidBitmap()
+        var gold = 0
+        for (x in 0 until bitmap.width step 2) for (y in 0 until bitmap.height step 2) {
+            val p = bitmap.getPixel(x, y)
+            if (Color.red(p) > 205 && Color.green(p) > 132 && Color.blue(p) < 144) gold++
+        }
+        return gold > 15
+    }
+
+    @Test fun firstThousandUnlocksOnceAndStaysWithTheRightHabit() {
+        val reading = habit(999, today.minusDays(1))
+        val running = habit(7, name = "Bieganie")
+        open(reading, running)
+        assertFalse(goldCounter())
+        ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
+        finishHold()
+        ui.onNodeWithTag("new-badge").assertIsDisplayed()
+        ui.onNodeWithText("Złoty płomień").assertIsDisplayed()
+        ui.onNodeWithText("Dalej").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("1000 dni z rzędu").assertIsDisplayed()
+        ui.onNodeWithTag("flame").assertIsNotEnabled()
+        assertTrue(goldCounter())
+        ui.onNodeWithText("Serie").performClick()
+        ui.onNodeWithText("Bieganie").performClick()
+        assertFalse(goldCounter())
+        ui.onNodeWithText("Serie").performClick()
+        ui.onNodeWithText("Czytanie").performClick()
+        ui.onNodeWithTag("new-badge").assertDoesNotExist()
+        assertTrue(goldCounter())
+        assertEquals(1000, store.read().selected.best)
+        assertEquals(running, store.read().habits.last())
+    }
+
+    @Test fun previewIsIsolatedAndBackReturnsToTheCollection() {
+        open(habit(2))
+        val old = store.read()
+        ui.onNodeWithContentDescription("Osiągnięcia").performClick()
+        ui.onNodeWithTag("badge-total").assertTextEquals("0 / 12")
+        ui.onNodeWithTag("badge-1000").performScrollTo().performClick()
+        ui.onNodeWithText("Złoty płomień").assertIsDisplayed()
+        ui.onNodeWithText("Wypróbuj efekt").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
+        finishHold()
+        ui.onNodeWithTag("badge-preview").assertIsDisplayed()
+        ui.onNodeWithText("Nowa odznaka").assertDoesNotExist()
+        ui.onNodeWithTag("new-badge").assertDoesNotExist()
+        ui.onNodeWithText("Dalej").performScrollTo().performClick()
+        ui.onNodeWithText("Próba zakończona").assertIsDisplayed()
+        assertTrue(goldCounter())
+        ui.onNodeWithText("Spróbuj ponownie").performClick()
+        ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
+        assertFalse(goldCounter())
+        ui.onNodeWithContentDescription("Wróć do osiągnięć").performClick()
+        ui.onNodeWithTag("badge-total").assertTextEquals("0 / 12")
+        ui.onNodeWithContentDescription("Wróć na Start").performClick()
+        ui.onNodeWithContentDescription("2 dni z rzędu").assertIsDisplayed()
+        assertEquals(old, store.read())
+    }
+
+    @Test fun restoredAndSyncedAwardsAreImmediatelyAvailableWithoutReplaying() {
+        open(habit(365, today.minusDays(3), "Walking"), language = "en")
+        ui.onNodeWithContentDescription("No streak").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Achievements").performClick()
+        ui.onNodeWithTag("badge-total").assertTextEquals("8 / 12")
+        ui.onNodeWithTag("badge-365").performScrollTo().performClick()
+        ui.onNodeWithText("Silver laurels").assertIsDisplayed()
+        ui.onNodeWithText("Earned ", substring = true).assertIsDisplayed()
+        ui.onNodeWithContentDescription("Close").performClick()
+        val remote = store.tracker.selected.copy(days = habit(2000).days)
+        ui.runOnIdle { store.acknowledge(listOf(remote), store.tracker.withHabits(listOf(remote))) }
+        ui.onNodeWithTag("badge-total").assertTextEquals("12 / 12")
+        ui.onNodeWithText("All badges earned").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithContentDescription("Back to Home").performClick()
+        ui.onNodeWithContentDescription("2000 days in a row").assertIsDisplayed()
+        ui.onNodeWithTag("new-badge").assertDoesNotExist()
+        assertTrue(goldCounter())
+    }
+}

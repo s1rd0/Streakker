@@ -130,8 +130,10 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
     val locale = resources.calendarLocale
     val title = month.month.getDisplayName(FULL_STANDALONE, locale).replaceFirstChar { it.uppercase(locale) }
     val shift = month.atDay(1).dayOfWeek.value - 1
+    val best = remember(habit.days, today) { habit.record(today) }
+    val golden = Honors.forRecord(best).golden
     val summary = remember(habit, today) {
-        listOf(R.string.current_streak to habit.current(today), R.string.best_streak to habit.best,
+        listOf(R.string.current_streak to habit.current(today), R.string.best_streak to best,
             R.string.total_days to habit.days.size)
     }
     Sheet(habit.name, close) {
@@ -139,6 +141,7 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
             summary.forEach { (text, value) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(resources.dayCount(value), fontSize = fitLabel(17.sp, 23.dp), fontWeight = FontWeight.ExtraBold,
+                        color = if (golden && text == R.string.best_streak) Gold else Ink,
                         textAlign = TextAlign.Center)
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(text), fontSize = 12.sp, color = Secondary)
@@ -171,7 +174,7 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
                             val checked = date in habit.days
                             Box(Modifier.clearAndSetSemantics {
                                 contentDescription = resources.calendarDate(date, checked)
-                            }) { DateDot(n, checked, date == today, date > today) }
+                            }) { DateDot(n, checked, date == today, date > today, golden) }
                         }
                     }
                 }

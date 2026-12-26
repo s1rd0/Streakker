@@ -120,6 +120,38 @@
     <string name="name_example">Np. Czytanie</string>
     <string name="duplicate_name">Masz już serię o tej nazwie.</string>
 
+    <!-- Streak milestones -->
+    <string name="achievements">Osiągnięcia</string>
+    <string name="back_to_home">Wróć na Start</string>
+    <string name="back_to_achievements">Wróć do osiągnięć</string>
+    <string name="badge_next">Następna odznaka</string>
+    <string name="badges">Odznaki</string>
+    <string name="badges_all">Wszystkie odznaki zdobyte</string>
+    <string name="badge_locked">Do zdobycia</string>
+    <string name="badge_earned">Zdobyto %1$s</string>
+    <string name="badge_new">Nowa odznaka</string>
+    <string name="badge_remaining">Jeszcze %1$s</string>
+    <string name="badge_record">Rekord\u0020\u0020%1$s</string>
+    <string name="badge_preview">Wypróbuj efekt</string>
+    <string name="badge_preview_title">Próba · %1$s</string>
+    <string name="badge_continue">Dalej</string>
+    <string name="award_spark">Pierwsza iskra</string>
+    <string name="award_week">Pierwszy tydzień</string>
+    <string name="award_fortnight">Dwa tygodnie</string>
+    <string name="award_flame">Stały płomień</string>
+    <string name="award_fifty">Pół setki</string>
+    <string name="award_bronze">Brązowe laury</string>
+    <string name="award_double">Podwójna setka</string>
+    <string name="award_silver">Srebrne laury</string>
+    <string name="award_five_hundred">Pół tysiąca</string>
+    <string name="award_nova">Supernowa</string>
+    <string name="award_gold">Złoty płomień</string>
+    <string name="award_crown">Złota korona</string>
+    <string name="reward_bronze">Przy liczniku serii pojawiają się brązowe laury.</string>
+    <string name="reward_silver">Laury przy liczniku serii zmieniają się w srebrne.</string>
+    <string name="reward_gold">Płomień, licznik, laury i zaznaczone dni w kalendarzu zyskują złoty kolor.</string>
+    <string name="reward_crown">Na ekranie Start tej serii złota korona zastępuje puchar.</string>
+
     <!-- Calendar -->
     <string name="current_streak">Seria</string>
     <string name="best_streak">Rekord</string>

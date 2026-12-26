@@ -117,7 +117,7 @@ class FirstHabitTest {
         ui.onNodeWithTag("first-name").assertDoesNotExist()
         assertFalse(model.store.hasTracker)
         assertFalse(model.fromGuest)
-        assertNull(runBlocking { visibleDays(ui.activity, today, name) })
+        assertNull(runBlocking { visibleStreak(ui.activity, today, name) })
         assertEquals(0, api.writes)
 
         // Same state as an upgrade from 1.6 while the empty account was waiting for a name.
@@ -136,7 +136,7 @@ class FirstHabitTest {
         ui.onNodeWithText("Czytanie").assertIsDisplayed()
         ui.onNodeWithText("Dziś zaliczone").assertIsDisplayed()
         assertEquals(local.habits, api.row!!.habits)
-        assertEquals(2, runBlocking { visibleDays(ui.activity, today, name) })
+        assertEquals(WidgetStreak(2, false), runBlocking { visibleStreak(ui.activity, today, name) })
         assertEquals(local, model.guest.read())
         assertEquals(local, model.store.read())
         assertEquals(1, api.writes)

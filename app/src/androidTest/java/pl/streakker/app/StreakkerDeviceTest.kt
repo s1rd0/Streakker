@@ -75,7 +75,7 @@ class StreakkerDeviceTest {
         val today = LocalDate.now()
         val initial = store.tracker
         val bounds = ui.onNodeWithTag("flame").fetchSemanticsNode().boundsInWindow
-        for (n in listOf(0, 1, 2, 21, 101)) {
+        for (n in listOf(0, 1, 2, 21, 99, 100, 101, 365, 999, 1000, 2000, 8888)) {
             val days = (0 until n).map { today.minusDays(it.toLong()) }.toSet()
             ui.runOnIdle { store.save(initial.copy(habits = listOf(initial.selected.copy(days = days)))) }
             val caption = if (n == 1) "dzień z rzędu" else "dni z rzędu"
@@ -102,6 +102,27 @@ class StreakkerDeviceTest {
         ui.onNodeWithTag("flame").assertIsNotEnabled()
         assertEquals(setOf(LocalDate.now()), store.read().selected.days)
         assertEquals(1, store.read().selected.current(LocalDate.now()))
+    }
+
+    @Test fun firstBadgeNeedsAFullHoldAndCannotBeEarnedTwiceToday() {
+        val today = LocalDate.now()
+        val reading = Habit("Czytanie", days = setOf(today.minusDays(2), today.minusDays(1)))
+        ui.runOnIdle { store.save(Tracker(listOf(reading), haptics = false, reduceMotion = true)) }
+        ui.onNodeWithContentDescription("2 dni z rzędu").assertIsDisplayed()
+        holdFor(550)
+        ui.onNodeWithTag("new-badge").assertDoesNotExist()
+        assertEquals(reading, store.read().selected)
+        holdFor(5200)
+        ui.onNodeWithTag("new-badge").assertIsDisplayed()
+        ui.onNodeWithText("Pierwsza iskra").assertIsDisplayed()
+        ui.onNodeWithText("Dalej").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("3 dni z rzędu").assertIsDisplayed()
+        ui.onNodeWithTag("flame").assertIsNotEnabled()
+        ui.onNodeWithContentDescription("Osiągnięcia").performClick()
+        ui.onNodeWithTag("badge-total").assertTextEquals("1 / 12")
+        ui.onNodeWithContentDescription("Wróć na Start").performClick()
+        ui.onNodeWithTag("new-badge").assertDoesNotExist()
+        assertEquals(reading.days + today, store.read().selected.days)
     }
 
     @Test fun movingOutCancels() {

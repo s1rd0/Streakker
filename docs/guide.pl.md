@@ -18,6 +18,14 @@
 
 Każdy nawyk możesz zaliczyć raz dziennie. O północy według czasu telefonu płomień znów robi się szary. Masz czas do końca nowego dnia, żeby przedłużyć serię. Jeśli pominiesz cały dzień, seria się zakończy. Historia i rekord zostaną w aplikacji.
 
+## Osiągnięcia
+
+Dotknij pucharu na ekranie **Start**, żeby zobaczyć odznaki i postęp do kolejnej. Każdy nawyk ma 12 odznak za serie od 3 do 2000 dni. Liczą się też wcześniejsze serie. Zdobyte odznaki zostają po przerwie.
+
+Po **100 dniach** przy liczniku pojawiają się brązowe laury, a po **365** stają się srebrne. Po **1000 dniach** zapalony płomień, licznik, laury i zaznaczone dni w kalendarzu stają się złote. Złoto pojawia się też na widżecie, jeśli masz wyłączony tryb monochromatyczny. Po **2000 dniach** puchar zastępuje korona.
+
+Dotknij dowolnej odznaki i wybierz **Wypróbuj efekt**, żeby zobaczyć zmianę bez zapisywania dnia w historii.
+
 ## Konto i synchronizacja
 
 **Tryb gościa** zapisuje historię na tym urządzeniu. Aktualizację instaluj na obecnej wersji aplikacji. Odinstalowanie Streakkera lub wyczyszczenie jego danych usuwa historię gościa oraz zmiany, których aplikacja nie zdążyła zsynchronizować.
