@@ -1,6 +1,10 @@
 # Streakker 1.8
 
+[Pobierz APK / Download APK](https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk) · Android 8.0+ · [Informacje o wydaniu / Release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.8)
+
 Streakker to aplikacja na Androida do śledzenia codziennych nawyków. Działa po polsku i angielsku. Każda seria ma własny płomień, licznik, rekord i kalendarz. Tryb gościa działa offline. Opcjonalne konto e-mail pozwala synchronizować serie przez Supabase.
+
+Streakker tracks daily habits in English and Polish. Hold the flame for five seconds to log a day. Use guest mode offline or sign in with an email code to sync your streaks across devices.
 
 ![Sześć klatek animacji zapalania płomienia. Kolor wędruje od podstawy do czubka, a iskier stopniowo przybywa.](docs/plomien.webp)
 
@@ -19,7 +23,7 @@ W **Ustawienia → Język aplikacji** wybierz **Język telefonu**, **Polski** lu
 
 Wybór dotyczy tego urządzenia. Obejmuje ekrany aplikacji, kalendarz, komunikaty logowania i opisy dla czytnika ekranu, w tym opis licznika w widżecie. Nazwy serii zachowują pisownię nadaną przez użytkownika.
 
-Wiadomości z kodem mają osobne ustawienia po stronie Supabase. Dostępna jest [polska wersja szablonu](supabase/templates/code.html). W repozytorium jest również [angielski szablon](supabase/templates/code.en.html) z tematem `Your Streakker sign-in code`. Przełączenie języka aplikacji nie zmienia ustawień wysyłki.
+Przy pierwszym i każdym kolejnym logowaniu Supabase wysyła [wiadomość po angielsku](supabase/templates/code.en.html) z tematem `Your Streakker sign-in code`, niezależnie od języka aplikacji. [Polski szablon](supabase/templates/code.pl.html) jest dostępny dla osób konfigurujących własny serwer.
 
 Na Androidzie od wersji `13` język można też wybrać w [systemowych ustawieniach aplikacji](https://developer.android.com/guide/topics/resources/app-languages). Przy dodawaniu tekstów edytuj jednocześnie [zasoby angielskie](app/src/main/res/values/strings.xml) i [polskie](app/src/main/res/values-pl/strings.xml).
 
@@ -95,7 +99,7 @@ Jeśli odtwarzacz jest niedostępny, Streakker korzysta z [obwiedni Androida](ht
 
 1. Zastosuj [migrację SQL](supabase/migrations/20261226123500_streakker_sync.sql) w nowym projekcie.
 2. Włącz logowanie e-mailem, potwierdzanie adresu i możliwość rejestracji. Podłącz [własny SMTP](https://supabase.com/docs/guides/auth/auth-smtp) w **Authentication → Emails → SMTP Settings**. W nowych projektach Free [wymaga tego edycja szablonów](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier). Dla [Brevo](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP) użyj zweryfikowanego adresu nadawcy, nazwy `Streakker`, serwera `smtp-relay.brevo.com`, portu `587`, loginu SMTP z panelu Brevo i osobnego klucza SMTP w polu hasła.
-3. W **Authentication → Emails → Templates** umieść [treść wiadomości](supabase/templates/code.html) z polem `{{ .Token }}` w **Confirm signup** i **Magic link or OTP**. W obu ustaw temat „Twój kod do Streakker”. Sprawdź pierwsze logowanie oraz powrót na to samo konto po wylogowaniu. Szczegóły opisuje [dokumentacja kodów Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless).
+3. W **Authentication → Emails → Templates** umieść [treść wiadomości](supabase/templates/code.en.html) z polem `{{ .Token }}` w **Confirm signup** i **Magic link or OTP**. W obu ustaw temat `Your Streakker sign-in code`. Sprawdź pierwsze logowanie oraz powrót na to samo konto po wylogowaniu. Szczegóły opisuje [dokumentacja kodów Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless).
 4. Przy kompilowaniu ze źródeł ustaw `SUPABASE_URL` i `SUPABASE_PUBLISHABLE_KEY` w środowisku lub dodaj poniższe właściwości do lokalnego pliku `local.properties`. Bez nich kompilacja pozwala korzystać z trybu gościa.
 
 ```properties
