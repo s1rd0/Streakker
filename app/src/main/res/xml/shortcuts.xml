@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add-streak-widget"
+        android:icon="@drawable/ic_fire"
+        android:shortcutShortLabel="@string/add_counter"
+        android:shortcutLongLabel="@string/add_streak_counter">
+        <intent
+            android:action="pl.streakker.app.ADD_WIDGET"
+            android:targetPackage="pl.streakker.app"
+            android:targetClass="pl.streakker.app.MainActivity" />
+    </shortcut>
+</shortcuts>

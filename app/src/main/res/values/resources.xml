@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Streakker</string>
+    <string name="add_counter">Dodaj licznik</string>
+    <string name="add_streak_counter">Dodaj licznik serii</string>
+    <string name="widget_name">Ikona serii</string>
+    <string name="widget_description">Powiększ płomień, by zobaczyć liczbę dni wybranej serii.</string>
+    <color name="background">#0B0B0D</color>
+    <style name="Theme.Streakker" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">#FF813A</item>
+    </style>
+</resources>

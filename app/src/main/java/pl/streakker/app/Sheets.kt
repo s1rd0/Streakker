@@ -1,0 +1,181 @@
+package pl.streakker.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle.FULL_STANDALONE
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Sheet(title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Panel, contentColor = Ink, scrimColor = Color.Black.copy(alpha = .65f),
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+        dragHandle = { Box(Modifier.padding(top = 12.dp).size(40.dp,4.dp).background(Secondary.copy(.55f), CircleShape)) },
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(22.dp, 12.dp, 22.dp, 26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(title, fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp,
+                    letterSpacing = (-.7).sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                RoundButton(Glyph.Close, "Zamknij", onClose, background = Surface2)
+            }
+            Spacer(Modifier.height(16.dp))
+            ProvideTextStyle(TextStyle(fontFamily = Jakarta, color = Ink, fontSize = 15.sp)) { content() }
+        }
+    }
+}
+
+@Composable
+fun Action(label: String, enabled: Boolean = true, color: Color = Ink, onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().touchClick(enabled = enabled, light = true, cue = Cue.Confirm, onClick = onClick)
+            .background(if (enabled) color else Surface2, CircleShape).padding(16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (enabled) Background else Quiet, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+@Composable
+fun Editor(tracker: Tracker, existing: Habit?, save: (Tracker) -> Unit, close: () -> Unit) {
+    var name by rememberSaveable(existing?.id) { mutableStateOf(existing?.name.orEmpty()) }
+    var removing by rememberSaveable { mutableStateOf(false) }
+    val valid = tracker.validName(name, existing?.id)
+    val focus = remember { FocusRequester() }
+    val feedback = LocalTouch.current
+    fun submit() {
+        if (valid) save(tracker.saveName(name, existing?.id))
+    }
+    if (removing && existing != null) {
+        Sheet("Usunąć serię?", close) {
+            Text("Seria „${existing.name}” i wszystkie jej zapisane dni zostaną usunięte.",
+                modifier = Modifier.fillMaxWidth(), color = Secondary, lineHeight = 23.sp)
+            Spacer(Modifier.height(26.dp))
+            Action("Usuń serię", color = Alert) { save(tracker.remove(existing.id)) }
+            Text("Anuluj", color = Ink, fontWeight = FontWeight.Bold,
+                modifier = Modifier.touchClick(cue = Cue.Close) { removing = false }.padding(16.dp))
+        }
+        return
+    }
+    Sheet(if (existing == null) "Nowa seria" else "Edytuj serię", close) {
+        val duplicate = !valid && name.isNotBlank()
+        OutlinedTextField(
+            value = name, onValueChange = { if (it.length <= Tracker.NAME_LIMIT) name = it.replace('\n', ' ') },
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("habit-name"),
+            singleLine = true, isError = duplicate,
+            textStyle = TextStyle(fontFamily = Jakarta, fontSize = 17.sp, color = Ink),
+            placeholder = { Text("Np. Czytanie", color = Quiet, fontFamily = Jakarta) },
+            label = { Text("Nazwa serii", fontFamily = Jakarta) },
+            shape = RoundedCornerShape(18.dp),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = {
+                feedback.play(if (valid) Cue.Confirm else Cue.Warning)
+                submit()
+            }),
+            supportingText = {
+                Text(if (duplicate) "Masz już serię o tej nazwie." else "${name.length}/${Tracker.NAME_LIMIT}",
+                    color = if (duplicate) Alert else Quiet, fontFamily = Jakarta)
+            },
+        )
+        Spacer(Modifier.height(20.dp))
+        Action(if (existing == null) "Utwórz serię" else "Zapisz", valid) { submit() }
+        if (existing != null && tracker.habits.size > 1) {
+            Text("Usuń serię", color = Alert, fontWeight = FontWeight.Bold,
+                modifier = Modifier.touchClick(cue = Cue.Warning) { removing = true }.padding(16.dp))
+        }
+        LaunchedEffect(Unit) { if (existing == null) focus.requestFocus() }
+    }
+}
+
+@Composable
+fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
+    val now = YearMonth.from(today)
+    var offset by rememberSaveable { mutableIntStateOf(0) }
+    val month = now.minusMonths(offset.toLong())
+    val polish = Locale.forLanguageTag("pl")
+    val title = month.month.getDisplayName(FULL_STANDALONE, polish).replaceFirstChar { it.uppercase() }
+    val shift = month.atDay(1).dayOfWeek.value - 1
+    val summary = remember(habit, today) {
+        listOf("Seria" to habit.current(today), "Rekord" to habit.best, "Łącznie" to habit.days.size)
+    }
+    Sheet(habit.name, close) {
+        Row(Modifier.fillMaxWidth().background(Surface2, RoundedCornerShape(20.dp)).padding(vertical = 17.dp)) {
+            summary.forEach { (text, value) ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(dayCount(value), fontSize = fitLabel(17.sp, 23.dp), fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(4.dp))
+                    Text(text, fontSize = 12.sp, color = Secondary)
+                }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            RoundButton(Glyph.Left, "Poprzedni miesiąc", { offset++ }, background = Surface2)
+            Text("$title ${month.year}", fontSize = fitLabel(17.sp, 24.dp), fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            RoundButton(Glyph.Right, "Następny miesiąc", { offset-- }, enabled = offset > 0, background = Surface2)
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth()) {
+            weekLabels.forEach {
+                Box(Modifier.weight(1f).height(32.dp), contentAlignment = Alignment.Center) {
+                    Text(it, color = Quiet, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        repeat((shift + month.lengthOfMonth() + 6) / 7) { week ->
+            Row(Modifier.fillMaxWidth()) {
+                repeat(7) { index ->
+                    val n = 1 + week * 7 + index - shift
+                    Box(Modifier.weight(1f).height(43.dp), contentAlignment = Alignment.Center) {
+                        if (n in 1..month.lengthOfMonth()) {
+                            val date = month.atDay(n)
+                            val checked = date in habit.days
+                            Box(Modifier.clearAndSetSemantics {
+                                contentDescription = "$n $title" + if (checked) " zaliczono" else ""
+                            }) { DateDot(n, checked, date == today, date > today) }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(13.dp))
+        val count = habit.days.count { YearMonth.from(it) == month }
+        Text("W tym miesiącu zaliczono ${dayCount(count)}", color = Secondary, fontSize = 14.sp,
+            textAlign = TextAlign.Center)
+    }
+}
