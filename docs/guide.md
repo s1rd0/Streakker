@@ -1,0 +1,68 @@
+[Streakker](../README.md) · **English** | [Polski](guide.pl.md)
+
+# User guide
+
+## Quick start
+
+1. Swipe up on the welcome screen. Choose **Continue as a guest** or **Sign in with email**.
+2. Name your habit or pick a suggestion, then tap **Create streak**.
+3. On **Home**, hold the gray flame for **5 seconds**. When the bar fills, you can lift your finger. The flame turns orange and your count goes up when it lands.
+
+Let go early or slide off the flame to cancel. To try the gesture without logging a day, open **Settings → Haptics → Flame preview**.
+
+- **History** — Tap the calendar or a date on **Home**. Each habit has its own calendar and personal best.
+- **More habits** — Open **Streaks**. Tap `+` to add a habit or `…` to edit one.
+- **Language** — In **Settings → App language**, choose **System default**, **English** or **Polski**. Sign-in emails are always in English.
+
+### How days count
+
+You can log each habit once per day. At local midnight the flame turns gray. Your streak stays active until the end of the new day. If you miss a full day, the streak ends, but your calendar and personal best stay intact.
+
+## Accounts and sync
+
+**Guest mode** saves your history on this device. Install updates over the existing app. Uninstalling or clearing app storage erases guest history and any unsynced changes.
+
+To sync across devices, open **Settings → Guest mode → Sign in with email**. Enter the one-time code from your inbox.
+
+- **New account** — Check your email address and the preview, then tap **Save to account** to copy your guest streaks. Choose **Start a new streak** to keep them separate.
+- **Existing account** — Your synced streaks open automatically. To import guest data, use **Settings → Account → Copy guest streaks** and confirm with **Copy streaks**.
+
+Streakker combines completed dates for matching names. The original guest streaks remain on the device and can be edited separately.
+
+Open **Settings → Account** to check the sync status, select **Sync now** or sign out. The selected habit, motion preferences and haptic settings stay on this device.
+
+## Home screen widget
+
+1. Open **Settings → Streak widget**, or long-press the app icon and choose **Add streak counter**.
+2. Pick a color scheme, tap **Add to home screen** and confirm. You can also add it through **Widgets → Streakker → Streak widget** on your home screen.
+3. Long-press the widget and drag a corner or edge. Available sizes depend on the launcher.
+
+| Size | Layout |
+| --- | --- |
+| 1 × 1 | Flame only |
+| 2 × 1 | Counter beside the flame |
+| 1 × 2 | Counter below the flame |
+| 2 × 2 | Larger flame with the counter below |
+
+On ColorOS, resizing the app icon only changes the flame’s size. Use the widget to see the count.
+
+The widget follows the last habit you selected and hides its name. Tap it to open **Home**. Signing out clears the count. Overnight updates may wait until the phone wakes up.
+
+## Haptics
+
+Open **Settings → Haptics**. Choose a strength, then open **Haptic style** to compare samples for tabs, saving and ignition.
+
+| Style | What it feels like |
+| --- | --- |
+| System | Your phone chooses the feedback for buttons and tabs. On supported devices you can still adjust the flame’s strength. |
+| Crisp | One short, sharp click |
+| Bouncy | A tap with a lighter rebound |
+| Soft | A gradual rise and fade |
+| Deep | A low, heavy beat |
+| Pulsing | Two beats like a heartbeat |
+
+- **Flame preview** lets you try the full gesture from day 1 to day 2. Tap **Try again** to reset it. Your history stays unchanged.
+- **Interface haptics** controls feedback for buttons and tabs. Turn off **In-app haptics** to silence all vibration.
+- **Settings → Reduce motion** turns off sparks, swaying, jumps and tab animations. The flame still fills with color.
+
+[Build and test Streakker](development.md) · [How the flame and vibration work](development.md#flame-and-vibration)
