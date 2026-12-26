@@ -17,7 +17,9 @@ Streakker to aplikacja na Androida do śledzenia codziennych nawyków. Działa p
 
 W **Ustawienia → Język aplikacji** wybierz **Język telefonu**, **Polski** lub **English**. W angielskim interfejsie tę samą opcję znajdziesz w **Settings → App language**. Domyślnie Streakker korzysta z preferencji telefonu. Jeśli żaden z obsługiwanych języków nie pasuje, używa angielskiego.
 
-Wybór dotyczy tego urządzenia. Obejmuje ekrany aplikacji, kalendarz, komunikaty logowania i opisy dla czytnika ekranu, w tym opis licznika w widżecie. Nazwy serii zachowują pisownię nadaną przez użytkownika. Wiadomości z kodem korzystają z osobnych szablonów w Supabase.
+Wybór dotyczy tego urządzenia. Obejmuje ekrany aplikacji, kalendarz, komunikaty logowania i opisy dla czytnika ekranu, w tym opis licznika w widżecie. Nazwy serii zachowują pisownię nadaną przez użytkownika.
+
+Wiadomości z kodem mają osobne ustawienia po stronie Supabase. Dostępna jest [polska wersja szablonu](supabase/templates/code.html). W repozytorium jest również [angielski szablon](supabase/templates/code.en.html) z tematem `Your Streakker sign-in code`. Przełączenie języka aplikacji nie zmienia ustawień wysyłki.
 
 Na Androidzie od wersji `13` język można też wybrać w [systemowych ustawieniach aplikacji](https://developer.android.com/guide/topics/resources/app-languages). Przy dodawaniu tekstów edytuj jednocześnie [zasoby angielskie](app/src/main/res/values/strings.xml) i [polskie](app/src/main/res/values-pl/strings.xml).
 
