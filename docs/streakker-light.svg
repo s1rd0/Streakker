@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="name" width="520" height="365" viewBox="0 0 520 365">
+  <title id="name">Streakker</title>
+  <!-- Original mark from docs/flame.svg. Colors and sparks from FireArt and ChargeArt. -->
+  <defs>
+    <linearGradient id="fire" gradientUnits="userSpaceOnUse" x1="42.2" y1="24.6" x2="61.1" y2="83.4">
+      <stop stop-color="#FFAC32"/>
+      <stop offset=".4" stop-color="#FF7B1D"/>
+      <stop offset=".75" stop-color="#FF561C"/>
+      <stop offset="1" stop-color="#F13718"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="38.8" y1="42.5" x2="46.9" y2="81.7">
+      <stop stop-color="#FFB42C"/>
+      <stop offset=".5" stop-color="#FF7922"/>
+      <stop offset="1" stop-color="#FF541B"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="52" y1="52" x2="56" y2="82.5">
+      <stop stop-color="#FFF19A"/>
+      <stop offset=".47" stop-color="#FFDA4B"/>
+      <stop offset="1" stop-color="#FFAB26"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="0" y2="1">
+      <stop stop-color="#FFCC50" stop-opacity=".35"/>
+      <stop offset=".48" stop-color="#FFDD80" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#FFB033"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#FF640E" stop-opacity=".64"/>
+      <stop offset=".45" stop-color="#FF640E" stop-opacity=".31"/>
+      <stop offset=".72" stop-color="#FF640E" stop-opacity=".075"/>
+      <stop offset="1" stop-color="#FF640E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#FFCF5A" stop-opacity=".8"/>
+      <stop offset=".25" stop-color="#FF7628" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#FF7628" stop-opacity="0"/>
+    </radialGradient>
+    <g id="seed">
+      <circle r="4.7" fill="url(#aura)" opacity=".6"/>
+      <circle r="1"/>
+      <circle r=".49" fill="#FFF3B1" opacity=".8"/>
+    </g>
+    <g id="trail">
+      <path d="M0 0L0 4" stroke="#FD761B" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>
+      <use xlink:href="#seed"/>
+    </g>
+    <g id="star">
+      <circle r="2.4" fill="url(#aura)" opacity=".65"/>
+      <path d="M0-1.3C.19-.32.29-.2 1 0C.29.2.19.32 0 1.3C-.19.32-.29.2-1 0C-.29-.2-.19-.32 0-1.3Z"/>
+    </g>
+    <path id="flame" d="M53.8,82 C39.9,82 29.8,72.4 29.8,59.7 C29.8,50.7 34.6,42.6 39.9,39.4 C41.7,38.2 43.1,39.3 43.3,41.1 C43.6,44 44.6,46.2 46.6,47.9 C49.9,42.8 52,36.1 50.1,27.8 C49.5,25 51.4,23.5 54,24.7 C64.5,29.3 71,39.9 70.7,51.2 C72,50.4 73.1,48.5 73.7,47.1 C74.4,45.4 76.3,45.6 77,47.6 C83.6,64.7 73.7,82 53.8,82Z"/>
+    <clipPath id="inside"><use xlink:href="#flame"/></clipPath>
+    <!-- STREAKKER, outlined from the app's Plus Jakarta Sans ExtraBold (wght 800). -->
+    <path id="letter-S" d="M337 -12Q267 -12 205.5 13.5Q144 39 99.5 86Q55 133 33 197L160 254Q188 193 237.5 158Q287 123 347 123Q379 123 402 133Q425 143 438 160.5Q451 178 451 202Q451 228 435 246.5Q419 265 385 276L239 324Q150 353 105 406.5Q60 460 60 535Q60 601 92.5 651Q125 701 183.5 729Q242 757 318 757Q385 757 442 734Q499 711 540.5 669Q582 627 603 568L477 511Q456 563 414 592.5Q372 622 318 622Q287 622 263 612Q239 602 226 583.5Q213 565 213 541Q213 515 230 495.5Q247 476 281 465L424 419Q514 390 558.5 338Q603 286 603 211Q603 146 569 95.5Q535 45 475.5 16.5Q416 -12 337 -12Z"/>
+    <path id="letter-T" d="M200 0L200 610L11 610L11 745L541 745L541 610L355 610L355 0Z"/>
+    <path id="letter-R" d="M66 0L66 745L351 745Q428 745 487.5 718Q547 691 581 638Q615 585 615 507Q615 431 580 377.5Q545 324 486 297L656 0L482 0L298 329L398 270L221 270L221 0ZM221 405L352 405Q385 405 409 418Q433 431 446.5 454Q460 477 460 507Q460 538 446.5 561Q433 584 409 597Q385 610 352 610L221 610Z"/>
+    <path id="letter-E" d="M66 0L66 745L567 745L567 610L221 610L221 441L547 441L547 306L221 306L221 135L567 135L567 0Z"/>
+    <path id="letter-A" d="M11 0L263 745L469 745L721 0L552 0L502 152L229 152L179 0ZM272 287L459 287L345 639L387 639Z"/>
+    <path id="letter-K" d="M66 0L66 745L221 745L221 372L178 387L476 745L670 745L375 389L384 499L676 0L495 0L313 315L221 204L221 0Z"/>
+  </defs>
+  <g transform="translate(260 21) scale(.84) translate(-128 0)">
+    <ellipse cx="128" cy="151" rx="218" ry="172" fill="url(#halo)" opacity="0.44"/>
+    <ellipse cx="128" cy="271" rx="86" ry="10" fill="url(#halo)" opacity="0.22"/>
+    <use xlink:href="#seed" transform="translate(185.99 72.75) rotate(-40.8) scale(1.5)" fill="#FF7628" opacity="0.42"/>
+    <use xlink:href="#seed" transform="translate(50.7 53.52) rotate(27.4) scale(2.62)" fill="#FFB11D" opacity="0.49"/>
+    <use xlink:href="#seed" transform="translate(45.75 42.54) rotate(24.1) scale(1.68)" fill="#FA6C21" opacity="0.57"/>
+    <use xlink:href="#seed" transform="translate(83.24 59.32) rotate(31.1) scale(2.12)" fill="#FFB11D" opacity="0.21"/>
+    <use xlink:href="#trail" transform="translate(232.47 102.9) rotate(-32.9) scale(2.06)" fill="#FF7628" opacity="0.93"/>
+    <use xlink:href="#seed" transform="translate(58.46 50.87) rotate(28.5) scale(1.14)" fill="#FA6C21" opacity="0.27"/>
+    <use xlink:href="#star" transform="translate(226.51 71.35) rotate(8.6) scale(7.16)" fill="#FFA011" opacity="0.72"/>
+    <use xlink:href="#trail" transform="translate(30.19 85.64) rotate(41.6) scale(1.41)" fill="#FFB11D" opacity="0.97"/>
+    <use xlink:href="#seed" transform="translate(27.54 114.38) rotate(35.9) scale(1.63)" fill="#FF7628" opacity="0.8"/>
+    <use xlink:href="#trail" transform="translate(38.71 78.11) rotate(32.6) scale(3.29)" fill="#FA6C21" opacity="0.99"/>
+    <use xlink:href="#seed" transform="translate(236.34 139.33) rotate(-8.8) scale(1.67)" fill="#E47B0D" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(31.97 45.61) rotate(34.3) scale(2.74)" fill="#FFB11D" opacity="0.87"/>
+    <use xlink:href="#seed" transform="translate(12.76 116.65) rotate(2.5) scale(1.16)" fill="#FF7628" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(216.19 87.59) rotate(-39.1) scale(2.47)" fill="#FA6C21" opacity="0.92"/>
+    <use xlink:href="#trail" transform="translate(233.17 153.48) rotate(-19.8) scale(1.17)" fill="#E47B0D" opacity="1"/>
+    <use xlink:href="#star" transform="translate(6.92 115.87) rotate(-1.4) scale(7.21)" fill="#FFA011" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(17.2 93.58) rotate(5.2) scale(2.51)" fill="#FF7628" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(249.77 149.07) rotate(-14.4) scale(1.69)" fill="#FA6C21" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(8.81 169.64) rotate(15.7) scale(3.32)" fill="#E47B0D" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(10.01 129.3) rotate(2.6) scale(2.14)" fill="#FFB11D" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(16.38 142.91) rotate(2.9) scale(2.26)" fill="#FF7628" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(250.31 130.98) rotate(-5.7) scale(1.24)" fill="#FA6C21" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(0.83 127.39) rotate(20.5) scale(2.34)" fill="#E47B0D" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(237.46 150.69) rotate(12.7) scale(1.16)" fill="#FFB11D" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(11.12 157.64) rotate(13.9) scale(1.74)" fill="#FF7628" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(239.77 179.96) rotate(26.6) scale(2.52)" fill="#FA6C21" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(12.17 161.56) rotate(-13.7) scale(1.6)" fill="#E47B0D" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(237.74 166.25) rotate(5.5) scale(3.04)" fill="#FFB11D" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(0.85 173.63) rotate(-3.6) scale(2.75)" fill="#FF7628" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(234.97 195.47) rotate(26.3) scale(1.86)" fill="#FA6C21" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(12.51 163.29) rotate(-25.3) scale(1.25)" fill="#E47B0D" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(242.09 198.77) rotate(5.5) scale(2.45)" fill="#FFB11D" opacity="1"/>
+    <use xlink:href="#star" transform="translate(259.4 189.69) rotate(-13.2) scale(5.93)" fill="#FFA011" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(229.53 214.89) rotate(13.7) scale(1.74)" fill="#FA6C21" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(28.2 189.11) rotate(-45.3) scale(2.74)" fill="#E47B0D" opacity="0.84"/>
+    <use xlink:href="#seed" transform="translate(248.82 207.62) rotate(11.5) scale(1.49)" fill="#FFB11D" opacity="0.95"/>
+    <use xlink:href="#seed" transform="translate(228.63 210.66) rotate(50.1) scale(2.2)" fill="#FF7628" opacity="0.38"/>
+    <use xlink:href="#seed" transform="translate(21.79 178.63) rotate(-13) scale(3.04)" fill="#FA6C21" opacity="0.17"/>
+    <g transform="translate(128 261) scale(4.14) translate(-54 -82)">
+      <use xlink:href="#flame" fill="url(#fire)"/>
+      <g clip-path="url(#inside)">
+        <path fill="url(#edge)" d="M28 34H43.3V41.1C43.3 48.8 49.2 51.2 50.8 55.8C55.2 63.6 51.1 74.4 59 83H28Z"/>
+        <path fill="#000" opacity=".075" d="M29.8 60C33.6 76.3 45.4 79.9 54 79.9C68.5 79.9 77.5 67.2 79 56L82 85H28Z"/>
+      </g>
+      <path fill="#FFF" opacity=".36" d="M55.55 29.7C59.1 31.7 62.7 35.8 63.9 39.9C64.3 41.4 62.8 42 62.1 40.55C60.6 36.5 58 33.2 55.3 30.9C54.7 30.3 54.8 29.5 55.55 29.7Z"/>
+      <path fill="url(#gold)" d="M54,81.7 C43.5,81.7 38.7,70.5 45.4,62.2 C46.5,60.9 47.4,61.1 48,62.6 C48.7,64.2 49.8,65.6 51,66.1 C53.7,63 55.4,58.4 54.9,53.8 C54.8,52.4 56.3,51.9 57.4,52.9 C71.3,64.1 67.5,81.7 54,81.7Z"/>
+      <use xlink:href="#flame" fill="none" stroke="url(#rim)" stroke-width=".52"/>
+    </g>
+    <use xlink:href="#seed" transform="translate(211.31 86.76) rotate(-7.7) scale(1.18)" fill="#FFAA0C" opacity="0.65"/>
+    <use xlink:href="#seed" transform="translate(204.62 28.12) rotate(-6) scale(2.81)" fill="#FFAA0C" opacity="0.33"/>
+    <use xlink:href="#trail" transform="translate(215.51 116.69) rotate(-20.5) scale(2.3)" fill="#FFAA0C" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(215.62 127.78) rotate(-28.9) scale(1.72)" fill="#FFAA0C" opacity="0.97"/>
+    <use xlink:href="#seed" transform="translate(224.2 152.23) rotate(-18.9) scale(2.71)" fill="#FFAA0C" opacity="1"/>
+    <use xlink:href="#star" transform="translate(231.16 192.38) rotate(-9.1) scale(7.06)" fill="#FFA011" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(28.15 150.38) rotate(-20) scale(2.13)" fill="#FFAA0C" opacity="1"/>
+    <use xlink:href="#seed" transform="translate(38.48 165.85) rotate(-17.5) scale(1.14)" fill="#FFAA0C" opacity="1"/>
+    <use xlink:href="#trail" transform="translate(40.85 182.01) rotate(-6) scale(2.94)" fill="#FFAA0C" opacity="0.66"/>
+  </g>
+  <g fill="#0B0B0D" transform="translate(30.47 347.93) scale(0.0765212 -0.0765212)">
+    <use xlink:href="#letter-S" x="0"/>
+    <use xlink:href="#letter-T" x="667"/>
+    <use xlink:href="#letter-R" x="1239"/>
+    <use xlink:href="#letter-E" x="1926"/>
+    <use xlink:href="#letter-A" x="2535"/>
+    <use xlink:href="#letter-K" x="3287"/>
+    <use xlink:href="#letter-K" x="3994"/>
+    <use xlink:href="#letter-E" x="4701"/>
+    <use xlink:href="#letter-R" x="5310"/>
+  </g>
+</svg>

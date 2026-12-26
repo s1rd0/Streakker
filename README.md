@@ -1,6 +1,9 @@
-<h1 align="center">
-  <img src="docs/flame.svg" width="42" height="48" align="absmiddle" alt=""> Streakker
-</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/streakker-dark.svg">
+    <img src="docs/streakker-light.svg" width="460" alt="Streakker">
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk"><img src="https://img.shields.io/badge/Download-APK-CC4B0C" alt="Download the Streakker 1.8 APK"></a>
@@ -19,8 +22,6 @@
   Hold the flame for five seconds to log a day.<br>
   Track daily habits offline or sign in with email to sync across devices.
 </p>
-
-![Six stages of a five-second hold. Orange rises from the base of the gray flame to its tip as more sparks appear.](docs/plomien.webp)
 
 [Quick start](#quick-start) · [Accounts and sync](#accounts-and-sync) · [Home screen widget](#home-screen-widget) · [Haptics](#haptics) · [Build from source](#build-from-source) · [Tests](#tests)
 

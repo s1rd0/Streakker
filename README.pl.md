@@ -1,6 +1,9 @@
-<h1 align="center">
-  <img src="docs/flame.svg" width="42" height="48" align="absmiddle" alt=""> Streakker
-</h1>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/streakker-dark.svg">
+    <img src="docs/streakker-light.svg" width="460" alt="Streakker">
+  </picture>
+</p>
 
 <p align="center">
   <a href="https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk"><img src="https://img.shields.io/badge/Pobierz-APK-CC4B0C" alt="Pobierz APK Streakkera 1.8"></a>
@@ -19,8 +22,6 @@
   Przytrzymaj płomień przez pięć sekund, aby zaliczyć dzień.<br>
   Śledź nawyki offline lub zaloguj się e-mailem, aby synchronizować serie między urządzeniami.
 </p>
-
-![Sześć etapów rozpalania płomienia. Pomarańczowy kolor wędruje od podstawy do czubka, a iskier stopniowo przybywa.](docs/plomien.webp)
 
 [Pierwsze kroki](#pierwsze-kroki) · [Konto i synchronizacja](#konto-i-synchronizacja) · [Widżet](#widżet-na-ekranie-głównym) · [Haptyka](#haptyka) · [Budowanie aplikacji](#budowanie-aplikacji) · [Testy](#testy)
 
