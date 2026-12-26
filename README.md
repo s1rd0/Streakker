@@ -1,133 +1,216 @@
 # Streakker 1.8
 
-[Pobierz APK / Download APK](https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk) · Android 8.0+ · [Informacje o wydaniu / Release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.8)
+Track daily habits on Android. Hold the flame for five seconds to log a day. Each habit has its own flame, streak count, personal best, and calendar.
 
-Streakker to aplikacja na Androida do śledzenia codziennych nawyków. Działa po polsku i angielsku. Każda seria ma własny płomień, licznik, rekord i kalendarz. Tryb gościa działa offline. Opcjonalne konto e-mail pozwala synchronizować serie przez Supabase.
+[**Download Streakker 1.8 for Android**](https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk) · [Release notes and SHA-256](https://github.com/s1rd0/Streakker/releases/tag/v1.8)
 
-Streakker tracks daily habits in English and Polish. Hold the flame for five seconds to log a day. Use guest mode offline or sign in with an email code to sync your streaks across devices.
+Android 8.0 or later · English and Polish · Offline guest mode · Optional email sign-in and sync
 
-![Sześć klatek animacji zapalania płomienia. Kolor wędruje od podstawy do czubka, a iskier stopniowo przybywa.](docs/plomien.webp)
+![Six stages of a five-second hold. Orange rises from the base of the gray flame to its tip as more sparks appear.](docs/plomien.webp)
 
-## Pierwsze użycie
+[Quick start](#quick-start) · [Accounts and sync](#accounts-and-sync) · [Home screen widget](#home-screen-widget) · [Haptics](#haptics) · [Build from source](#build-from-source) · [Tests](#tests)
 
-1. Przesuń ekran w górę lub dotknij strzałki. Wybierz **Wejdź jako gość** lub **Zaloguj się e-mailem**.
-2. Jeśli masz już serię gościa i logujesz się na puste konto, wybierz **Zapisz na koncie**. Jeśli zaczynasz od zera, wpisz nazwę pierwszej serii lub wybierz podpowiedź i dotknij **Utwórz serię**. W zakładce **Serie** przycisk `…` otwiera edycję, a `+` dodaje kolejną serię.
-3. Na ekranie **Start** przytrzymaj szary płomień przez `5 s`. Pomarańczowy kolor wędruje od podstawy do czubka w rytmie paska. Jeśli puścisz wcześniej, wibracja ustanie od razu, a kolor i pasek szybko się cofną. Możesz natychmiast spróbować ponownie. Każde dotknięcie rozpoczyna pełne odliczanie. Zsunięcie palca, drugi dotyk i przełączenie aplikacji również przerywają gest.
-4. Gdy pasek się wypełni, możesz puścić palec. Dotknij kalendarza albo dat u góry ekranu, aby zobaczyć historię. Przytrzymanie kalendarza blokuje wyłącznie zmianę zakładki. Płomień i iskry nadal się poruszają.
-5. Zmieniaj zakładki stuknięciem, przeciągnięciem palca po dolnym pasku lub przesunięciem strony w bok. Na ekranie startowym zacznij przesuwanie poza płomieniem.
-6. Wybierz **Ustawienia → Haptyka → Próba płomienia**, aby sprawdzić przejście z `1` na `2` dni. **Spróbuj ponownie** przywraca w próbie dzień pierwszy. Próba nie zmienia historii ani nie trafia do chmury.
+## Quick start
 
-## Język aplikacji
+1. Swipe up or tap the arrow on the welcome screen. Choose **Continue as a guest** to keep your data on this device, or **Sign in with email** to sync across devices.
+2. To start a new streak, enter a name or pick a suggestion, then tap **Create streak**. If you already have guest streaks, you can [copy them to your account](#accounts-and-sync).
+3. On **Home**, hold the gray flame until the bar fills. The flame turns orange from the bottom up. Once the bar is full, lift your finger. The flame jumps and the counter updates when it lands.
+4. Tap the calendar or a date at the top of **Home** to see your history. Open **Streaks** and tap `+` to add another habit or `…` to edit one.
 
-W **Ustawienia → Język aplikacji** wybierz **Język telefonu**, **Polski** lub **English**. W angielskim interfejsie tę samą opcję znajdziesz w **Settings → App language**. Domyślnie Streakker korzysta z preferencji telefonu. Jeśli żaden z obsługiwanych języków nie pasuje, używa angielskiego.
+**Try it without logging a day.** Open **Settings → Haptics → Flame preview**. A full hold takes the preview from day 1 to day 2. Tap **Try again** to reset it. The preview works with haptics off and never changes your local or synced history.
 
-Wybór dotyczy tego urządzenia. Obejmuje ekrany aplikacji, kalendarz, komunikaty logowania i opisy dla czytnika ekranu, w tym opis licznika w widżecie. Nazwy serii zachowują pisownię nadaną przez użytkownika.
+### Gestures and daily counts
 
-Przy pierwszym i każdym kolejnym logowaniu Supabase wysyła [wiadomość po angielsku](supabase/templates/code.en.html) z tematem `Your Streakker sign-in code`, niezależnie od języka aplikacji. [Polski szablon](supabase/templates/code.pl.html) jest dostępny dla osób konfigurujących własny serwer.
+- **Cancel a hold.** Lift your finger early, slide off the flame, touch the screen with a second finger, or switch apps. Vibration stops immediately. The flame and bar rewind, and you can start a fresh five-second hold right away.
+- **Switch tabs.** Tap or drag along the bottom bar, or swipe sideways across the page. On **Home**, start the swipe outside the flame. Holding the calendar temporarily locks tab switching while the flame and sparks keep moving.
+- **Log once a day.** Each habit follows the phone’s local date. At midnight the flame turns gray and yesterday’s count stays visible. Miss a full day and **Home** shows **No streak**. Your history and personal best stay intact.
 
-Na Androidzie od wersji `13` język można też wybrać w [systemowych ustawieniach aplikacji](https://developer.android.com/guide/topics/resources/app-languages). Przy dodawaniu tekstów edytuj jednocześnie [zasoby angielskie](app/src/main/res/values/strings.xml) i [polskie](app/src/main/res/values-pl/strings.xml).
+### Language
 
-## Liczenie i zapis
+Go to **Settings → App language** and choose **System default**, **Polski**, or **English**. Streakker follows the phone’s language by default and falls back to English. On Android 13 and later, you can also use [Android’s per-app language settings](https://developer.android.com/guide/topics/resources/app-languages).
 
-Każdy nawyk można zaliczyć raz na lokalną datę telefonu. Po północy płomień ponownie jest szary, a wczorajsza seria nadal widoczna. Gdy brakuje zaliczenia przez cały dzień, na ekranie Start pojawia się „Brak serii”. Rekord i historia pozostają zapisane. Licznik pokazuje długość serii, np. „1 dzień z rzędu”, „2 dni z rzędu”, „21 dni z rzędu” i „101 dni z rzędu”.
+The choice applies to this device, including the calendar, sign-in messages, and screen reader descriptions for the app and widget. Streak names stay exactly as you entered them.
 
-**Gość** zachowuje lokalną historię z poprzednich wersji. Zainstaluj aktualizację na obecnej aplikacji, bez odinstalowywania. Tryb gościa nie kontaktuje się z serwerem. Usunięcie aplikacji albo wyczyszczenie jej danych usuwa lokalną historię i niezapisane w chmurze zmiany.
+Sign-in emails always use the subject `Your Streakker sign-in code` and the [English template](supabase/templates/code.en.html), both for new accounts and for returning users. A [Polish template](supabase/templates/code.pl.html) is available if you run your own Supabase project.
 
-**Konto** ma oddzielną historię. Wybierz **Ustawienia → Tryb gościa → Zaloguj się e-mailem** i wpisz kod z wiadomości. Aplikacja najpierw sprawdzi, czy na koncie są już serie.
+## Accounts and sync
 
-- Jeśli konto jest puste, a na telefonie masz serię gościa, zobaczysz jej nazwę i licznik. Sprawdź adres e-mail i dotknij **Zapisz na koncie**. Dopiero wtedy Streakker skopiuje wszystkie serie gościa wraz z historią. Na tym telefonie zachowa wybór aktywnej serii oraz ustawienia haptyki i ruchu. Oryginały pozostaną w trybie gościa jako niezależna kopia.
-- Jeśli wolisz osobną historię, wybierz **Zacznij z nową serią**. Strzałka wstecz z ekranu wyboru pozwala wrócić do trybu gościa bez kopiowania.
-- Jeśli konto ma już własne serie, aplikacja od razu je otworzy. W **Ustawienia → Konto → Skopiuj serie gościa** możesz później dołączyć dane z telefonu. Ta operacja łączy daty serii o tej samej nazwie i pozostawia oryginały w trybie gościa.
+**Guest mode** works offline and keeps your history on the device. To keep it when updating, install the new APK over the existing app. Uninstalling Streakker or clearing its storage removes guest history and any changes that have yet to sync.
 
-Jeśli wersja `1.6` po zalogowaniu pyta o nazwę pierwszej serii, zainstaluj aktualizację na obecnej aplikacji i ponownie otwórz Streakker z dostępem do internetu. Przy aktywnej sesji nie trzeba wpisywać kolejnego kodu. Jeśli nazwa została już zapisana, skorzystaj z opcji kopiowania w ustawieniach konta.
+**Signing in** opens a separate history. Go to **Settings → Guest mode → Sign in with email**, enter your address, and use the one-time code from your inbox. Streakker checks the account before asking you to create a streak.
 
-Zapis lokalny odbywa się natychmiast. Aplikacja synchronizuje nazwy i dni serii po zmianie, po powrocie do aplikacji, po odzyskaniu połączenia oraz co minutę, gdy jest na ekranie. Po pracy offline sprawdź stan w **Ustawienia → Konto**. Możesz tam także ponowić synchronizację albo wylogować to urządzenie. Wybór serii oraz ustawienia ruchu i haptyki pozostają lokalne.
-
-Serwer rozdziela dane kont przez RLS. Zapis sprawdza poprzednią rewizję dokumentu. Przy równoczesnej edycji aplikacja łączy zaliczone dni, respektuje usunięcia i przy dwóch zmianach tej samej nazwy zachowuje nazwę już zapisaną na serwerze. Tokeny sesji są szyfrowane kluczem z Android Keystore. Kod e-mail pozostaje tylko w pamięci na czas logowania.
-
-## Licznik na pulpicie
-
-Na Androidzie rozmiarem zwykłej ikony zarządza ekran główny. W ColorOS przeciągnięcie rogu samej ikony zmienia wielkość znaku. Do wyświetlania danych służy osobny [widżet Androida](https://developer.android.com/develop/ui/views/appwidgets/layouts).
-
-1. Przytrzymaj ikonę Streakkera i wybierz **Dodaj licznik serii**, jeśli launcher pokazuje skróty. Ten sam ekran otwiera **Ustawienia → Ikona serii**.
-2. Wybierz jasny wariant monochromatyczny lub pomarańczowy płomień na ciemnym tle. Dotknij **Dodaj na ekran główny** i potwierdź w systemie. Możesz też wybrać **Widżety → Streakker → Ikona serii** w menu pulpitu.
-3. Przytrzymaj nowy widżet i przeciągnij krawędź lub róg. W rozmiarze `1×1` widać sam płomień. W rozmiarze `2×1` licznik pojawia się obok, a przy `1×2` i `2×2` pod płomieniem. Dokładne wymiary pól i sposób zmiany rozmiaru zależą od launchera.
-
-Dotknięcie widżetu otwiera Start. Widżet śledzi ostatnio wybraną serię na urządzeniu. Nie pokazuje nazwy nawyku ani adresu konta. Wylogowanie usuwa liczbę. Odświeżanie reaguje na zmianę serii, zapis dnia, synchronizację, zmianę strefy i daty. Nocne odświeżenie nie wybudza telefonu i może się opóźnić, gdy urządzenie śpi.
-
-## Animacja i haptyka
-
-Płomień powstaje z animowanych krzywych Béziera rysowanych w Jetpack Compose. Podstawa nabiera koloru jako pierwsza. Żółty środek wyprzedza boczne języki ognia, a czubek rozświetla się tuż przed skokiem. W ciągu pięciu sekund pojawia się `168` iskier i siedem krótkich rozbłysków. Po puszczeniu palca iskry unoszą się dalej i gasną, a kolor cofa się w czasie do `330 ms`. Przerwanie nie zmienia historii serii.
-
-Na Androidzie `13` i nowszym przy włączonym przyspieszeniu sprzętowym [shader AGSL](https://developer.android.com/develop/ui/views/graphics/agsl/using-agsl) miesza szarość z kolorami rozpalonego płomienia. W pozostałych przypadkach aplikacja stosuje miękki gradient zgodny z [ograniczeniami starszych wersji Androida](https://developer.android.com/develop/ui/views/graphics/hardware-accel). **Ogranicz ruch** zachowuje płynne wypełnianie kolorem z równą krawędzią, wyłącza iskry, kołysanie, skok oraz animowane przejścia zakładek. Po przerwaniu gestu przywraca szarość od razu.
-
-Poruszanie palcem w obrębie płomienia zmienia kierunek jego końcówki i położenie refleksu. Karty i przyciski uginają się w miejscu dotyku. Siła reakcji uwzględnia nacisk, jeśli ekran udostępnia takie dane. Czas przytrzymania wynika z monotonicznego zegara systemu, niezależnie od częstotliwości odświeżania ekranu.
-
-Podczas gestu, zapłonu i zmiany karty aplikacja zgłasza [preferencję wysokiej częstotliwości odświeżania](https://developer.android.com/reference/kotlin/androidx/compose/ui/preferredFrameRate.modifier). System dobiera faktyczną częstotliwość. Po zakończeniu ruchu aplikacja wycofuje tę preferencję.
-
-Wybierz **Ustawienia → Haptyka**, aby otworzyć osobny ekran wibracji. Znajdziesz tam główny przełącznik, trzy poziomy siły oraz **Styl wibracji**. Pod listą stylów możesz porównać efekty zakładki, zapisu i zapłonu.
-
-Dotknij **Wibracje płomienia**, aby odtworzyć krótką próbkę. **Próba płomienia** pozwala przećwiczyć cały gest, również przy wyłączonych wibracjach. Po próbie przycisk Wstecz prowadzi do haptyki, a po kolejnym naciśnięciu do ustawień.
-
-| Styl | Charakter |
+| What you see | What to do |
 | --- | --- |
-| Systemowy | Reakcje interfejsu zgodne z ustawieniami telefonu. Siłę płomienia można regulować na urządzeniach, które na to pozwalają. |
-| Precyzyjny | Krótki, ostry impuls |
-| Sprężysty | Uderzenie z lżejszym odbiciem |
-| Miękki | Łagodne narastanie i wygaszenie |
-| Głęboki | Cięższe uderzenie z niższą ostrością |
-| Pulsujący | Dwa uderzenia w rytmie serca |
+| An empty account and existing guest streaks | Check the email address and the preview, then tap **Save to account** to copy every guest streak and its history. |
+| An empty account you want to keep separate | Choose **Start a new streak**. The back arrow returns to guest mode without copying anything. |
+| Streaks already on the account | Streakker opens them automatically. If there are guest changes to import, use **Settings → Account → Copy guest streaks** and confirm with **Copy streaks**. Streakker combines completed dates for matching names. |
 
-Na OPPO styl **Systemowy** przekazuje zdarzenia interfejsu do ColorOS przez [systemowy interfejs haptyki Androida](https://developer.android.com/develop/ui/views/haptics/haptics-apis). To telefon wybiera efekt dostępny w danej wersji O-Haptics. Streakker nie zmienia ustawień wibracji w systemie. Wyłącz **Wibracje interfejsu**, jeśli chcesz czuć tylko płomień i świadomie uruchamiane próbki. Główny przełącznik **Wibracje w aplikacji** wycisza także te efekty.
+Copying leaves the originals in guest mode. Changes to the account and to the guest copies are independent. The active streak, motion preferences, and haptic settings stay on this device.
 
-W czasie przytrzymania aplikacja odtwarza jeden przebieg. Puszczenie przed upływem `5 s` przerywa gest i wibrację. Po zaliczeniu, także gdy palec jest już podniesiony, sterowanie podąża za lotem ognia.
+**Upgrading from 1.6.** If the app asked you to name a first streak after signing in, install the update over the existing app and reopen it while online. An active session lets you continue without another code. If you already created a streak, use **Copy guest streaks** in account settings.
 
-| Czas od zaliczenia | Efekt |
+### When changes sync
+
+Streakker saves locally right away. While signed in, it syncs names and completed dates after edits, when you return to the app, when the connection comes back, and once a minute while the app is open. In **Settings → Account** you can check the status, tap **Sync now**, or **Sign out** on this device.
+
+Supabase uses row-level security to keep accounts separate. Each write checks the previous revision. If two devices edit the same history, Streakker combines completed dates and respects deletions. If both rename the same streak, the name already saved on the server wins.
+
+Streakker encrypts session tokens with a key from Android Keystore. It keeps the email code in memory only during sign-in.
+
+## Home screen widget
+
+On ColorOS, resizing the app icon changes the size of the flame. To see the day count, add the [Android widget](https://developer.android.com/develop/ui/views/appwidgets/layouts).
+
+1. Open **Settings → Streak widget**, or long-press the app icon and choose **Add streak counter**. Some launchers shorten the shortcut to **Add counter**.
+2. Choose **Monochrome** for a light background or turn it off for an orange flame on a dark background. Tap **Add to home screen** and confirm. You can also use **Widgets → Streakker → Streak widget** on your home screen.
+3. Long-press the widget and drag an edge or corner. The available sizes and handles depend on your launcher.
+
+| Size | Layout |
 | --- | --- |
-| `310 ms` | Wyskok i szczyt siły |
-| `660 ms` | Najlżejszy punkt lotu |
-| `1010 ms` | Ciężkie lądowanie i zmiana liczby dni |
-| `1250 ms` i `1360 ms` | Dwa krótkie kliknięcia podczas odbicia |
+| 1 × 1 | Flame only |
+| 2 × 1 | Counter beside the flame |
+| 1 × 2 | Counter below the flame |
+| 2 × 2 | Larger flame with the counter below |
 
-Gdy działa **Ogranicz ruch**, po przytrzymaniu pojawia się od razu nowy licznik z krótkim potwierdzeniem.
+Tap the widget to open **Home**. It follows the last streak selected on this device and hides the habit name and account address. Signing out clears the count.
 
-Na zgodnych OPPO z ColorOS aplikacja sprawdza dostępność odtwarzacza `HapticPlayer` i efektów `DynamicEffect`. Wysyła jeden wzór HE z krzywą siły i częstotliwości. To rozszerzenie producenta jest poza standardowym SDK Androida. Aktualizacja ColorOS może zmienić jego dostępność. Aplikacja nie zmienia ustawień telefonu i nie wymaga dodatkowych uprawnień.
+The widget updates when you change streaks, log a day, sync, or change the date or time zone. The overnight refresh can wait until the phone wakes up.
 
-Jeśli odtwarzacz jest niedostępny, Streakker korzysta z [obwiedni Androida](https://developer.android.com/develop/ui/views/haptics/custom-haptic-effects), [profilu częstotliwości](https://developer.android.com/reference/android/os/vibrator/VibratorFrequencyProfile) lub sterowania amplitudą, zależnie od sprzętu. Przy prostym sterowaniu włącz/wyłącz silnik pracuje ciągle do wyskoku, cichnie w locie i wraca na lądowanie oraz dwa kliknięcia. W tym przypadku style interfejsu różnią się czasem trwania i rytmem impulsów.
+## Haptics
 
-## Konfiguracja własnego projektu Supabase
+Open **Settings → Haptics**. Choose **Light**, **Medium**, or **Strong**, then open **Haptic style** to compare **Tab**, **Save**, and **Ignite** with the same settings.
 
-1. Zastosuj [migrację SQL](supabase/migrations/20261226123500_streakker_sync.sql) w nowym projekcie.
-2. Włącz logowanie e-mailem, potwierdzanie adresu i możliwość rejestracji. Podłącz [własny SMTP](https://supabase.com/docs/guides/auth/auth-smtp) w **Authentication → Emails → SMTP Settings**. W nowych projektach Free [wymaga tego edycja szablonów](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier). Dla [Brevo](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP) użyj zweryfikowanego adresu nadawcy, nazwy `Streakker`, serwera `smtp-relay.brevo.com`, portu `587`, loginu SMTP z panelu Brevo i osobnego klucza SMTP w polu hasła.
-3. W **Authentication → Emails → Templates** umieść [treść wiadomości](supabase/templates/code.en.html) z polem `{{ .Token }}` w **Confirm signup** i **Magic link or OTP**. W obu ustaw temat `Your Streakker sign-in code`. Sprawdź pierwsze logowanie oraz powrót na to samo konto po wylogowaniu. Szczegóły opisuje [dokumentacja kodów Supabase](https://supabase.com/docs/guides/auth/auth-email-passwordless).
-4. Przy kompilowaniu ze źródeł ustaw `SUPABASE_URL` i `SUPABASE_PUBLISHABLE_KEY` w środowisku lub dodaj poniższe właściwości do lokalnego pliku `local.properties`. Bez nich kompilacja pozwala korzystać z trybu gościa.
+| Style | What it feels like |
+| --- | --- |
+| System | Your phone chooses the feedback for buttons and tabs. On supported devices you can still adjust the flame’s strength. |
+| Crisp | One short, sharp click |
+| Bouncy | A tap with a lighter rebound |
+| Soft | A gradual rise and fade |
+| Deep | A low, heavy beat |
+| Pulsing | Two beats like a heartbeat |
 
-```properties
-supabase.url=https://IDENTYFIKATOR_PROJEKTU.supabase.co
-supabase.key=sb_publishable_KLUCZ_PUBLICZNY
-```
+Tap **Flame haptics** for a short sample or **Flame preview** for the full five-second gesture. From the preview, press **Back** once to return to haptics and once more to return to settings.
 
-W aplikacji używaj wyłącznie klucza publicznego. Klucze administracyjne, hasła i dane SMTP pozostają po stronie serwera. Archiwum źródłowe pomija `local.properties`.
+Turn off **Interface haptics** to keep feedback for the flame and samples only. Turn off **In-app haptics** to silence all vibration in Streakker.
 
-## Budowanie
+### How the flame feels
 
-Projekt wymaga JDK `17` lub `21`, Android SDK Platform `37.0` i Build Tools `36.0.0`. Wskaż katalog SDK w `local.properties` jako `sdk.dir` lub ustaw zmienną `ANDROID_HOME`. Wersję Gradle pobiera dołączony wrapper.
+The hold starts one continuous vibration. Lift your finger before five seconds to cancel it. Once the bar fills, the vibration follows the jump even if you have already lifted your finger.
+
+| Time after the bar fills | What happens |
+| --- | --- |
+| 310 ms | The flame takes off as vibration reaches its peak. |
+| 660 ms | At the top of the jump, the vibration feels lightest. |
+| 1,010 ms | The flame lands with a heavier beat and the counter changes. |
+| 1,250 ms and 1,360 ms | Two short taps confirm the check-in as the flame rebounds. |
+
+**Settings → Reduce motion** keeps a smooth, flat edge on the rising color and turns off sparks, swaying, jumps, and tab animations. Canceling a hold restores the gray flame immediately. Completing one updates the count right away with a short confirmation.
+
+<details>
+<summary>How Streakker adapts to your phone’s vibration motor</summary>
+
+On OPPO phones, the **System** style sends interface events through [Android’s haptics API](https://developer.android.com/develop/ui/views/haptics/haptics-apis). ColorOS selects the available O-Haptics effect. Streakker leaves system settings unchanged.
+
+For the flame, Streakker checks for `HapticPlayer` and `DynamicEffect` on compatible OPPO devices. These vendor extensions can play one HE pattern with changing strength and frequency. Availability can vary between ColorOS versions. No extra permissions are required.
+
+Depending on the hardware, the app can also use [Android vibration envelopes](https://developer.android.com/develop/ui/views/haptics/custom-haptic-effects), the motor’s [frequency profile](https://developer.android.com/reference/android/os/vibrator/VibratorFrequencyProfile), or amplitude control. On phones with only on/off control, the motor runs at a steady strength until takeoff, pauses during the jump, and resumes for the landing and two taps. Interface styles on these phones vary in duration and rhythm.
+
+</details>
+
+<details>
+<summary>How the flame animation works</summary>
+
+Jetpack Compose draws the flame with animated Bézier curves. The yellow center rises ahead of the orange edges. The tip lights up just before the jump. A full hold produces 168 sparks and seven brief flares, with more sparks appearing each second. If you release early, the remaining sparks drift upward and fade while the color recedes in under 330 ms.
+
+Moving your finger over the flame steers the tip and shifts the highlight. Cards and buttons respond at the point of contact and use pressure data when the screen provides it. A monotonic clock measures the hold independently of the display refresh rate.
+
+On Android 13 and later with hardware acceleration, an [AGSL shader](https://developer.android.com/develop/ui/views/graphics/agsl/using-agsl) blends gray into the flame colors. Other devices use a [compatible gradient](https://developer.android.com/develop/ui/views/graphics/hardware-accel). Streakker [requests a high refresh rate](https://developer.android.com/reference/kotlin/androidx/compose/ui/preferredFrameRate.modifier) during holds, ignition, and tab transitions. Android chooses the actual rate, and the request ends when the motion stops.
+
+</details>
+
+## Build from source
+
+The published APK includes email sign-in. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
+
+1. Install JDK 17 or 21, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0.
+2. Set `ANDROID_HOME` or add `sdk.dir` to `local.properties` in the project root.
+3. Run the included Gradle wrapper from the project root. It downloads the required Gradle version.
+
+**Windows PowerShell**
 
 ```powershell
 .\gradlew.bat assembleLocal
 ```
 
-Wynikiem jest `app/build/outputs/apk/local/app-local.apk` dla Androida `8.0` lub nowszego. Wariant `local` korzysta z optymalizacji R8 i lokalnego klucza deweloperskiego Androida. Do aktualizowania istniejącej instalacji z zachowaniem historii potrzebny jest ten sam klucz. Wariant `release` wymaga własnego podpisu przed dystrybucją.
+**macOS or Linux**
 
-## Testy
+```sh
+./gradlew assembleLocal
+```
+
+The installable APK is at `app/build/outputs/apk/local/app-local.apk`. The `local` variant uses R8 optimization and the development signing key on your computer. An in-place update requires the same key that signed the installed app. A new local build usually has a different key from the published APK. The `release` variant requires your own signing configuration before distribution.
+
+When adding interface text, update both the [English resources](app/src/main/res/values/strings.xml) and the [Polish resources](app/src/main/res/values-pl/strings.xml).
+
+## Configure your own Supabase project
+
+Skip this section if you use the published APK or only need guest mode.
+
+1. Apply the [sync migration](supabase/migrations/20261226123500_streakker_sync.sql) to a new Supabase project. The hosted Streakker project has used this migration since version 1.1.
+2. Enable email sign-in, new account registration, and email confirmation. In **Authentication → Emails → SMTP Settings**, connect a [custom SMTP provider](https://supabase.com/docs/guides/auth/auth-smtp). New projects on the Free plan [need custom SMTP to edit email templates](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier).
+3. In **Authentication → Emails → Templates**, update both **Confirm signup** and **Magic link or OTP**. Set the subject to `Your Streakker sign-in code` and paste the [English HTML](supabase/templates/code.en.html) into each template. Keep the `{{ .Token }}` placeholder so the email contains a [one-time code](https://supabase.com/docs/guides/auth/auth-email-passwordless).
+4. Set the `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` environment variables, or add the following entries to your local `local.properties` file. Replace both placeholders with values from your project.
+
+   ```properties
+   supabase.url=https://your-project-ref.supabase.co
+   supabase.key=sb_publishable_YOUR_PUBLIC_KEY
+   ```
+
+5. Build the app, sign in with a new address, sign out, then sign back in to check both email templates.
+
+Use only a publishable key in the Android app. Keep management tokens, administrative keys, and SMTP credentials out of the app and source control. Git ignores `local.properties`.
+
+### Brevo SMTP settings
+
+If you use [Brevo](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP), enter these values in Supabase.
+
+| Setting | Value |
+| --- | --- |
+| Sender | A [verified sender address](https://app.brevo.com/senders) and the name `Streakker` |
+| Host | `smtp-relay.brevo.com` |
+| Port | `587` |
+| Username | The **Login** value in the [Brevo SMTP panel](https://app.brevo.com/settings/keys/smtp). It can differ from the sender address. |
+| Password | A dedicated [Brevo SMTP key](https://help.brevo.com/hc/en-us/articles/7959631848850-Create-and-manage-your-SMTP-keys) |
+
+<details>
+<summary>Troubleshoot email delivery</summary>
+
+If Supabase accepts a request but the message never arrives, check the spam folder and the Brevo transactional email log. Brevo disables SMTP keys after 90 days without a successful send, even when **No expiration** is selected.
+
+If Brevo reports a blocked IP address, check [Security → Authorized IPs](https://app.brevo.com/security/authorised_ips). The connection originates from Supabase Auth. Check the key ID and request time in the Brevo notification before authorizing a verified source. Adding the address of your phone or computer will not help. Brevo shares its [IP allowlist](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security) across API and SMTP keys.
+
+</details>
+
+## Tests
+
+Run the unit tests and Android lint from the project root.
 
 ```powershell
 .\gradlew.bat testDebugUnitTest lintDebug
+```
+
+For the Android UI tests, connect a test device or emulator with vibration support and system haptics enabled.
+
+```powershell
 .\gradlew.bat connectedDebugAndroidTest
 ```
 
-Drugie polecenie wymaga emulatora lub urządzenia testowego z obsługą wibracji oraz włączoną haptyką systemową. Testy interfejsu używają oddzielnych danych. Obejmują zmianę rozmiaru widżetu, rozdzielenie liczników profili, blokadę gestów na kalendarzu przy trwającej animacji, wygląd licznika, wypełnianie płomienia kolorem w obu trybach ruchu, przerwanie gestu, blokadę po zaliczeniu, próbę płomienia, wybór haptyki, zmianę zakładek, nadawanie nazwy, powrót z poczty, logowanie wcześniej otrzymanym kodem i edycję serii.
+On macOS or Linux, replace `.\gradlew.bat` with `./gradlew`.
 
-[Testy pierwszego logowania](app/src/androidTest/java/pl/streakker/app/FirstHabitTest.kt) sprawdzają też wybór serii gościa po wznowieniu sesji, kopiowanie historii, brak zapisu bez potwierdzenia, wznowienie po utracie internetu i równoczesny zapis na drugim urządzeniu. Testy HTTP działają na serwerze lokalnym. Testy logowania nie wysyłają poczty. [Test izolacji kont](supabase/tests/isolation.sql) sprawdza uprawnienia i rewizje w transakcji zakończonej wycofaniem zmian.
+- **UI tests** use isolated test data. They cover widget resizing, profile counters, calendar gestures, tab switching, streak editing, haptic settings, and the flame preview. They also check color fill in both motion modes, early release, and duplicate check-ins.
+- **[First sign-in tests](app/src/androidTest/java/pl/streakker/app/FirstHabitTest.kt)** cover naming a first streak, restoring a session with guest history, copying data only after confirmation, reconnecting after an interruption, and concurrent edits on another device. Sign-in tests also cover returning from the email app and entering an existing code. HTTP tests use a local server and send no email.
+- **[Database isolation tests](supabase/tests/isolation.sql)** check permissions and revision handling in a transaction that rolls back at the end.
 
-Krój Plus Jakarta Sans jest dołączony na [licencji SIL OFL 1.1](app/src/main/assets/PlusJakartaSans-OFL.txt).
+## Typeface
+
+Streakker includes Plus Jakarta Sans under the [SIL Open Font License 1.1](app/src/main/assets/PlusJakartaSans-OFL.txt).
