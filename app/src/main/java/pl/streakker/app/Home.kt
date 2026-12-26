@@ -26,16 +26,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import java.time.LocalDate
-
-internal val weekLabels = listOf("Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd")
+import kotlinx.coroutines.delay
 
 @Composable
 fun MiniFire(height: Int, lit: Boolean = true) {
@@ -69,9 +70,9 @@ fun Home(
             ) {
                 MiniFire(35)
                 Spacer(Modifier.width(6.dp))
-                Text("Streakker", fontSize = 25.sp, letterSpacing = (-1.05).sp,
+                Text(stringResource(R.string.app_name), fontSize = 25.sp, letterSpacing = (-1.05).sp,
                     fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f), maxLines = 1)
-                RoundButton(Glyph.Calendar, "Historia serii", openHistory,
+                RoundButton(Glyph.Calendar, stringResource(R.string.streak_history), openHistory,
                     modifier = Modifier.pointerInput(Unit) {
                         awaitEachGesture {
                             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -113,15 +114,19 @@ private fun Week(habit: Habit, today: LocalDate, open: () -> Unit) {
     val feedback = LocalTouch.current
     val monday = today.minusDays(today.dayOfWeek.value - 1L)
     val days = (0L..6L).map { monday.plusDays(it) }
-    val description = days.mapIndexed { i, day ->
-        "${weekLabels[i]} ${day.dayOfMonth}" + if (day in habit.days) " zaliczono" else ""
-    }.joinToString()
+    val resources = LocalResources.current
+    val weekLabels = stringArrayResource(R.array.weekdays)
+    val openCalendar = stringResource(R.string.calendar_open)
+    val description = days.joinToString { day ->
+        resources.calendarDate(day, day in habit.days)
+    }
+    val week = stringResource(R.string.current_week, description)
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(CircleShape)
-            .touchClick(cue = Cue.Open, label = "Otwórz kalendarz", onClick = open)
+            .touchClick(cue = Cue.Open, label = openCalendar, onClick = open)
             .clearAndSetSemantics {
-                contentDescription = "Bieżący tydzień. $description"
-                onClick("Otwórz kalendarz") {
+                contentDescription = week
+                onClick(openCalendar) {
                     feedback.play(Cue.Open)
                     open()
                     true
@@ -173,24 +178,18 @@ fun FirePreview(
         retry = done
     }
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(18.dp, 8.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RoundButton(Glyph.Left, "Wróć do ustawień", close, cue = Cue.Close)
-            Text("Próba płomienia", fontSize = 21.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(start = 12.dp))
-        }
+        DetailHeader(stringResource(R.string.flame_trial), stringResource(R.string.back_to_haptics), close)
         FireRitual(
-            Modifier.weight(1f).fillMaxWidth(), active, motion, haptics, tracker, "Próba",
+            Modifier.weight(1f).fillMaxWidth(), active, motion, haptics, tracker, stringResource(R.string.trial),
             selectHabit = {}, days = if (done) 2 else 1, done = done,
             complete = { done = true }, preview = true,
         )
         Box(Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
             if (retry) {
-                Text("Spróbuj ponownie", color = Background, fontWeight = FontWeight.Bold,
+                Text(stringResource(R.string.try_again), color = Background, fontWeight = FontWeight.Bold,
                     modifier = Modifier.touchClick(light = true) { done = false }.clip(CircleShape).background(Ink)
                         .padding(26.dp, 15.dp))
-            } else Text("Próba nie zmienia historii serii.", color = Secondary, fontSize = 14.sp)
+            } else Text(stringResource(R.string.trial_note), color = Secondary, fontSize = 14.sp)
         }
     }
 }
@@ -300,6 +299,7 @@ private fun FireRitual(
         val igniting by remember(ignition, done, motion) { derivedStateOf { burst() < 1f } }
         @Composable
         fun Fire() {
+            val resources = LocalResources.current
             Box(contentAlignment = Alignment.Center) {
                 Canvas(
                     Modifier.size(flameSize * (256f / 288f), flameSize)
@@ -307,14 +307,14 @@ private fun FireRitual(
                         .testTag("flame")
                         .semantics {
                             role = Role.Button
-                            contentDescription = "Płomień, $name"
-                            stateDescription = when {
-                                done -> "Dzień zaliczony"
-                                holding -> "Trwa odliczanie"
-                                else -> "Przytrzymaj przez 5 sekund"
-                            }
+                            contentDescription = resources.getString(R.string.flame_named, name)
+                            stateDescription = resources.getString(when {
+                                done -> R.string.day_complete
+                                holding -> R.string.countdown_active
+                                else -> R.string.hold_duration
+                            })
                             if (done) disabled()
-                            else onClick(if (holding) "Przerwij" else "Rozpocznij odliczanie") {
+                            else onClick(resources.getString(if (holding) R.string.stop_countdown else R.string.start_countdown)) {
                                 if (downAt >= 0L) abort()
                                 else if (begin(SystemClock.uptimeMillis())) accessibleHold = true
                                 true
@@ -378,7 +378,7 @@ private fun FireRitual(
                     alpha = 1f - flight
                     translationY = -size.height * .18f * flight
                 }.padding(horizontal = 24.dp).clip(CircleShape)
-                    .touchClick(cue = Cue.Tab, label = "Wybierz serię", onClick = selectHabit)
+                    .touchClick(cue = Cue.Tab, label = stringResource(R.string.choose_streak), onClick = selectHabit)
                     .padding(horizontal = 14.dp).heightIn(min = if (short) 32.dp else 44.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -395,6 +395,7 @@ private fun FireRitual(
             }
             val shown = if (done && !landed) (days - 1).coerceAtLeast(0) else days
             val empty = shown == 0
+            val resources = LocalResources.current
             val widthLimit = maxWidth.value * (if (horizontal) .095f else .17f)
             val change = Modifier.testTag("count").graphicsLayer {
                 val t = burst() * Ignition.DURATION - Ignition.LAND
@@ -409,7 +410,7 @@ private fun FireRitual(
             Box(
                 Modifier.clearAndSetSemantics {
                     liveRegion = LiveRegionMode.Polite
-                    contentDescription = streakLabel(shown)
+                    contentDescription = resources.streakLabel(shown)
                 },
                 contentAlignment = Alignment.Center,
             ) {
@@ -422,13 +423,13 @@ private fun FireRitual(
                         letterSpacing = (-numberSize * .055f).sp, maxLines = 1,
                         modifier = if (empty) Modifier else change,
                     )
-                    Text(if (empty) "\u00A0" else streakCaption(shown),
+                    Text(if (empty) "\u00A0" else resources.getQuantityString(R.plurals.streak_caption, shown),
                         fontSize = (if (short) 15 else 18).sp, fontWeight = FontWeight.Medium, color = Secondary)
                 }
                 if (empty) {
                     val emptySize = minOf(numberDp * .42f, 35f, widthLimit).coerceAtLeast(16f)
                     val size = with(LocalDensity.current) { emptySize.dp.toSp() }
-                    Text(NO_STREAK, modifier = change, color = Ink, fontSize = size, maxLines = 1,
+                    Text(stringResource(R.string.no_streak), modifier = change, color = Ink, fontSize = size, maxLines = 1,
                         fontWeight = FontWeight.Bold, letterSpacing = (-.03f * size.value).sp)
                 }
             }
@@ -445,7 +446,7 @@ private fun FireRitual(
                 ) {
                     IconArt(Glyph.Check, Ember, Modifier.size(19.dp))
                     Spacer(Modifier.width(7.dp))
-                    Text(if (preview) "Próba zakończona" else "Dziś zaliczone", color = Secondary,
+                    Text(if (preview) stringResource(R.string.trial_complete) else stringResource(R.string.done_today), color = Secondary,
                         fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
             }

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -74,12 +75,12 @@ private fun Restoring(model: AccountModel) {
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             MiniFire(76, true)
             if (failed) {
-                Text("Nie udało się pobrać serii z konta. Sprawdź połączenie z internetem i spróbuj ponownie.",
+                Text(stringResource(R.string.load_error),
                     color = Secondary, textAlign = TextAlign.Center, lineHeight = 23.sp)
-                EntryButton("Spróbuj ponownie", Glyph.Right, primary = true, onClick = model::requestSync)
-                EntryButton("Wróć do logowania", Glyph.Left, primary = false, onClick = model::logout)
+                EntryButton(stringResource(R.string.try_again), Glyph.Right, primary = true, onClick = model::requestSync)
+                EntryButton(stringResource(R.string.back_to_login), Glyph.Left, primary = false, onClick = model::logout)
             } else if (!model.isGuest) {
-                Text("Sprawdzam Twoje serie…", color = Secondary, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.checking_streaks), color = Secondary, textAlign = TextAlign.Center)
             }
         }
     }
@@ -163,14 +164,14 @@ private fun Login(model: AccountModel, motion: Boolean) {
     }
     BackHandler { back() }
     val title = when {
-        sent != null -> "Wpisz kod"
-        form -> "Zaloguj się"
-        else -> "Streakker"
+        sent != null -> stringResource(R.string.enter_code)
+        form -> stringResource(R.string.sign_in)
+        else -> stringResource(R.string.app_name)
     }
     val description = when {
-        sent != null -> "Kod z wiadomości na adres $sent"
-        form -> "Wpisz adres e-mail, żeby otrzymać lub potwierdzić kod."
-        else -> "Możesz zacząć bez konta. Zaloguj się, jeśli chcesz synchronizować serie."
+        sent != null -> stringResource(R.string.code_sent_to, sent)
+        form -> stringResource(R.string.email_explainer)
+        else -> stringResource(R.string.login_optional)
     }
     BoxWithConstraints(Modifier.fillMaxSize().background(Background)
         .windowInsetsPadding(WindowInsets.safeDrawing).imePadding().testTag("login")) {
@@ -184,14 +185,14 @@ private fun Login(model: AccountModel, motion: Boolean) {
             else -> minOf(height * .29f, maxWidth * .6f, 230.dp)
         }
         val textSize = fitLabel(if (form) 35.sp else 49.sp, minOf(maxWidth * .15f, if (form || short) 40.dp else 58.dp))
-        val captionText = if (short && !form) "Konto jest opcjonalne." else description
+        val captionText = if (short && !form) stringResource(R.string.optional_account) else description
         val scroll = rememberScrollState()
         LaunchedEffect(form, sent) { scroll.scrollTo(0) }
         Column(Modifier.align(Alignment.TopCenter).widthIn(max = 470.dp).fillMaxSize().verticalScroll(scroll)
             .padding(horizontal = 24.dp).heightIn(min = height),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().height(62.dp), contentAlignment = Alignment.CenterStart) {
-                RoundButton(Glyph.Left, "Wstecz", { back() }, cue = Cue.Close)
+                RoundButton(Glyph.Left, stringResource(R.string.back), { back() }, cue = Cue.Close)
             }
             Column(Modifier.fillMaxWidth().heightIn(min = (height - 62.dp).coerceAtLeast(0.dp))
                 .padding(bottom = if (short) 16.dp else 42.dp),
@@ -229,19 +230,19 @@ private fun Login(model: AccountModel, motion: Boolean) {
                     translationY = (1f - p) * 38.dp.toPx()
                 }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     model.error?.let {
-                        Text(it, color = Alert, textAlign = TextAlign.Center, fontSize = 14.sp, lineHeight = 21.sp,
+                        Text(stringResource(it), color = Alert, textAlign = TextAlign.Center, fontSize = 14.sp, lineHeight = 21.sp,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     }
                     if (!form) {
-                        EntryButton(if (model.fromGuest) "Wróć do trybu gościa" else "Wejdź jako gość",
+                        EntryButton(if (model.fromGuest) stringResource(R.string.back_to_guest) else stringResource(R.string.continue_guest),
                             Glyph.Account, primary = true, onClick = model::enterGuest)
-                        EntryButton("Zaloguj się e-mailem", Glyph.Email, primary = false) {
+                        EntryButton(stringResource(R.string.sign_in_email), Glyph.Email, primary = false) {
                             model.clearError()
                             form = true
                         }
                     } else {
                         val checking = sent != null
-                        val caption = if (checking) "Kod z wiadomości" else "Adres e-mail"
+                        val caption = if (checking) stringResource(R.string.email_code) else stringResource(R.string.email_address)
                         key(checking) {
                             OutlinedTextField(
                                 value = if (checking) code else email,
@@ -263,27 +264,27 @@ private fun Login(model: AccountModel, motion: Boolean) {
                             )
                         }
                         val button = when {
-                            checking -> "Zaloguj się"
-                            seconds > 0 -> "Wyślij kod za $seconds s"
-                            else -> "Wyślij kod"
+                            checking -> stringResource(R.string.sign_in)
+                            seconds > 0 -> stringResource(R.string.send_code_in, seconds)
+                            else -> stringResource(R.string.send_code)
                         }
                         EntryButton(button, if (checking) Glyph.Check else Glyph.Email,
                             primary = true, busy = model.busy, enabled = checking || seconds == 0) { submit() }
                         if (sent == null) {
-                            Text("Mam już kod", color = Ink, fontWeight = FontWeight.SemiBold,
+                            Text(stringResource(R.string.already_have_code), color = Ink, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.touchClick(enabled = !model.busy) {
                                     focus.clearFocus()
                                     model.useExistingCode(email)
                                 }.padding(16.dp, 13.dp))
                         } else {
-                            Text(if (seconds == 0) "Wyślij kod ponownie" else "Nowy kod za $seconds s",
+                            Text(if (seconds == 0) stringResource(R.string.resend_code) else stringResource(R.string.new_code_in, seconds),
                                 color = if (seconds == 0) Ink else Secondary, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.touchClick(enabled = seconds == 0 && !model.busy) {
                                         code = ""
                                         model.send(sent)
                                     }.padding(16.dp, 13.dp))
                         }
-                        EntryButton("Wejdź jako gość", Glyph.Account, primary = false, onClick = model::enterGuest)
+                        EntryButton(stringResource(R.string.continue_guest), Glyph.Account, primary = false, onClick = model::enterGuest)
                     }
                 }
             }

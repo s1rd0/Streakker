@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.text.TextPaint
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
@@ -37,7 +38,7 @@ internal fun iconLayout(width: Float, height: Float, hasSeries: Boolean): IconLa
  * and an accessible day count are ever passed to the launcher. */
 internal class StreakIcon(private val context: Context, private val mono: Boolean) {
     private val foreground = if (mono) 0xFF5E5E5E.toInt() else android.graphics.Color.WHITE
-    private val fire = requireNotNull(context.getDrawable(R.drawable.ic_fire)).mutate().apply {
+    private val fire = requireNotNull(AppCompatResources.getDrawable(context, R.drawable.ic_fire)).mutate().apply {
         setBounds(0, 0, 108, 108)
         if (mono) setTint(foreground)
     }

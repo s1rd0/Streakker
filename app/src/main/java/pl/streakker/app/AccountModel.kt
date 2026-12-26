@@ -3,6 +3,7 @@ package pl.streakker.app
 import android.app.Application
 import android.os.SystemClock
 import android.util.Patterns
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -11,18 +12,18 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.IOException
 
 internal enum class Stage { Restoring, Welcome, Login, GuestHabits, FirstHabit, Home }
-internal enum class SyncState(val label: String) {
-    Pending("Czeka na synchronizację"), Syncing("Synchronizacja…"), Synced("Zsynchronizowano"),
-    Offline("Brak połączenia. Serie są zapisane na telefonie."),
-    Problem("Nie udało się zsynchronizować. Zmiany zostają na telefonie."),
+internal enum class SyncState(@get:StringRes val label: Int) {
+    Pending(R.string.sync_pending), Syncing(R.string.sync_in_progress), Synced(R.string.sync_done),
+    Offline(R.string.sync_offline),
+    Problem(R.string.sync_failed),
 }
 
 internal class AccountModel(
@@ -60,7 +61,8 @@ internal class AccountModel(
     var retryAt by mutableLongStateOf(if (pendingAddress == null) 0L else
         saved.get<Long>("retryAt") ?: (requestedAt + 60_000L))
         private set
-    var error by mutableStateOf<String?>(null)
+    @get:StringRes
+    var error by mutableStateOf<Int?>(null)
         private set
     var busy by mutableStateOf(false)
         private set
@@ -205,7 +207,7 @@ internal class AccountModel(
 
     private fun expire() {
         leaveAccount()
-        error = "Sesja wygasła. Zaloguj się ponownie, aby otworzyć swoje serie."
+        error = R.string.expired_session
     }
 
     fun logout() {
@@ -303,19 +305,19 @@ internal class AccountModel(
                 throw e
             } catch (e: Exception) {
                 error = when {
-                    e is MissingConfig -> "Ta wersja aplikacji działa tylko w trybie gościa."
+                    e is MissingConfig -> R.string.guest_only
                     e is ApiFailure && e.status == 429 -> {
                         retryAt = SystemClock.elapsedRealtime() + 60_000
-                        "Osiągnięto limit prób. Spróbuj ponownie później."
+                        R.string.too_many_attempts
                     }
                     e is ApiFailure && verify && e.status in 400..499 ->
-                        "Kod jest błędny lub wygasł. Sprawdź wiadomość albo poproś o nowy kod."
+                        R.string.invalid_code
                     e is ApiFailure && e.code == "email_address_not_authorized" ->
-                        "Ten adres nie ma jeszcze dostępu do wysyłki kodów w projekcie."
-                    e is ApiFailure && e.code == "email_address_invalid" -> "Sprawdź adres e-mail."
-                    e is ApiFailure -> "Logowanie jest teraz niedostępne. Spróbuj później."
-                    e is IOException -> "Nie udało się połączyć. Sprawdź internet i spróbuj ponownie."
-                    else -> "Nie udało się zapisać sesji. Spróbuj ponownie."
+                        R.string.email_unauthorized
+                    e is ApiFailure && e.code == "email_address_invalid" -> R.string.check_email
+                    e is ApiFailure -> R.string.login_unavailable
+                    e is IOException -> R.string.connection_failed
+                    else -> R.string.session_storage_error
                 }
             } finally { busy = false }
         }
@@ -325,7 +327,7 @@ internal class AccountModel(
         if (!isGuest || stage != Stage.Login || busy) return null
         val address = raw.trim()
         if (address.length > 254 || !Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
-            error = "Wpisz poprawny adres e-mail."
+            error = R.string.enter_valid_email
             return null
         }
         return address
@@ -361,7 +363,7 @@ internal class AccountModel(
     fun confirm(code: String) {
         val address = sentTo ?: return
         if (!code.matches(Regex("[0-9]{6,10}"))) {
-            error = "Wpisz cały kod z wiadomości."
+            error = R.string.enter_full_code
             return
         }
         authenticate(verify = true) {

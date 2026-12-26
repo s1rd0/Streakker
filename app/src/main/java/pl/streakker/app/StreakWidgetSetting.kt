@@ -13,6 +13,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -22,7 +24,7 @@ import java.time.LocalDate
 internal fun StreakWidgetSetting(habit: Habit) {
     var show by rememberSaveable { mutableStateOf(false) }
     SettingRow(
-        Glyph.Widget, "Ikona serii", "Dodaj płomień z licznikiem dni na ekran główny.",
+        Glyph.Widget, stringResource(R.string.widget_name), stringResource(R.string.widget_summary),
         Modifier.touchClick(card, cue = Cue.Open) { show = true }.background(Panel, card),
     ) { IconArt(Glyph.Right, Secondary, Modifier.size(20.dp)) }
     if (show) StreakWidgetSheet(habit) { show = false }
@@ -34,10 +36,11 @@ internal fun StreakWidgetSheet(habit: Habit, dismiss: () -> Unit) {
     val manager = remember(context) { AppWidgetManager.getInstance(context) }
     var manual by remember { mutableStateOf(manager?.isRequestPinAppWidgetSupported != true) }
     val days = habit.current(LocalDate.now())
+    val length = LocalResources.current.streakLength(days)
     var monochrome by remember { mutableStateOf(StreakWidget.monochrome(context)) }
     val art = remember(context, monochrome) { StreakIcon(context, monochrome) }
     val feedback = LocalTouch.current
-    Sheet("Ikona serii", dismiss) {
+    Sheet(stringResource(R.string.widget_name), dismiss) {
         @Composable
         fun IconPreview(layout: IconLayout, label: String) {
             val side = if (layout == IconLayout.Flame) 55.dp else 144.dp
@@ -46,31 +49,31 @@ internal fun StreakWidgetSheet(habit: Habit, dismiss: () -> Unit) {
         }
         Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                IconPreview(IconLayout.Flame, "1 × 1, sam płomień")
-                IconPreview(IconLayout.Wide, "2 × 1, ${streakLength(days)}")
+                IconPreview(IconLayout.Flame, stringResource(R.string.widget_flame_only))
+                IconPreview(IconLayout.Wide, "2 × 1, $length")
             }
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                IconPreview(IconLayout.Tall, "1 × 2, ${streakLength(days)}")
-                IconPreview(IconLayout.Square, "2 × 2, ${streakLength(days)}")
+                IconPreview(IconLayout.Tall, "1 × 2, $length")
+                IconPreview(IconLayout.Square, "2 × 2, $length")
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text("Dodaj osobny widżet i powiększ go na pulpicie, aby zobaczyć liczbę dni z ekranu Start. Zwykła ikona zawsze pokazuje sam płomień.",
+        Text(stringResource(R.string.widget_guide),
             lineHeight = 22.sp, textAlign = TextAlign.Center, color = Secondary)
         Row(Modifier.fillMaxWidth().touchSwitch(monochrome) { on ->
             feedback.play(if (on) Cue.Enable else Cue.Disable)
             monochrome = on
             StreakWidget.monochrome(context, on)
         }.padding(vertical = 14.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Monochromatyczna", Modifier.weight(1f))
+            Text(stringResource(R.string.monochrome), Modifier.weight(1f))
             Toggle(monochrome)
         }
         Spacer(Modifier.height(6.dp))
         if (manual) {
-            Text("Na ekranie głównym zsuń dwa palce i wybierz Widżety → Streakker → Ikona serii.",
+            Text(stringResource(R.string.widget_manual),
                 textAlign = TextAlign.Center, lineHeight = 22.sp)
         } else {
-            Action("Dodaj na ekran główny") {
+            Action(stringResource(R.string.widget_add)) {
                 val opened = runCatching {
                     val extras = Bundle().apply {
                         putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,

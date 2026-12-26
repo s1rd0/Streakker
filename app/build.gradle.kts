@@ -22,12 +22,17 @@ android {
     namespace = "pl.streakker.app"
     compileSdk = 37
 
+    androidResources {
+        generateLocaleConfig = true
+        localeFilters += setOf("en", "pl")
+    }
+
     defaultConfig {
         applicationId = "pl.streakker.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.7"
+        versionCode = 10
+        versionName = "1.8"
         buildConfigField("String", "SUPABASE_URL", "\"$endpoint\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$publicKey\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -56,6 +61,7 @@ android {
 dependencies {
     val compose = platform("androidx.compose:compose-bom:2026.02.01")
     implementation(compose)
+    implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.activity:activity-compose:1.12.4")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

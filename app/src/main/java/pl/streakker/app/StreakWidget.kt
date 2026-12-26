@@ -12,18 +12,19 @@ import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
 import android.widget.RemoteViews
-import androidx.core.os.BundleCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.os.BundleCompat
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 internal suspend fun visibleDays(context: Context, today: LocalDate, namespace: String = "streakker"): Int? {
     val profile = SessionVault(context, namespace)
@@ -50,7 +51,8 @@ class StreakWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             NEXT_DAY, Intent.ACTION_DATE_CHANGED, Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> refresh(context, goAsync())
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_LOCALE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> refresh(context, goAsync())
             else -> super.onReceive(context, intent)
         }
     }
@@ -75,7 +77,7 @@ class StreakWidget : AppWidgetProvider() {
             scope.launch {
                 try {
                     // Serialize resizes and edits. Read the current profile inside the lock.
-                    updating.withLock { updateAll(app) }
+                    updating.withLock { updateAll(ContextCompat.getContextForLanguage(app)) }
                 } finally {
                     pending?.finish()
                 }
@@ -145,8 +147,8 @@ class StreakWidget : AppWidgetProvider() {
                 val layout = iconLayout(size.width, size.height, days != null)
                 val pixels = (maxOf(size.width, size.height) * display.density).roundToInt().coerceIn(80, limit)
                 val image = icon.render(layout, days, pixels)
-                val label = if (days == null || layout == IconLayout.Flame) "Streakker"
-                    else "Streakker, ${streakLabel(days)}"
+                val label = if (days == null || layout == IconLayout.Flame) context.getString(R.string.app_name)
+                    else context.getString(R.string.widget_label, context.resources.streakLabel(days))
                 val resource = if (labeled) R.layout.streak_widget_labeled else R.layout.streak_widget
                 return RemoteViews(context.packageName, resource).apply {
                     setImageViewBitmap(if (labeled) R.id.streak_mark else R.id.streak_icon, image)

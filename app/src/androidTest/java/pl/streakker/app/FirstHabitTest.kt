@@ -46,6 +46,7 @@ class FirstHabitTest {
             return true
         }
     }
+    private var language by mutableStateOf("pl")
     private var active by mutableStateOf<AccountModel?>(null)
     private val model get() = checkNotNull(active)
     private fun reset() {
@@ -57,7 +58,7 @@ class FirstHabitTest {
     @Before fun arrange() {
         reset()
         active = AccountModel(ui.activity.application, api, name, SavedStateHandle())
-        ui.setContent { StreakkerTheme { StreakkerRoot(model) } }
+        ui.setContent { TestLocale(language) { StreakkerRoot(model) } }
         ui.onNodeWithTag("swipe").performClick()
     }
     @After fun finish() {
@@ -85,6 +86,23 @@ class FirstHabitTest {
 
     private val today = LocalDate.now()
     private val reading = Habit("Czytanie", "book", setOf(today.minusDays(8), today.minusDays(1), today))
+
+    @Test fun englishGuestSetupPreservesTheChosenNameAfterChangingLanguage() {
+        ui.runOnIdle { language = "en" }
+        ui.onNodeWithText("Continue as a guest").performClick()
+        ui.onNodeWithText("Name your\nfirst streak").assertIsDisplayed()
+        ui.onNodeWithText("Create streak").assertIsNotEnabled()
+        ui.onNodeWithText("Reading").performClick()
+        ui.onNodeWithText("Create streak").performClick()
+        ui.onNodeWithText("Reading").assertIsDisplayed()
+        ui.onNodeWithContentDescription("No streak").assertIsDisplayed()
+        ui.runOnIdle { language = "pl" }
+        ui.onNodeWithText("Reading").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Brak serii").assertIsDisplayed()
+        assertEquals("Reading", model.guest.read().selected.name)
+        assertEquals(0, api.writes)
+        assertEquals(0, api.fetches)
+    }
 
     @Test fun existingGuestContinuesAfterLoginAndUpdateWithoutRenaming() {
         ui.onNodeWithText("Wejdź jako gość").performClick()

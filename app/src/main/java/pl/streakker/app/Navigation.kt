@@ -29,17 +29,18 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /** Taps, a drag on the bar and a swipe across the page share one continuous position.
  *  A direct Start ↔ Ustawienia tap moves only the two requested pages. */
@@ -218,6 +219,7 @@ private fun Navigation(selected: Tab, position: () -> Float, enabled: Boolean, s
                 }
             }) {
             for (tab in Tab.entries) {
+                val tabTitle = stringResource(tab.title)
                 val active = tab == focus
                 val tint by animateColorAsState(if (active) Color.White else Color(0xFFBEBEC1),
                     tween(if (motion) 150 else 0), label = "tab tint")
@@ -227,7 +229,7 @@ private fun Navigation(selected: Tab, position: () -> Float, enabled: Boolean, s
                     .selectable(selected = tab == selected, enabled = enabled, role = Role.Tab,
                         interactionSource = remember { MutableInteractionSource() }, indication = null) {
                         onSelect(tab, true)
-                    }.semantics { if (!showLabels) contentDescription = tab.title }
+                    }.semantics { if (!showLabels) contentDescription = tabTitle }
                     .heightIn(min = if (compact) 48.dp else 58.dp).padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     IconArt(tab.icon, tint, Modifier.size(if (compact) 21.dp else 25.dp).graphicsLayer {
@@ -243,7 +245,7 @@ private fun Navigation(selected: Tab, position: () -> Float, enabled: Boolean, s
                     }, active && tab == Tab.Home)
                     if (showLabels) {
                         Spacer(Modifier.height(3.dp))
-                        Text(tab.title, color = tint, fontSize = font, lineHeight = font * 1.27f,
+                        Text(tabTitle, color = tint, fontSize = font, lineHeight = font * 1.27f,
                             fontWeight = if (active) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1)
                     }
                 }

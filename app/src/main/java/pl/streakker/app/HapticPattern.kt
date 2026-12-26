@@ -1,14 +1,15 @@
 package pl.streakker.app
 
+import androidx.annotation.StringRes
 import kotlin.math.roundToInt
 
-enum class HapticStyle(val label: String, val description: String) {
-    System("Systemowy", "Dotyk dopasowany przez telefon"),
-    Crisp("Precyzyjny", "Krótki, wyraźny klik"),
-    Spring("Sprężysty", "Impuls i lekkie odbicie"),
-    Soft("Miękki", "Płynne narastanie i wygaszenie"),
-    Deep("Głęboki", "Niski, cięższy akcent"),
-    Pulse("Pulsujący", "Dwa uderzenia w rytmie serca"),
+enum class HapticStyle(@get:StringRes val label: Int, @get:StringRes val description: Int) {
+    System(R.string.style_system, R.string.style_system_description),
+    Crisp(R.string.style_crisp, R.string.style_crisp_description),
+    Spring(R.string.style_spring, R.string.style_spring_description),
+    Soft(R.string.style_soft, R.string.style_soft_description),
+    Deep(R.string.style_deep, R.string.style_deep_description),
+    Pulse(R.string.style_pulse, R.string.style_pulse_description),
 }
 
 internal enum class Cue {

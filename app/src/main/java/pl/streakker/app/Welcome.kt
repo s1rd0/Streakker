@@ -28,6 +28,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,9 +37,9 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import kotlin.math.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.math.*
 
 private val Tangerine = Color(0xFFFF8038)
 
@@ -151,7 +152,7 @@ internal fun Welcome(tracker: Tracker, motion: Boolean, open: () -> Unit) {
                     translationY = size.height * ((1f - slide) * .32f + .022f * drift - .07f * pull)
                 }) { art.mark(this, time.floatValue, motion, Tangerine) }
                 Spacer(Modifier.height(if (wide) 4.dp else 10.dp))
-                Text("Streakker", color = Background, fontWeight = FontWeight.ExtraBold, fontSize = word,
+                Text(stringResource(R.string.app_name), color = Background, fontWeight = FontWeight.ExtraBold, fontSize = word,
                     lineHeight = word * 1.18f, letterSpacing = word * -.06f, maxLines = 1,
                     modifier = Modifier.graphicsLayer {
                         val t = Ignition.ease(letter.value, .43f, .83f)
@@ -170,7 +171,7 @@ internal fun Welcome(tracker: Tracker, motion: Boolean, open: () -> Unit) {
                     translationY = 26.dp.toPx() * (1f - p)
                 }.clickable(
                     interactionSource = remember { MutableInteractionSource() }, indication = null,
-                    role = Role.Button, onClickLabel = "Pokaż ekran logowania", onClick = { settle(true) },
+                    role = Role.Button, onClickLabel = stringResource(R.string.show_login), onClick = { settle(true) },
                 ).testTag("swipe").padding(12.dp, 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -197,7 +198,7 @@ internal fun Welcome(tracker: Tracker, motion: Boolean, open: () -> Unit) {
                 }
                 Spacer(Modifier.height(12.dp))
                 val label = fitLabel(15.sp, minOf(20.dp, this@BoxWithConstraints.maxWidth / if (wide) 28 else 16))
-                Text("Przesuń w górę", fontSize = label, fontWeight = FontWeight.Bold, color = Background)
+                Text(stringResource(R.string.swipe_up), fontSize = label, fontWeight = FontWeight.Bold, color = Background)
             }
         }
         if (opening && motion) {

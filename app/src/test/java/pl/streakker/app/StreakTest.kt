@@ -5,17 +5,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StreakTest {
-    @Test fun polishCounterShowsDurationAndHasASeparateEmptyState() {
-        assertEquals("Brak serii", streakLabel(0))
-        assertEquals("Brak serii", streakLength(0))
-        assertEquals("0 dni", dayCount(0))
-        assertEquals("1 dzień z rzędu", streakLabel(1))
-        for (n in listOf(2, 5, 11, 12, 21, 22, 101, 111, 121, 1001, 9999)) {
-            assertEquals("$n dni z rzędu", streakLabel(n))
-            assertEquals("$n dni", streakLength(n))
-        }
-    }
-
     @Test fun delayedOrMisdatedDownCannotFinishTheGesture() {
         val now = 885_000L
         assertEquals(now - 8L, Hold.anchor(now - 8L, now))

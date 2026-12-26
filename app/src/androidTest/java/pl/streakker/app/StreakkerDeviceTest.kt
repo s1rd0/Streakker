@@ -28,7 +28,7 @@ class StreakkerDeviceTest {
     @Before fun arrange() {
         store = TrackerStore(ui.activity, "streakker-instrumented")
         store.save(Tracker(haptics = false, reduceMotion = true))
-        ui.setContent { StreakkerTheme { App(store) } }
+        ui.setContent { TestLocale("pl") { App(store) } }
         ui.onNodeWithTag("flame").assertIsDisplayed()
     }
 
@@ -183,44 +183,42 @@ class StreakkerDeviceTest {
         assertTrue(store.read().selected.days.isEmpty())
     }
 
-    @Test fun disclosureAndMasterSwitchAreIndependent() {
+    @Test fun hapticsHasItsOwnPageWithIndependentMasterSwitch() {
         ui.onNodeWithText("Ustawienia").performClick()
+        ui.onNodeWithTag("haptics-switch").assertDoesNotExist()
+        ui.onNodeWithText("Próba płomienia").assertDoesNotExist()
+        ui.onNodeWithTag("haptics-section").performTouchInput { click() }
+        ui.onNodeWithTag("haptics-page").assertIsDisplayed()
+        ui.onNodeWithTag("tab-bar").assertDoesNotExist()
+        ui.onNodeWithText("Ogranicz ruch").assertDoesNotExist()
         val toggle = ui.onNodeWithTag("haptics-switch")
-        val header = ui.onNodeWithTag("haptics-section")
-        val controls = ui.onNodeWithTag("haptics-content")
-        controls.assertDoesNotExist()
         toggle.assertIsOff().performClick()
-        toggle.assertIsOn()
-        controls.assertDoesNotExist()
-        header.performTouchInput { click() }
         ui.onNodeWithText("Mocna").assertIsDisplayed()
         ui.onNodeWithTag("flame-sample").assertIsDisplayed()
         toggle.assertIsOn().performTouchInput { click() }
         toggle.assertIsOff()
         ui.onNodeWithTag("flame-sample").assertDoesNotExist()
         ui.onNodeWithText("Próba płomienia").assertIsDisplayed()
-        header.performSemanticsAction(SemanticsActions.Collapse)
-        controls.assertDoesNotExist()
-        header.performSemanticsAction(SemanticsActions.Expand)
-        controls.assertIsDisplayed()
+        ui.onNodeWithContentDescription("Wróć do ustawień").performClick()
+        ui.onNodeWithTag("haptics-section").assertIsDisplayed()
+        ui.onNodeWithTag("haptics-switch").assertDoesNotExist()
         assertFalse(store.read().haptics)
     }
 
-    @Test fun hapticPanelSurvivesNavigationAndCollapsesWithMotion() {
+    @Test fun backFromPreviewRestoresHapticsThenSettingsWithMotion() {
         ui.runOnIdle { store.save(store.tracker.copy(reduceMotion = false, haptics = true)) }
         ui.onNodeWithText("Ustawienia").performClick()
         ui.onNodeWithText("Haptyka").performClick()
         ui.onNodeWithText("Próba płomienia").performClick()
-        ui.onNodeWithContentDescription("Wróć do ustawień").performClick()
+        ui.onNodeWithTag("flame").assertIsDisplayed()
+        ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
         ui.onNodeWithTag("flame-sample").assertIsDisplayed()
-        ui.onNodeWithText("Start").performClick()
-        ui.onNodeWithText("Ustawienia").performClick()
-        ui.onNodeWithText("Styl wibracji").assertIsDisplayed()
-        ui.onNodeWithTag("flame-sample").performClick()
-        ui.onNodeWithText("Haptyka").performClick()
-        ui.onNodeWithTag("haptics-content").assertDoesNotExist()
         ui.onNodeWithTag("haptics-switch").assertIsOn()
+        ui.onNodeWithTag("flame-sample").performClick()
+        ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        ui.onNodeWithTag("haptics-page").assertDoesNotExist()
         ui.onNodeWithText("Ogranicz ruch").assertIsDisplayed()
+        ui.onNodeWithTag("haptics-section").assertIsDisplayed()
         assertTrue(store.read().haptics)
         assertTrue(store.read().selected.days.isEmpty())
     }
@@ -238,6 +236,7 @@ class StreakkerDeviceTest {
         ui.onNodeWithText("Spróbuj ponownie").performClick()
         ui.onNodeWithContentDescription("1 dzień z rzędu").assertIsDisplayed()
         ui.onNodeWithTag("flame").assertIsEnabled()
+        ui.onNodeWithContentDescription("Wróć do haptyki").performClick()
         ui.onNodeWithContentDescription("Wróć do ustawień").performClick()
         ui.onNodeWithText("Start").performClick()
         ui.onNodeWithContentDescription("Brak serii").assertIsDisplayed()
@@ -300,6 +299,7 @@ class StreakkerDeviceTest {
         ui.onNodeWithText("Ustawienia").performClick()
         ui.onNodeWithText("Haptyka").assertIsDisplayed().performClick()
         ui.onNodeWithText("Próba płomienia").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Wróć do haptyki").performClick()
         ui.onNodeWithContentDescription("Wróć do ustawień").performClick()
         ui.onNodeWithText("Haptyka").assertIsDisplayed()
         ui.onNodeWithText("Start").performClick()
@@ -400,6 +400,7 @@ class StreakkerDeviceTest {
         ui.onNodeWithText("Haptyka").performClick()
         ui.onNodeWithTag("haptics-switch").performClick()
         ui.onNodeWithText("Mocna").performClick()
+        ui.onNodeWithContentDescription("Wróć do ustawień").performClick()
         ui.onNodeWithText("Ogranicz ruch").performScrollTo().performClick()
         ui.waitForIdle()
         val snapshot = TrackerStore(ui.activity, "streakker-instrumented").read()

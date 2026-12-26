@@ -13,6 +13,7 @@ import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 
 /** Use the hardware actually exposed by the vendor's HAL, even on the same OS version. */
 @Suppress("DEPRECATION")
@@ -39,13 +40,14 @@ class FireHaptics(private val view: View) {
     private var playingFlame = false
     internal val canVary get() = envelope || amplitude || oppo?.supported == true
 
-    internal val profile: String get() = when {
-        !available -> "Brak silnika wibracji"
-        oppo?.supported == true -> "O-Haptics · zmienna siła i rytm"
-        band != null -> "Siła i częstotliwość dopasowane do telefonu"
-        envelope -> "Płynna zmiana siły i ostrości"
-        amplitude -> "Płynna zmiana siły wibracji"
-        else -> "Stała siła wibracji płomienia"
+    @get:StringRes
+    internal val profile: Int get() = when {
+        !available -> R.string.haptics_unavailable
+        oppo?.supported == true -> R.string.profile_oppo
+        band != null -> R.string.profile_band
+        envelope -> R.string.profile_envelope
+        amplitude -> R.string.profile_amplitude
+        else -> R.string.profile_constant
     }
 
     fun systemEnabled() = Settings.System.getInt(

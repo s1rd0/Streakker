@@ -5,12 +5,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -29,7 +30,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import java.time.LocalDate
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private val account by viewModels<AccountModel>()
     private var widgetOpens by mutableIntStateOf(0)
     private var offerWidget by mutableStateOf(false)
@@ -38,6 +39,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        // Also refresh the widget after an in-app language change on pre-Android 13 devices.
+        if (savedInstanceState != null) StreakWidget.refresh(this)
         widgetOpens = savedInstanceState?.getInt("widgetOpens") ?: 0
         offerWidget = savedInstanceState?.getBoolean("offerWidget") ?: (intent.action == StreakWidget.ADD)
         setContent {
@@ -66,8 +69,8 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-internal enum class Tab(val title: String, val icon: Glyph) {
-    Home("Start", Glyph.Home), Habits("Serie", Glyph.List), Settings("Ustawienia", Glyph.Gear),
+internal enum class Tab(@get:StringRes val title: Int, val icon: Glyph) {
+    Home(R.string.home, Glyph.Home), Habits(R.string.streaks, Glyph.List), Settings(R.string.settings, Glyph.Gear),
 }
 
 @Composable
@@ -98,6 +101,8 @@ internal fun App(store: TrackerStore, account: AccountModel? = null) {
     TouchProvider(store.tracker) { TrackerPages(store, account) }
 }
 
+private enum class TrackerScreen { Tabs, Haptics, Preview }
+
 @Composable
 private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
     val touch = LocalTouch.current
@@ -110,7 +115,7 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
 
     var history by rememberSaveable { mutableStateOf(false) }
     var calendarHeld by remember { mutableStateOf(false) }
-    var preview by rememberSaveable { mutableStateOf(false) }
+    var screen by rememberSaveable { mutableStateOf(TrackerScreen.Tabs) }
     val resumed = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value == Lifecycle.State.RESUMED
     val active = resumed && LocalWindowInfo.current.isWindowFocused
     val today = currentDay(active)
@@ -119,50 +124,64 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
     DisposableEffect(resumed) {
         onDispose { haptics.stop() }
     }
-    BackHandler(enabled = preview) {
+    fun back() {
+        haptics.stopFlame()
+        screen = if (screen == TrackerScreen.Preview) TrackerScreen.Haptics else TrackerScreen.Tabs
+    }
+    BackHandler(enabled = screen != TrackerScreen.Tabs) {
         touch.play(Cue.Close)
-        preview = false
+        back()
     }
     Box(Modifier.fillMaxSize().background(Background).windowInsetsPadding(WindowInsets.safeDrawing)) {
-        AnimatedContent(preview, modifier = Modifier.widthIn(max = 600.dp).fillMaxSize().align(Alignment.TopCenter),
-            contentAlignment = Alignment.Center, label = "preview",
+        AnimatedContent(screen, modifier = Modifier.widthIn(max = 600.dp).fillMaxSize().align(Alignment.TopCenter),
+            contentAlignment = Alignment.Center, label = "detail navigation",
             transitionSpec = {
                 if (!motion) EnterTransition.None togetherWith ExitTransition.None
                 else {
-                    val dir = if (targetState) 1 else -1
+                    val dir = if (targetState > initialState) 1 else -1
                     (slideInHorizontally(tween(325)) { dir * it / 6 } + fadeIn(tween(260, 55))) togetherWith
                         (slideOutHorizontally(tween(240)) { -dir * it / 7 } + fadeOut(tween(175)))
                 }
             },
-        ) { showPreview ->
-            if (showPreview) {
-                FirePreview(tracker, active && preview, motion, haptics) { preview = false }
-            } else screens.SaveableStateProvider("tabs") {
-                TabDeck(enabled = !preview && !history, navigationLocked = calendarHeld) { tab, stationary, go ->
-                    when (tab) {
-                        Tab.Home -> {
-                            val habit = tracker.selected
-                            key(habit.id, today) {
-                                Home(
-                                    habit = habit, today = today, active = active && stationary, motion = motion,
-                                    tracker = tracker, haptics = haptics,
-                                    openHistory = { history = true },
-                                    onCalendarHold = { calendarHeld = it },
-                                    selectHabit = { go(Tab.Habits) },
-                                    complete = {
-                                        if (today == LocalDate.now()) update(store.tracker.mark(habit.id, today))
-                                    },
-                                )
+        ) { page ->
+            when (page) {
+                TrackerScreen.Preview ->
+                    FirePreview(tracker, active && screen == page, motion, haptics, ::back)
+                TrackerScreen.Haptics -> screens.SaveableStateProvider("haptics") {
+                    HapticSettings(tracker, haptics, ::update, preview = {
+                        haptics.stopFlame()
+                        screen = TrackerScreen.Preview
+                    }, close = ::back)
+                }
+                TrackerScreen.Tabs -> screens.SaveableStateProvider("tabs") {
+                    TabDeck(enabled = screen == page && !history, navigationLocked = calendarHeld) { tab, stationary, go ->
+                        when (tab) {
+                            Tab.Home -> {
+                                val habit = tracker.selected
+                                key(habit.id, today) {
+                                    Home(
+                                        habit = habit, today = today, active = active && stationary, motion = motion,
+                                        tracker = tracker, haptics = haptics,
+                                        openHistory = { history = true },
+                                        onCalendarHold = { calendarHeld = it },
+                                        selectHabit = { go(Tab.Habits) },
+                                        complete = {
+                                            if (today == LocalDate.now()) update(store.tracker.mark(habit.id, today))
+                                        },
+                                    )
+                                }
+                            }
+                            Tab.Habits -> Series(
+                                tracker, today, ::update,
+                                choose = {
+                                    update(store.tracker.select(it))
+                                    go(Tab.Home)
+                                },
+                            )
+                            Tab.Settings -> SettingsPage(tracker, haptics, ::update, account) {
+                                screen = TrackerScreen.Haptics
                             }
                         }
-                        Tab.Habits -> Series(
-                            tracker, today, ::update,
-                            choose = {
-                                update(store.tracker.select(it))
-                                go(Tab.Home)
-                            },
-                        )
-                        Tab.Settings -> SettingsPage(tracker, haptics, ::update, account) { preview = true }
                     }
                 }
             }

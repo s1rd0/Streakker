@@ -1,6 +1,6 @@
-# Streakker 1.7
+# Streakker 1.8
 
-Streakker to polskojęzyczna aplikacja na Androida do śledzenia codziennych nawyków. Każda seria ma własny płomień, licznik, rekord i kalendarz. Tryb gościa działa offline. Opcjonalne konto e-mail pozwala synchronizować serie przez Supabase.
+Streakker to aplikacja na Androida do śledzenia codziennych nawyków. Działa po polsku i angielsku. Każda seria ma własny płomień, licznik, rekord i kalendarz. Tryb gościa działa offline. Opcjonalne konto e-mail pozwala synchronizować serie przez Supabase.
 
 ![Sześć klatek animacji zapalania płomienia. Kolor wędruje od podstawy do czubka, a iskier stopniowo przybywa.](docs/plomien.webp)
 
@@ -12,6 +12,14 @@ Streakker to polskojęzyczna aplikacja na Androida do śledzenia codziennych naw
 4. Gdy pasek się wypełni, możesz puścić palec. Dotknij kalendarza albo dat u góry ekranu, aby zobaczyć historię. Przytrzymanie kalendarza blokuje wyłącznie zmianę zakładki. Płomień i iskry nadal się poruszają.
 5. Zmieniaj zakładki stuknięciem, przeciągnięciem palca po dolnym pasku lub przesunięciem strony w bok. Na ekranie startowym zacznij przesuwanie poza płomieniem.
 6. Wybierz **Ustawienia → Haptyka → Próba płomienia**, aby sprawdzić przejście z `1` na `2` dni. **Spróbuj ponownie** przywraca w próbie dzień pierwszy. Próba nie zmienia historii ani nie trafia do chmury.
+
+## Język aplikacji
+
+W **Ustawienia → Język aplikacji** wybierz **Język telefonu**, **Polski** lub **English**. W angielskim interfejsie tę samą opcję znajdziesz w **Settings → App language**. Domyślnie Streakker korzysta z preferencji telefonu. Jeśli żaden z obsługiwanych języków nie pasuje, używa angielskiego.
+
+Wybór dotyczy tego urządzenia. Obejmuje ekrany aplikacji, kalendarz, komunikaty logowania i opisy dla czytnika ekranu, w tym opis licznika w widżecie. Nazwy serii zachowują pisownię nadaną przez użytkownika. Wiadomości z kodem korzystają z osobnych szablonów w Supabase.
+
+Na Androidzie od wersji `13` język można też wybrać w [systemowych ustawieniach aplikacji](https://developer.android.com/guide/topics/resources/app-languages). Przy dodawaniu tekstów edytuj jednocześnie [zasoby angielskie](app/src/main/res/values/strings.xml) i [polskie](app/src/main/res/values-pl/strings.xml).
 
 ## Liczenie i zapis
 
@@ -51,7 +59,9 @@ Poruszanie palcem w obrębie płomienia zmienia kierunek jego końcówki i poło
 
 Podczas gestu, zapłonu i zmiany karty aplikacja zgłasza [preferencję wysokiej częstotliwości odświeżania](https://developer.android.com/reference/kotlin/androidx/compose/ui/preferredFrameRate.modifier). System dobiera faktyczną częstotliwość. Po zakończeniu ruchu aplikacja wycofuje tę preferencję.
 
-W **Ustawienia → Wibracje płomienia** uruchomisz próbkę trwającą ok. `2 s`. Pełny przebieg znajdziesz w **Próbie płomienia**. Dotknij nazwy w **Ustawienia → Styl wibracji**, aby wybrać styl. Poniżej listy możesz porównać wibracje zakładki, zapisu i zapłonu. Dostępne są trzy poziomy siły.
+Wybierz **Ustawienia → Haptyka**, aby otworzyć osobny ekran wibracji. Znajdziesz tam główny przełącznik, trzy poziomy siły oraz **Styl wibracji**. Pod listą stylów możesz porównać efekty zakładki, zapisu i zapłonu.
+
+Dotknij **Wibracje płomienia**, aby odtworzyć krótką próbkę. **Próba płomienia** pozwala przećwiczyć cały gest, również przy wyłączonych wibracjach. Po próbie przycisk Wstecz prowadzi do haptyki, a po kolejnym naciśnięciu do ustawień.
 
 | Styl | Charakter |
 | --- | --- |
@@ -62,7 +72,7 @@ W **Ustawienia → Wibracje płomienia** uruchomisz próbkę trwającą ok. `2 s
 | Głęboki | Cięższe uderzenie z niższą ostrością |
 | Pulsujący | Dwa uderzenia w rytmie serca |
 
-Na OPPO styl **Systemowy** przekazuje zdarzenia interfejsu do ColorOS przez [systemowy interfejs haptyki Androida](https://developer.android.com/develop/ui/views/haptics/haptics-apis). To telefon wybiera efekt dostępny w danej wersji O-Haptics. Streakker nie zmienia ustawień systemowych. Wyłącz **Wibracje interfejsu**, jeśli chcesz czuć tylko płomień i świadomie uruchamiane próbki. Główny przełącznik **Haptyka** wycisza także te efekty.
+Na OPPO styl **Systemowy** przekazuje zdarzenia interfejsu do ColorOS przez [systemowy interfejs haptyki Androida](https://developer.android.com/develop/ui/views/haptics/haptics-apis). To telefon wybiera efekt dostępny w danej wersji O-Haptics. Streakker nie zmienia ustawień wibracji w systemie. Wyłącz **Wibracje interfejsu**, jeśli chcesz czuć tylko płomień i świadomie uruchamiane próbki. Główny przełącznik **Wibracje w aplikacji** wycisza także te efekty.
 
 W czasie przytrzymania aplikacja odtwarza jeden przebieg. Puszczenie przed upływem `5 s` przerywa gest i wibrację. Po zaliczeniu, także gdy palec jest już podniesiony, sterowanie podąża za lotem ognia.
 

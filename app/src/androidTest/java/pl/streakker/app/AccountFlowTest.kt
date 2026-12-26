@@ -1,6 +1,9 @@
 package pl.streakker.app
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.SavedStateHandle
@@ -49,6 +52,7 @@ class AccountFlowTest {
             return true
         }
     }
+    private var language by mutableStateOf("pl")
     private lateinit var model: AccountModel
     private fun clearFixture() {
         for (file in listOf(name, "${name}_account", "${name}_$id")) {
@@ -62,7 +66,34 @@ class AccountFlowTest {
         local.save(Tracker(listOf(Habit("Czytanie", "book", setOf(LocalDate.now()))),
             haptics = false, reduceMotion = true))
         model = AccountModel(ui.activity.application, api, name, saved)
-        ui.setContent { StreakkerTheme { StreakkerRoot(model) } }
+        ui.setContent { TestLocale(language) { StreakkerRoot(model) } }
+    }
+
+    @Test fun loginErrorAndCodeFormRelocalizeWithoutNewRequest() {
+        ui.runOnIdle { language = "en" }
+        ui.onNodeWithText("Swipe up").performClick()
+        ui.onNodeWithText("Sign in with email").performClick()
+        ui.onNodeWithTag("email").performTextInput(mail)
+        ui.onNodeWithText("Send code").performClick()
+        ui.onNodeWithText("Enter your code").assertIsDisplayed()
+        ui.onNodeWithTag("otp").performTextInput("123456")
+        ui.onNodeWithText("Sign in").performClick()
+        ui.onNodeWithText("That code is incorrect", substring = true).assertExists()
+        ui.runOnIdle { language = "pl" }
+        ui.onNodeWithText("Kod jest błędny", substring = true).assertExists()
+        ui.onNodeWithText("Wpisz kod").assertIsDisplayed()
+        ui.onNodeWithTag("otp").performTextReplacement("00123456")
+        ui.onNodeWithText("Zaloguj się").performClick()
+        ui.waitUntil(10000) { model.stage == Stage.Home && model.syncState == SyncState.Synced }
+        ui.runOnIdle { language = "en" }
+        ui.onNodeWithText("Rower").assertIsDisplayed()
+        ui.onNodeWithText("Settings").performClick()
+        ui.onNodeWithText("Synced").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("Account").performClick()
+        ui.onNodeWithText("Sync now").assertIsDisplayed()
+        ui.onNodeWithText("Copy guest streaks").assertIsDisplayed()
+        assertEquals(1, api.sent)
+        assertEquals(mail, model.email)
     }
 
     @Test fun mailAppReturnRestoresFormWithoutSendingAgain() {

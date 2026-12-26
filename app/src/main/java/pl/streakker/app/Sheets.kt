@@ -16,7 +16,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
@@ -30,7 +33,6 @@ import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle.FULL_STANDALONE
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +51,7 @@ fun Sheet(title: String, onClose: () -> Unit, content: @Composable ColumnScope.(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp,
                     letterSpacing = (-.7).sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                RoundButton(Glyph.Close, "Zamknij", onClose, background = Surface2)
+                RoundButton(Glyph.Close, stringResource(R.string.close), onClose, background = Surface2)
             }
             Spacer(Modifier.height(16.dp))
             ProvideTextStyle(TextStyle(fontFamily = Jakarta, color = Ink, fontSize = 15.sp)) { content() }
@@ -79,25 +81,25 @@ fun Editor(tracker: Tracker, existing: Habit?, save: (Tracker) -> Unit, close: (
         if (valid) save(tracker.saveName(name, existing?.id))
     }
     if (removing && existing != null) {
-        Sheet("Usunąć serię?", close) {
-            Text("Seria „${existing.name}” i wszystkie jej zapisane dni zostaną usunięte.",
+        Sheet(stringResource(R.string.delete_prompt), close) {
+            Text(stringResource(R.string.delete_warning, existing.name),
                 modifier = Modifier.fillMaxWidth(), color = Secondary, lineHeight = 23.sp)
             Spacer(Modifier.height(26.dp))
-            Action("Usuń serię", color = Alert) { save(tracker.remove(existing.id)) }
-            Text("Anuluj", color = Ink, fontWeight = FontWeight.Bold,
+            Action(stringResource(R.string.delete_streak), color = Alert) { save(tracker.remove(existing.id)) }
+            Text(stringResource(R.string.cancel), color = Ink, fontWeight = FontWeight.Bold,
                 modifier = Modifier.touchClick(cue = Cue.Close) { removing = false }.padding(16.dp))
         }
         return
     }
-    Sheet(if (existing == null) "Nowa seria" else "Edytuj serię", close) {
+    Sheet(if (existing == null) stringResource(R.string.new_streak) else stringResource(R.string.edit_streak), close) {
         val duplicate = !valid && name.isNotBlank()
         OutlinedTextField(
             value = name, onValueChange = { if (it.length <= Tracker.NAME_LIMIT) name = it.replace('\n', ' ') },
             modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("habit-name"),
             singleLine = true, isError = duplicate,
             textStyle = TextStyle(fontFamily = Jakarta, fontSize = 17.sp, color = Ink),
-            placeholder = { Text("Np. Czytanie", color = Quiet, fontFamily = Jakarta) },
-            label = { Text("Nazwa serii", fontFamily = Jakarta) },
+            placeholder = { Text(stringResource(R.string.name_example), color = Quiet, fontFamily = Jakarta) },
+            label = { Text(stringResource(R.string.streak_name), fontFamily = Jakarta) },
             shape = RoundedCornerShape(18.dp),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = {
@@ -105,14 +107,14 @@ fun Editor(tracker: Tracker, existing: Habit?, save: (Tracker) -> Unit, close: (
                 submit()
             }),
             supportingText = {
-                Text(if (duplicate) "Masz już serię o tej nazwie." else "${name.length}/${Tracker.NAME_LIMIT}",
+                Text(if (duplicate) stringResource(R.string.duplicate_name) else "${name.length}/${Tracker.NAME_LIMIT}",
                     color = if (duplicate) Alert else Quiet, fontFamily = Jakarta)
             },
         )
         Spacer(Modifier.height(20.dp))
-        Action(if (existing == null) "Utwórz serię" else "Zapisz", valid) { submit() }
+        Action(if (existing == null) stringResource(R.string.create_streak) else stringResource(R.string.save), valid) { submit() }
         if (existing != null && tracker.habits.size > 1) {
-            Text("Usuń serię", color = Alert, fontWeight = FontWeight.Bold,
+            Text(stringResource(R.string.delete_streak), color = Alert, fontWeight = FontWeight.Bold,
                 modifier = Modifier.touchClick(cue = Cue.Warning) { removing = true }.padding(16.dp))
         }
         LaunchedEffect(Unit) { if (existing == null) focus.requestFocus() }
@@ -124,34 +126,36 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
     val now = YearMonth.from(today)
     var offset by rememberSaveable { mutableIntStateOf(0) }
     val month = now.minusMonths(offset.toLong())
-    val polish = Locale.forLanguageTag("pl")
-    val title = month.month.getDisplayName(FULL_STANDALONE, polish).replaceFirstChar { it.uppercase() }
+    val resources = LocalResources.current
+    val locale = resources.calendarLocale
+    val title = month.month.getDisplayName(FULL_STANDALONE, locale).replaceFirstChar { it.uppercase(locale) }
     val shift = month.atDay(1).dayOfWeek.value - 1
     val summary = remember(habit, today) {
-        listOf("Seria" to habit.current(today), "Rekord" to habit.best, "Łącznie" to habit.days.size)
+        listOf(R.string.current_streak to habit.current(today), R.string.best_streak to habit.best,
+            R.string.total_days to habit.days.size)
     }
     Sheet(habit.name, close) {
         Row(Modifier.fillMaxWidth().background(Surface2, RoundedCornerShape(20.dp)).padding(vertical = 17.dp)) {
             summary.forEach { (text, value) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(dayCount(value), fontSize = fitLabel(17.sp, 23.dp), fontWeight = FontWeight.ExtraBold,
+                    Text(resources.dayCount(value), fontSize = fitLabel(17.sp, 23.dp), fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center)
                     Spacer(Modifier.height(4.dp))
-                    Text(text, fontSize = 12.sp, color = Secondary)
+                    Text(stringResource(text), fontSize = 12.sp, color = Secondary)
                 }
             }
         }
         Spacer(Modifier.height(20.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            RoundButton(Glyph.Left, "Poprzedni miesiąc", { offset++ }, background = Surface2)
+            RoundButton(Glyph.Left, stringResource(R.string.previous_month), { offset++ }, background = Surface2)
             Text("$title ${month.year}", fontSize = fitLabel(17.sp, 24.dp), fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            RoundButton(Glyph.Right, "Następny miesiąc", { offset-- }, enabled = offset > 0, background = Surface2)
+            RoundButton(Glyph.Right, stringResource(R.string.next_month), { offset-- }, enabled = offset > 0, background = Surface2)
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth()) {
-            weekLabels.forEach {
+            stringArrayResource(R.array.weekdays).forEach {
                 Box(Modifier.weight(1f).height(32.dp), contentAlignment = Alignment.Center) {
                     Text(it, color = Quiet, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
@@ -166,7 +170,7 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
                             val date = month.atDay(n)
                             val checked = date in habit.days
                             Box(Modifier.clearAndSetSemantics {
-                                contentDescription = "$n $title" + if (checked) " zaliczono" else ""
+                                contentDescription = resources.calendarDate(date, checked)
                             }) { DateDot(n, checked, date == today, date > today) }
                         }
                     }
@@ -175,7 +179,7 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
         }
         Spacer(Modifier.height(13.dp))
         val count = habit.days.count { YearMonth.from(it) == month }
-        Text("W tym miesiącu zaliczono ${dayCount(count)}", color = Secondary, fontSize = 14.sp,
+        Text(stringResource(R.string.month_progress, resources.dayCount(count)), color = Secondary, fontSize = 14.sp,
             textAlign = TextAlign.Center)
     }
 }

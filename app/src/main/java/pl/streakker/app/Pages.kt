@@ -17,8 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -34,24 +36,23 @@ private fun AccountSheet(account: AccountModel, close: () -> Unit) {
     val canCopy = account.guest.hasTracker && importGuest(current, guest) != current
     var confirm by remember { mutableStateOf(false) }
     if (confirm) {
-        Sheet("Skopiować serie?", close) {
-            Text("Serie gościa trafią na konto $email. Dni serii o tych samych nazwach połączymy. " +
-                "Oryginały zostaną na telefonie.", color = Secondary, lineHeight = 23.sp)
+        Sheet(stringResource(R.string.copy_confirm), close) {
+            Text(stringResource(R.string.copy_explainer, email), color = Secondary, lineHeight = 23.sp)
             Spacer(Modifier.height(20.dp))
-            Action("Skopiuj serie") { account.copyGuest(); confirm = false }
-            Text("Anuluj", color = Ink, modifier = Modifier.touchClick(cue = Cue.Close) { confirm = false }.padding(16.dp))
+            Action(stringResource(R.string.copy_streaks)) { account.copyGuest(); confirm = false }
+            Text(stringResource(R.string.cancel), color = Ink, modifier = Modifier.touchClick(cue = Cue.Close) { confirm = false }.padding(16.dp))
         }
         return
     }
-    Sheet("Konto", close) {
+    Sheet(stringResource(R.string.account), close) {
         Text(email, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
-        Text(account.syncState.label, color = Secondary, textAlign = TextAlign.Center, lineHeight = 22.sp)
+        Text(stringResource(account.syncState.label), color = Secondary, textAlign = TextAlign.Center, lineHeight = 22.sp)
         Spacer(Modifier.height(24.dp))
-        Action("Synchronizuj teraz", enabled = account.syncState != SyncState.Syncing, onClick = account::requestSync)
-        if (canCopy) Text("Skopiuj serie gościa", color = Ink, fontWeight = FontWeight.Bold,
+        Action(stringResource(R.string.sync_now), enabled = account.syncState != SyncState.Syncing, onClick = account::requestSync)
+        if (canCopy) Text(stringResource(R.string.copy_guest), color = Ink, fontWeight = FontWeight.Bold,
             modifier = Modifier.touchClick(cue = Cue.Open) { confirm = true }.padding(16.dp))
-        Text("Wyloguj się", color = Alert, fontWeight = FontWeight.Bold,
+        Text(stringResource(R.string.sign_out), color = Alert, fontWeight = FontWeight.Bold,
             modifier = Modifier.touchClick(cue = Cue.Close) {
                 close()
                 account.logout()
@@ -73,11 +74,11 @@ fun Series(tracker: Tracker, today: LocalDate, update: (Tracker) -> Unit, choose
             Modifier.fillMaxWidth().padding(vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Title("Serie")
-            RoundButton(Glyph.Plus, "Dodaj serię", { editing = "" }, color = Background, background = Ink)
+            Title(stringResource(R.string.streaks))
+            RoundButton(Glyph.Plus, stringResource(R.string.add_streak), { editing = "" }, color = Background, background = Ink)
         }
         val count = tracker.habits.count { today in it.days }
-        Text("Zaliczone dzisiaj   $count z ${tracker.habits.size}", color = Secondary,
+        Text(stringResource(R.string.today_progress, count, tracker.habits.size), color = Secondary,
             fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.padding(3.dp, 0.dp, 0.dp, 14.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(tracker.habits, key = { it.id }) { habit ->
@@ -85,7 +86,7 @@ fun Series(tracker: Tracker, today: LocalDate, update: (Tracker) -> Unit, choose
                 val selected = habit.id == tracker.selectedId
                 Row(
                     Modifier.fillMaxWidth()
-                        .touchClick(card, cue = Cue.Select, label = "Otwórz serię") { choose(habit.id) }
+                        .touchClick(card, cue = Cue.Select, label = stringResource(R.string.open_streak)) { choose(habit.id) }
                         .clip(card).background(Panel)
                         .then(if (selected) Modifier.border(1.dp, Color(0xFF57575D), card) else Modifier)
                         .padding(16.dp, 18.dp, 8.dp, 18.dp),
@@ -97,10 +98,11 @@ fun Series(tracker: Tracker, today: LocalDate, update: (Tracker) -> Unit, choose
                         Text(habit.name, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(6.dp))
-                        Text(streakLength(habit.current(today)) + if (done) "  ·  Dziś zaliczone" else "  ·  Do zrobienia",
+                        Text(stringResource(if (done) R.string.streak_done else R.string.streak_pending,
+                            LocalResources.current.streakLength(habit.current(today))),
                             color = if (done) Ember else Secondary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                     }
-                    RoundButton(Glyph.More, "Edytuj serię ${habit.name}", { editing = habit.id }, color = Secondary)
+                    RoundButton(Glyph.More, stringResource(R.string.edit_named_streak, habit.name), { editing = habit.id }, color = Secondary)
                 }
             }
         }
@@ -144,8 +146,16 @@ internal fun Toggle(checked: Boolean, enabled: Boolean = true) {
 }
 
 @Composable
+internal fun DetailHeader(title: String, backLabel: String, back: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(18.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        RoundButton(Glyph.Left, backLabel, back, cue = Cue.Close)
+        Text(title, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+@Composable
 internal fun SettingsPage(
-    tracker: Tracker, haptics: FireHaptics, update: (Tracker) -> Unit, account: AccountModel?, preview: () -> Unit,
+    tracker: Tracker, haptics: FireHaptics, update: (Tracker) -> Unit, account: AccountModel?, openHaptics: () -> Unit,
 ) {
     val feedback = LocalTouch.current
     Column(
@@ -153,23 +163,24 @@ internal fun SettingsPage(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Spacer(Modifier.height(8.dp))
-        Title("Ustawienia")
+        Title(stringResource(R.string.settings))
         Spacer(Modifier.height(1.dp))
-        HapticSettings(tracker, haptics, update, preview)
+        HapticSetting(tracker, haptics, openHaptics)
         SettingRow(
-            Glyph.Motion, "Ogranicz ruch", "Wyłącza kołysanie płomienia, odbicia i animacje zakładek.",
+            Glyph.Motion, stringResource(R.string.reduce_motion), stringResource(R.string.reduce_motion_summary),
             Modifier.touchSwitch(tracker.reduceMotion) {
                 feedback.play(if (it) Cue.Enable else Cue.Disable)
                 update(tracker.copy(reduceMotion = it))
             }.background(Panel, card),
         ) { Toggle(tracker.reduceMotion) }
+        LanguageSetting()
         StreakWidgetSetting(tracker.selected)
         if (account != null) {
             var showing by rememberSaveable { mutableStateOf(false) }
             SettingRow(
-                Glyph.Account, if (account.isGuest) "Tryb gościa" else "Konto",
-                if (account.isGuest) "Serie są na tym urządzeniu. Zaloguj się, aby je synchronizować."
-                else account.syncState.label,
+                Glyph.Account, if (account.isGuest) stringResource(R.string.guest_mode) else stringResource(R.string.account),
+                if (account.isGuest) stringResource(R.string.guest_summary)
+                else stringResource(account.syncState.label),
                 Modifier.touchClick(card, cue = Cue.Open) {
                     if (account.isGuest) account.showLogin() else showing = true
                 }.background(Panel, card),

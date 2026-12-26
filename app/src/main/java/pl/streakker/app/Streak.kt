@@ -1,5 +1,6 @@
 package pl.streakker.app
 
+import androidx.annotation.StringRes
 import java.time.LocalDate
 import java.util.UUID
 
@@ -32,10 +33,10 @@ data class Habit(
         }
 }
 
-enum class Intensity(val label: String, val scale: Float) {
-    Soft("Delikatna", .42f),
-    Normal("Średnia", .72f),
-    Strong("Mocna", 1f),
+enum class Intensity(@get:StringRes val label: Int, val scale: Float) {
+    Soft(R.string.intensity_soft, .42f),
+    Normal(R.string.intensity_normal, .72f),
+    Strong(R.string.intensity_strong, 1f),
 }
 
 data class Tracker(
@@ -86,15 +87,6 @@ data class Tracker(
 
     companion object { const val NAME_LIMIT = 40 }
 }
-
-private fun dayUnit(days: Int) = if (days == 1) "dzień" else "dni"
-fun dayCount(n: Int) = "$n ${dayUnit(n)}"
-
-// Empty streaks have a label, while totals in the calendar still show 0 dni.
-internal const val NO_STREAK = "Brak serii"
-internal fun streakLength(days: Int) = if (days == 0) NO_STREAK else dayCount(days)
-internal fun streakCaption(days: Int) = "${dayUnit(days)} z rzędu"
-internal fun streakLabel(days: Int) = if (days == 0) NO_STREAK else "$days ${streakCaption(days)}"
 
 object Hold {
     const val DURATION = 5_000L

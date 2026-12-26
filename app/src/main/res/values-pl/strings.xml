@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Home screen widget -->
+    <string name="add_counter">Dodaj licznik</string>
+    <string name="add_streak_counter">Dodaj licznik serii</string>
+    <string name="widget_name">Ikona serii</string>
+    <string name="widget_description">Powiększ płomień, by zobaczyć liczbę dni wybranej serii.</string>
+    <string name="widget_summary">Dodaj płomień z licznikiem dni na ekran główny.</string>
+    <string name="widget_flame_only">1 × 1, sam płomień</string>
+    <string name="widget_guide">Dodaj osobny widżet i powiększ go na pulpicie, aby zobaczyć liczbę dni z ekranu Start. Zwykła ikona zawsze pokazuje sam płomień.</string>
+    <string name="monochrome">Monochromatyczna</string>
+    <string name="widget_manual">Na ekranie głównym zsuń dwa palce i wybierz Widżety → Streakker → Ikona serii.</string>
+    <string name="widget_add">Dodaj na ekran główny</string>
+    <string name="widget_label">Streakker, %1$s</string>
+
+    <!-- Navigation -->
+    <string name="language">Język aplikacji</string>
+    <string name="language_system">Język telefonu</string>
+    <string name="home">Start</string>
+    <string name="streaks">Serie</string>
+    <string name="settings">Ustawienia</string>
+    <string name="back">Wstecz</string>
+    <string name="close">Zamknij</string>
+    <string name="cancel">Anuluj</string>
+    <string name="save">Zapisz</string>
+    <string name="try_again">Spróbuj ponownie</string>
+
+    <!-- Welcome and sign-in -->
+    <string name="show_login">Pokaż ekran logowania</string>
+    <string name="swipe_up">Przesuń w górę</string>
+    <string name="load_error">Nie udało się pobrać serii z konta. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="back_to_login">Wróć do logowania</string>
+    <string name="checking_streaks">Sprawdzam Twoje serie…</string>
+    <string name="enter_code">Wpisz kod</string>
+    <string name="sign_in">Zaloguj się</string>
+    <string name="code_sent_to">Kod z wiadomości na adres %1$s</string>
+    <string name="email_explainer">Wpisz adres e-mail, żeby otrzymać lub potwierdzić kod.</string>
+    <string name="login_optional">Możesz zacząć bez konta. Zaloguj się, jeśli chcesz synchronizować serie.</string>
+    <string name="optional_account">Konto jest opcjonalne.</string>
+    <string name="back_to_guest">Wróć do trybu gościa</string>
+    <string name="continue_guest">Wejdź jako gość</string>
+    <string name="sign_in_email">Zaloguj się e-mailem</string>
+    <string name="email_code">Kod z wiadomości</string>
+    <string name="email_address">Adres e-mail</string>
+    <string name="send_code_in">Wyślij kod za %1$d s</string>
+    <string name="send_code">Wyślij kod</string>
+    <string name="already_have_code">Mam już kod</string>
+    <string name="resend_code">Wyślij kod ponownie</string>
+    <string name="new_code_in">Nowy kod za %1$d s</string>
+
+    <!-- Sync and authentication -->
+    <string name="sync_pending">Czeka na synchronizację</string>
+    <string name="sync_in_progress">Synchronizacja…</string>
+    <string name="sync_done">Zsynchronizowano</string>
+    <string name="sync_offline">Brak połączenia. Serie są zapisane na telefonie.</string>
+    <string name="sync_failed">Nie udało się zsynchronizować. Zmiany zostają na telefonie.</string>
+    <string name="expired_session">Sesja wygasła. Zaloguj się ponownie, aby otworzyć swoje serie.</string>
+    <string name="guest_only">Ta wersja aplikacji działa tylko w trybie gościa.</string>
+    <string name="too_many_attempts">Osiągnięto limit prób. Spróbuj ponownie później.</string>
+    <string name="invalid_code">Kod jest błędny lub wygasł. Sprawdź wiadomość albo poproś o nowy kod.</string>
+    <string name="email_unauthorized">Ten adres nie ma jeszcze dostępu do wysyłki kodów w projekcie.</string>
+    <string name="check_email">Sprawdź adres e-mail.</string>
+    <string name="login_unavailable">Logowanie jest teraz niedostępne. Spróbuj później.</string>
+    <string name="connection_failed">Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.</string>
+    <string name="session_storage_error">Nie udało się zapisać sesji. Spróbuj ponownie.</string>
+    <string name="enter_valid_email">Wpisz poprawny adres e-mail.</string>
+    <string name="enter_full_code">Wpisz cały kod z wiadomości.</string>
+
+    <!-- Setup -->
+    <string name="first_streak_title">Jak nazwiesz\npierwszą serię?</string>
+    <string name="streak_name">Nazwa serii</string>
+    <string name="clear_name">Wyczyść nazwę</string>
+    <plurals name="shorten_name">
+        <item quantity="one">Skróć nazwę do %1$d znaku.</item>
+        <item quantity="few">Skróć nazwę do %1$d znaków.</item>
+        <item quantity="many">Skróć nazwę do %1$d znaków.</item>
+        <item quantity="other">Skróć nazwę do %1$d znaków.</item>
+    </plurals>
+    <string name="idea_reading">Czytanie</string>
+    <string name="idea_walk">Spacer</string>
+    <string name="idea_workout">Trening</string>
+    <string name="create_streak">Utwórz serię</string>
+    <string name="your_streak">Twoja seria</string>
+    <string name="your_streaks">Twoje serie</string>
+    <string name="show_less">Pokaż mniej</string>
+    <string name="show_remaining">Pokaż pozostałe (%1$d)</string>
+    <string name="guest_copy_one">Skopiuj serię wraz z historią na konto</string>
+    <string name="guest_copy_all">Skopiuj wszystkie serie wraz z historią na konto</string>
+    <string name="guest_keep_one">Oryginał zostanie w trybie gościa.</string>
+    <string name="guest_keep_all">Oryginały zostaną w trybie gościa.</string>
+    <string name="save_to_account">Zapisz na koncie</string>
+    <string name="start_fresh">Zacznij z nową serią</string>
+
+    <!-- Account and settings -->
+    <string name="copy_confirm">Skopiować serie?</string>
+    <string name="copy_explainer">Serie gościa trafią na konto %1$s. Dni serii o tych samych nazwach połączymy. Oryginały zostaną na telefonie.</string>
+    <string name="copy_streaks">Skopiuj serie</string>
+    <string name="account">Konto</string>
+    <string name="sync_now">Synchronizuj teraz</string>
+    <string name="copy_guest">Skopiuj serie gościa</string>
+    <string name="sign_out">Wyloguj się</string>
+    <string name="guest_mode">Tryb gościa</string>
+    <string name="guest_summary">Serie są na tym urządzeniu. Zaloguj się, aby je synchronizować.</string>
+    <string name="reduce_motion">Ogranicz ruch</string>
+    <string name="reduce_motion_summary">Wyłącza kołysanie płomienia, odbicia i animacje zakładek.</string>
+
+    <!-- Streaks -->
+    <string name="add_streak">Dodaj serię</string>
+    <string name="today_progress">Zaliczone dzisiaj\u0020\u0020 %1$d z %2$d</string>
+    <string name="open_streak">Otwórz serię</string>
+    <string name="streak_done">%1$s\u0020\u0020·\u0020\u0020Dziś zaliczone</string>
+    <string name="streak_pending">%1$s\u0020\u0020·\u0020\u0020Do zrobienia</string>
+    <string name="edit_named_streak">Edytuj serię %1$s</string>
+    <string name="delete_prompt">Usunąć serię?</string>
+    <string name="delete_warning">Seria „%1$s” i wszystkie jej zapisane dni zostaną usunięte.</string>
+    <string name="delete_streak">Usuń serię</string>
+    <string name="new_streak">Nowa seria</string>
+    <string name="edit_streak">Edytuj serię</string>
+    <string name="name_example">Np. Czytanie</string>
+    <string name="duplicate_name">Masz już serię o tej nazwie.</string>
+
+    <!-- Calendar -->
+    <string name="current_streak">Seria</string>
+    <string name="best_streak">Rekord</string>
+    <string name="total_days">Łącznie</string>
+    <string name="previous_month">Poprzedni miesiąc</string>
+    <string name="next_month">Następny miesiąc</string>
+    <string name="completed_date">%1$s zaliczono</string>
+    <string name="month_progress">W tym miesiącu zaliczono %1$s</string>
+    <string name="streak_history">Historia serii</string>
+    <string name="calendar_open">Otwórz kalendarz</string>
+    <string name="current_week">Bieżący tydzień. %1$s</string>
+
+    <!-- Flame -->
+    <string name="back_to_haptics">Wróć do haptyki</string>
+    <string name="back_to_settings">Wróć do ustawień</string>
+    <string name="flame_trial">Próba płomienia</string>
+    <string name="trial">Próba</string>
+    <string name="trial_note">Próba nie zmienia historii serii.</string>
+    <string name="flame_named">Płomień, %1$s</string>
+    <string name="day_complete">Dzień zaliczony</string>
+    <string name="countdown_active">Trwa odliczanie</string>
+    <string name="hold_duration">Przytrzymaj przez 5 sekund</string>
+    <string name="stop_countdown">Przerwij</string>
+    <string name="start_countdown">Rozpocznij odliczanie</string>
+    <string name="choose_streak">Wybierz serię</string>
+    <string name="no_streak">Brak serii</string>
+    <string name="trial_complete">Próba zakończona</string>
+    <string name="done_today">Dziś zaliczone</string>
+
+    <!-- Haptic feedback -->
+    <string name="haptics">Haptyka</string>
+    <string name="haptics_summary">Siła, styl i próba płomienia</string>
+    <string name="system_haptics_off">Wibracje dotyku są wyłączone w systemie</string>
+    <string name="haptics_off">Wyłączona</string>
+    <string name="haptics_switch">Wibracje w aplikacji</string>
+    <string name="trial_summary">Pełny gest bez zapisu w historii.</string>
+    <string name="haptic_style">Styl wibracji</string>
+    <string name="interface_haptics">Wibracje interfejsu</string>
+    <string name="interface_haptics_summary">Zakładki, przyciski i przełączniki</string>
+    <string name="flame_sample_full">Skok i lądowanie · próbka 2 s</string>
+    <string name="flame_sample_short">Zapłon i potwierdzenie · próbka 1 s</string>
+    <string name="flame_haptics">Wibracje płomienia</string>
+    <string name="play_sample">Odtwórz próbkę wibracji</string>
+    <string name="sample_tab">Zakładka</string>
+    <string name="sample_save">Zapis</string>
+    <string name="sample_ignite">Zapłon</string>
+    <string name="haptic_oppo_system">Dotyk interfejsu według ustawień O-Haptics</string>
+    <string name="haptic_simple_soft">Pojedynczy, spokojny impuls</string>
+    <string name="haptic_simple_deep">Jedno dłuższe uderzenie</string>
+    <string name="try_haptics">Wypróbuj wibracje</string>
+    <string name="haptics_constant">Styl zmienia dotyk interfejsu. Płomień wibruje ciągle ze stałą siłą.</string>
+    <string name="haptics_unavailable">Brak silnika wibracji</string>
+    <string name="profile_oppo">O-Haptics · zmienna siła i rytm</string>
+    <string name="profile_band">Siła i częstotliwość dopasowane do telefonu</string>
+    <string name="profile_envelope">Płynna zmiana siły i ostrości</string>
+    <string name="profile_amplitude">Płynna zmiana siły wibracji</string>
+    <string name="profile_constant">Stała siła wibracji płomienia</string>
+    <string name="intensity_soft">Delikatna</string>
+    <string name="intensity_normal">Średnia</string>
+    <string name="intensity_strong">Mocna</string>
+    <string name="style_system">Systemowy</string>
+    <string name="style_system_description">Dotyk dopasowany przez telefon</string>
+    <string name="style_crisp">Precyzyjny</string>
+    <string name="style_crisp_description">Krótki, wyraźny klik</string>
+    <string name="style_spring">Sprężysty</string>
+    <string name="style_spring_description">Impuls i lekkie odbicie</string>
+    <string name="style_soft">Miękki</string>
+    <string name="style_soft_description">Płynne narastanie i wygaszenie</string>
+    <string name="style_deep">Głęboki</string>
+    <string name="style_deep_description">Niski, cięższy akcent</string>
+    <string name="style_pulse">Pulsujący</string>
+    <string name="style_pulse_description">Dwa uderzenia w rytmie serca</string>
+
+    <!-- Monday first, as in the calendar grid. -->
+    <string-array name="weekdays">
+        <item>Pn</item>
+        <item>Wt</item>
+        <item>Śr</item>
+        <item>Cz</item>
+        <item>Pt</item>
+        <item>So</item>
+        <item>Nd</item>
+    </string-array>
+    <plurals name="day_count">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dni</item>
+    </plurals>
+    <plurals name="streak_caption">
+        <item quantity="one">dzień z rzędu</item>
+        <item quantity="few">dni z rzędu</item>
+        <item quantity="many">dni z rzędu</item>
+        <item quantity="other">dni z rzędu</item>
+    </plurals>
+    <plurals name="streak_label">
+        <item quantity="one">%1$d dzień z rzędu</item>
+        <item quantity="few">%1$d dni z rzędu</item>
+        <item quantity="many">%1$d dni z rzędu</item>
+        <item quantity="other">%1$d dni z rzędu</item>
+    </plurals>
+</resources>

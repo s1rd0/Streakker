@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
 
 @RunWith(AndroidJUnit4::class)
 class StreakWidgetTest {
-    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext.inLanguage("pl")
     private val name = "streakker-widget-test"
     private val userId = "8820d15f-8aa7-45fc-8762-5d532dbae918"
     private val day = LocalDate.of(2026, 12, 26)
@@ -76,6 +76,22 @@ class StreakWidgetTest {
             assertEquals(if (i == 0) "Streakker" else "Streakker, Brak serii", empty.contentDescription)
             val noAccount = StreakWidget.views(context, options, null).apply(context, FrameLayout(context))
             assertEquals("Streakker", noAccount.contentDescription)
+        }
+    }
+
+    @Test fun englishWidgetUpdatesTheAccessibleCounterForAllProfiles() {
+        val english = context.inLanguage("en")
+        val sizes = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 146)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 56)
+        }
+        for (labeled in listOf(true, false)) {
+            for ((days, label) in listOf(null to "Streakker", 0 to "Streakker, No streak",
+                1 to "Streakker, 1 day in a row", 101 to "Streakker, 101 days in a row")) {
+                val view = StreakWidget.views(english, sizes, days, labeled = labeled)
+                    .apply(english, FrameLayout(english))
+                assertEquals(label, view.contentDescription)
+            }
         }
     }
 
