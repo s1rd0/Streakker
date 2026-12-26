@@ -26,8 +26,8 @@ android {
         applicationId = "pl.streakker.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.6.1"
+        versionCode = 9
+        versionName = "1.7"
         buildConfigField("String", "SUPABASE_URL", "\"$endpoint\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$publicKey\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

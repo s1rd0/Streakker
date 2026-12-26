@@ -202,6 +202,7 @@ private fun FireRitual(
 ) {
     var downAt by remember { mutableLongStateOf(-1L) }
     var ignition by remember { mutableLongStateOf(-1L) }
+    var release by remember { mutableStateOf<ChargeRelease?>(null) }
     var accessibleHold by remember { mutableStateOf(false) }
     val holding = downAt >= 0L
     val point = remember { mutableStateOf(Offset(.5f, .5f)) }
@@ -220,12 +221,18 @@ private fun FireRitual(
         FlameWave.ignition(FlameWave.peakMs(motion), tracker.hapticStyle, Intensity.Strong, motion)
     }
     fun abort() {
-        if (downAt >= 0) haptics.stopFlame()
+        if (downAt < 0L) return
+        haptics.stopFlame()
+        val now = SystemClock.uptimeMillis()
+        val held = now - downAt
+        release = if (motion && enabled && held > 0) ChargeRelease(now, held) else null
+        frame.longValue = now
         downAt = -1L
         accessibleHold = false
     }
     fun begin(time: Long): Boolean {
         if (!enabled || downAt >= 0) return false
+        release = null
         ignition = -1L
         downAt = time
         frame.longValue = time
@@ -241,7 +248,8 @@ private fun FireRitual(
         frame.longValue = SystemClock.uptimeMillis()
         currentComplete()
     }
-    fun fraction(): Float = if (downAt < 0) 0f else Hold.progress(frame.longValue - downAt)
+    fun fraction(): Float = if (downAt >= 0) Hold.progress(frame.longValue - downAt)
+        else release?.fill(frame.longValue) ?: 0f
     fun burst(): Float = if (motion && done && ignition >= 0) {
         Ignition.phase(frame.longValue - ignition)
     } else 1f
@@ -249,10 +257,12 @@ private fun FireRitual(
     DisposableEffect(active) {
         onDispose {
             abort()
+            release = null
             if (active && ignition >= 0) haptics.stopFlame()
         }
     }
-    LaunchedEffect(active, motion, holding, done, ignition) {
+    LaunchedEffect(active, motion, holding, done, ignition, release) {
+        if (!active || !motion || done) release = null
         if (!active || (!motion && !holding)) return@LaunchedEffect
         while (true) {
             // Follow every display frame during touch and ignition. Limit the
@@ -260,7 +270,11 @@ private fun FireRitual(
             withInfiniteAnimationFrameMillis {
                 val now = SystemClock.uptimeMillis()
                 val interval = if (done) 15L else 31L
-                if (holding || burst() < 1f || now - frame.longValue >= interval) frame.longValue = now
+                val cooling = release
+                if (holding || cooling != null || burst() < 1f || now - frame.longValue >= interval) {
+                    frame.longValue = now
+                }
+                if (cooling != null && cooling.phase(now) >= 1f) release = null
             }
         }
     }
@@ -289,7 +303,7 @@ private fun FireRitual(
             Box(contentAlignment = Alignment.Center) {
                 Canvas(
                     Modifier.size(flameSize * (256f / 288f), flameSize)
-                        .interactiveRefresh(active && (holding || igniting))
+                        .interactiveRefresh(active && (holding || igniting || release != null))
                         .testTag("flame")
                         .semantics {
                             role = Role.Button
@@ -322,17 +336,22 @@ private fun FireRitual(
                     }
                     art.render(this, t, fraction(), if (done) 1f else 0f,
                         burst(), motion, pulse = pulse, contact = point.value,
-                        pressure = if (motion && !done) pressure * force.floatValue else 0f)
+                        pressure = if (motion) pressure.coerceAtLeast(0f) * force.floatValue else 0f,
+                        release = release, now = frame.longValue)
                 }
-                if (holding || fadingBar) {
+                if (holding || release != null || fadingBar) {
                     Canvas(
                         Modifier.align(Alignment.BottomCenter).width(flameSize * .69f)
                             .offset(y = if (short) 4.dp else 2.dp)
                             .height(if (short) 10.dp else 13.dp).testTag("charge"),
                     ) {
-                        val alpha = if (holding) 1f else 1f - Ignition.ease(burst() * Ignition.DURATION, 60f, 210f)
+                        val alpha = when {
+                            holding -> 1f
+                            fadingBar -> 1f - Ignition.ease(burst() * Ignition.DURATION, 60f, 210f)
+                            else -> release?.barOpacity(frame.longValue) ?: 0f
+                        }
                         if (alpha <= 0f) return@Canvas
-                        val fill = if (holding) fraction() else 1f
+                        val fill = if (fadingBar) 1f else fraction()
                         val bar = Size((size.width * fill).coerceAtLeast(size.height), size.height)
                         val round = CornerRadius(size.height / 2)
                         drawRoundRect(Color(0xFF353538), cornerRadius = round, alpha = alpha)

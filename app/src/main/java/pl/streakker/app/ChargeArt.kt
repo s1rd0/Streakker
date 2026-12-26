@@ -15,18 +15,26 @@ import androidx.compose.ui.graphics.drawscope.translate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /** Birth times are tied to the hold clock, not frame count. A missed frame
  * never queues up particles or delays the jump. Positions use the 256 × 288 flame box. */
 internal object ChargeMotion {
-    const val COUNT = 84
+    const val COUNT = 168
     fun frontY(progress: Float, tip: Float) = 261f + (tip - 261f) * progress.coerceIn(0f, 1f)
     val beats = intArrayOf(0, 1150, 2190, 3080, 3820, 4400, 4840)
-    fun birth(index: Int): Float {
-        val n = index.toFloat() / COUNT
-        return Hold.DURATION * (.56f * n + .44f * sqrt(n))
+    // Integrate an accelerating emission rate once, independent of display FPS.
+    // The five one-second windows emit about 10, 17, 29, 45 and 67 sparks.
+    private val births = FloatArray(COUNT) { index ->
+        val target = index.toFloat() / COUNT
+        var low = 0f
+        var high = 1f
+        repeat(17) {
+            val p = (low + high) * .5f
+            if (p * (.24f + p * (.18f + .58f * p)) < target) low = p else high = p
+        }
+        Hold.DURATION * low
     }
+    fun birth(index: Int) = births[index]
     fun visibility(ms: Float): Float = Ignition.ease(ms, 0f, 85f) *
         (1f - Ignition.ease(ms, Hold.DURATION.toFloat(), Hold.DURATION + Ignition.LAUNCH.toFloat()))
 }
@@ -47,27 +55,32 @@ internal class ChargeArt(private val star: Path) {
     private val wash = Brush.verticalGradient(
         0f to yellow.copy(0f), .3f to cream.copy(.68f), .48f to yellow.copy(.34f), 1f to orange.copy(0f),
         startY = -26f, endY = 48f)
-    private val births = FloatArray(ChargeMotion.COUNT, ChargeMotion::birth)
     private val outline = Stroke(2.4f)
+    private var cutoff = 0f
+    private var visible = 0f
+    private var power = 0f
+
+    fun prepare(ms: Float, charge: Float, release: ChargeRelease?, now: Long) {
+        cutoff = release?.heldMs ?: ms
+        visible = ChargeMotion.visibility(cutoff) * (release?.sparkOpacity(now) ?: 1f)
+        power = if (release != null) charge else Hold.progress(ms.toLong())
+    }
 
     fun behind(canvas: DrawScope, ms: Float, bias: Float) = with(canvas) {
-        val visible = ChargeMotion.visibility(ms)
         if (visible <= 0f) return@with
-        val power = Hold.progress(ms.toLong())
         drawCircle(halo, 178f, Offset(128f, 180f), alpha = visible * (.15f + .41f * power * power))
-        streams(ms, power, bias, visible, front = false)
+        streams(ms, bias, front = false)
     }
 
     /** Subtle reflections from the sparks pass over the rising color. */
     fun surface(canvas: DrawScope, shell: Path, ms: Float) = with(canvas) {
-        val weight = ChargeMotion.visibility(ms)
-        if (weight <= 0f) return@with
-        val power = Hold.progress(ms.toLong())
-        drawPath(shell, rim, alpha = weight * (.35f + .62f * power), style = outline)
+        if (visible <= 0f) return@with
+        drawPath(shell, rim, alpha = visible * (.35f + .62f * power), style = outline)
         for (start in ChargeMotion.beats) {
+            if (start > cutoff) break
             val t = (ms - start) / 870f
             if (t <= 0f || t >= 1f) continue
-            val strength = weight * sin(t * PI.toFloat()) * (.08f + power * .12f)
+            val strength = visible * sin(t * PI.toFloat()) * (.07f + power * .08f)
             val h = 271f - t * (183f + 106f * t)
             clipPath(shell) {
                 translate(0f, h) {
@@ -80,25 +93,31 @@ internal class ChargeArt(private val star: Path) {
     }
 
     fun foreground(canvas: DrawScope, ms: Float, bias: Float) = with(canvas) {
-        val visible = ChargeMotion.visibility(ms)
         if (visible <= 0f) return@with
-        val power = Hold.progress(ms.toLong())
-        streams(ms, power, bias, visible, front = true)
+        streams(ms, bias, front = true)
         for ((beat, start) in ChargeMotion.beats.withIndex()) {
+            if (start > cutoff) break
             val age = ms - start
             if (age < 0f || age >= 800f) continue
             val t = age / 800f
             val flick = visible * Ignition.ease(t, 0f, .09f) * (1f - Ignition.ease(t, .21f, 1f))
             // A small shower peels off the wicks in alternating directions.
             val both = beat == 0 || beat >= 5
-            val count = if (both) 12 else 7
+            val count = 4 + beat * 2
             for (i in 0 until count) {
                 val side = if ((if (both) i else beat) % 2 == 0) 1f else -1f
                 val seed = beat * 13 + i * 7
                 val vx = 24f + seed * 31 % 69
                 val vy = 69f + seed * 19 % 89
-                val x0 = if (side > 0) 215f else 68f
-                val y0 = (if (side > 0) 115f else 85f) + (i % 4) * 11f
+                val origin = ChargeMotion.frontY(Hold.progress(start.toLong()), 17f)
+                val spread = when {
+                    origin > 220f -> 34f
+                    origin > 110f -> 84f
+                    origin > 65f -> if (side > 0) 53f else 60f
+                    else -> 18f
+                }
+                val x0 = 128f + side * spread
+                val y0 = origin.coerceIn(34f, 240f) + (i % 4) * 5f
                 val dx = side * vx * (1f - .74f * t) + bias * 8f
                 val dy = -vy + 184f * t
                 val head = Offset(x0 + side * vx * (t - .37f * t*t) + bias * 8f * t,
@@ -110,11 +129,12 @@ internal class ChargeArt(private val star: Path) {
         }
     }
 
-    private fun DrawScope.streams(ms: Float, power: Float, bias: Float, alpha: Float, front: Boolean) {
-        for (i in births.indices) {
-            val age = ms - births[i]
-            if (age < 0f) break
-            if (age > 1300f || (i % 6 == 2) != front) continue
+    private fun DrawScope.streams(ms: Float, bias: Float, front: Boolean) {
+        for (i in 0 until ChargeMotion.COUNT) {
+            val born = ChargeMotion.birth(i)
+            if (born > cutoff) break
+            val age = ms - born
+            if (age > 1300f || (i % 5 == 2) != front) continue
             val t = age / (810f + i * 137 % 466)
             if (t >= 1f) continue
             val side = if ((i + i/6) % 2 == 0) -1f else 1f
@@ -125,14 +145,14 @@ internal class ChargeArt(private val star: Path) {
             val x = 128f + side * (88f + (i * 13 % 21) + drift * sin(t * 3.67f) -
                 35f * t + 11f * sin(phase)) + wind
             val y = 234f - i * 33 % 57 - lift * t * (.66f + .34f * t)
-            val remaining = alpha * Ignition.ease(t, 0f, .16f) * (1f - Ignition.ease(t, .58f, 1f))
-            val size = (1.2f + (i * 17 % 11) * .21f) * (.8f + .4f * power) *
+            val remaining = visible * Ignition.ease(t, 0f, .12f) * (1f - Ignition.ease(t, .58f, 1f))
+            val size = (1f + (i * 17 % 11) * .18f) * (.88f + .28f * power) *
                 (1f + .14f * sin(phase * 2f))
             val head = Offset(x, y)
             val dx = side * (drift * 3.67f * cos(t * 3.67f) - 35f + 57.2f * cos(phase)) + 17f * bias
             val dy = -lift * (.66f + .68f * t)
             val tail = head - Offset(dx, dy) * (if (i % 3 == 0) .062f else .023f)
-            spark(head, tail, size, remaining, i, i % 7 == 3, t)
+            spark(head, tail, size, remaining, i, i % 11 == 3, t)
         }
     }
 

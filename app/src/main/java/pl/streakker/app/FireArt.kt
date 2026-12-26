@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -20,7 +21,7 @@ private val flameCenter = Offset(128f, 151f)
 private const val tau = (2 * PI).toFloat()
 
 /** Reuses the paths and idle gradients. All coordinates are in a 256×288 view box. */
-class FireArt {
+internal class FireArt {
     private val shell = Path()
     private val lobe = Path()
     private val core = Path()
@@ -38,7 +39,7 @@ class FireArt {
     private val cold by lazy(LazyThreadSafetyMode.NONE) { Palette(0f) }
     private val lit by lazy(LazyThreadSafetyMode.NONE) { Palette(1f) }
 
-    private class Palette(heat: Float) {
+    class Palette(heat: Float) {
         val bodyPaint = Brush.linearGradient(
             0f to lerp(Color(0xFFCECFD4), Color(0xFFFFAC32), heat),
             .4f to lerp(Color(0xFF98999F), Color(0xFFFF7B1D), heat),
@@ -71,50 +72,10 @@ class FireArt {
         )
     }
 
-    // The energy front is part of the flame's own coordinate system. It follows
-    // finger pressure, the moving tip and the same five-second clock as the bar.
-    private val heatFront = Path()
     private var tip = 17f
-    private val softEdge = Stroke(19f)
-    private val warmEdge = Stroke(8f)
-    private val hotEdge = Stroke(2.4f)
-
-    private fun DrawScope.heatFromBelow(progress: Float, motion: Boolean) {
-        val top = ChargeMotion.frontY(progress, tip)
-        val power = Ignition.ease(progress, 0f, .10f) * (1f - Ignition.ease(progress, .89f, 1f))
-        val wave = if (motion) power else 0f
-        val t = progress * tau
-        val shift = wave * 8f * sin(t * 3f)
-        val left = wave * (6f + 3f * sin(t * 4f))
-        val middle = wave * (12f + 4f * cos(t * 3f))
-        val right = wave * (6f + 4f * cos(t * 4f + 1.4f))
-        val a = 64f + shift
-        val b = 122f - shift
-        val c = 181f + shift
-        heatFront.apply {
-            reset()
-            moveTo(-8f, top)
-            cubicTo(25f, top + left, a - 27f, top + left, a - 7f, top - .8f * left)
-            cubicTo(a - 2f, top - 1.3f * left, a, top - 1.25f * left, a + 3f, top - .45f * left)
-            cubicTo(a + 11f, top + 1.3f * left, b - 17f, top + middle, b - 6f, top - .7f * middle)
-            cubicTo(b - 2f, top - 1.32f * middle, b + 1f, top - 1.22f * middle, b + 6f, top - .58f * middle)
-            cubicTo(b + 17f, top + .68f * middle, c - 24f, top + right, c - 5f, top - .8f * right)
-            cubicTo(c, top - 1.27f * right, c + 2f, top - 1.17f * right, c + 6f, top - .4f * right)
-            cubicTo(c + 17f, top + right, 217f, top + right, 264f, top)
-            lineTo(264f, 288f)
-            lineTo(-8f, 288f)
-            close()
-        }
-        // Reuse the final gradients so the last charged frame and the first
-        // frame of the jump have the same colors. The shell clips the glow.
-        drawPath(heatFront, lit.bodyPaint)
-        clipPath(heatFront) {
-            drawPath(lobe, lit.edgePaint)
-            drawPath(core, lit.heartPaint)
-        }
-        drawPath(heatFront, Color(0xFFFF8627), alpha = .12f * power, style = softEdge)
-        drawPath(heatFront, Color(0xFFFFBC44), alpha = .22f * power, style = warmEdge)
-        drawPath(heatFront, Color(0xFFFFEC9A), alpha = .6f * power, style = hotEdge)
+    private val feather by lazy(LazyThreadSafetyMode.NONE) { FlameFill(cold, lit, useShader = false) }
+    private val flow by lazy(LazyThreadSafetyMode.NONE) {
+        try { FlameFill(cold, lit, useShader = true) } catch (_: IllegalArgumentException) { feather }
     }
 
     private fun contours(time: Float, motion: Float, round: Float = 0f, flare: Float = 0f,
@@ -220,21 +181,25 @@ class FireArt {
         canvas: DrawScope, seconds: Float, charge: Float, heat: Float,
         burst: Float, motion: Boolean, small: Boolean = false, pulse: Float = 0f,
         contact: Offset = Offset(.5f, .5f), pressure: Float = 0f,
+        release: ChargeRelease? = null, now: Long = 0L,
     ) = with(canvas) {
         val unit = minOf(size.width / 256f, size.height / 288f)
         val energy = if (motion) .2f + .8f * maxOf(heat, charge) else 0f
-        val wave = sin(seconds * (if (charge > 0) 5f else 3.1f))
+        // Changing the hold state must not change the phase of the idle sway.
+        val wave = if (motion) sin(seconds * 3.1f) + .36f * sin(seconds * 6.1f) *
+            charge * (1f - charge) * 4f else 0f
 
         val ms = burst * Ignition.DURATION
         val pose = if (motion && burst < 1f) Ignition.pose(ms) else null
         val chargingMs = when {
             !motion || small -> 0f
+            release != null -> release.heldMs + (now - release.start).coerceAtLeast(0L)
             charge > 0f -> Hold.DURATION * charge
             pose != null && ms < Ignition.LAUNCH -> Hold.DURATION + ms
             else -> 0f
         }
         val wind = (contact.x * 2f - 1f).coerceIn(-1f, 1f)
-        val squash = if (motion) .056f * pressure * (1f - charge) else 0f
+        val squash = if (motion) .056f * pressure * (1f - maxOf(heat, charge)) else 0f
         val lift = if (motion) wave * (2f + 2f * energy) else 0f
         val ground = Offset(128f, 261f)
         val flight = pose?.flight ?: 1f
@@ -251,6 +216,14 @@ class FireArt {
         }
         val pull = Offset((contact.x - .5f) * 34f, (contact.y - .5f) * 16f) * pressure
         contours(seconds, energy * (1f - round), round, flare, pull)
+        val fill = when {
+            !filling -> null
+            motion && drawContext.canvas.nativeCanvas.isHardwareAccelerated -> flow
+            else -> feather
+        }
+        fill?.update(charge, tip, seconds, motion, wind)
+        val undercoat = fill?.overlay == true
+        if (chargingMs > 0f) holdingArt.prepare(chargingMs, charge, release, now)
         translate((size.width - unit * 256) / 2, (size.height - unit * 288) / 2) {
             scale(unit, pivot = Offset.Zero) {
                 if (!small) {
@@ -270,8 +243,12 @@ class FireArt {
                         drawCircle(if (filling) lit.floorLight else paint.floorLight, 96f, floor,
                             alpha = .12f + warmth * .6f)
                     }
-                    if (chargingMs > 0f) holdingArt.behind(this, chargingMs, wind)
-                    else if (motion) embers(seconds, flameHeat, charge)
+                    if (chargingMs > 0f) {
+                        holdingArt.behind(this, chargingMs, wind)
+                        val idle = if (release != null) Ignition.ease(release.phase(now), .4f, 1f)
+                            else 1f - Ignition.ease(chargingMs, 0f, 230f)
+                        if (idle > 0f) embers(seconds, 0f, idle)
+                    } else if (motion) embers(seconds, flameHeat, 1f)
                     if (flight > 0f && flight < 1f) comet(flight, rise, front = false)
                     if (pose != null && ms >= Ignition.LAND) {
                         val elapsed = ms - Ignition.LAND
@@ -285,13 +262,11 @@ class FireArt {
                             (pose?.width ?: 1f) - squash * .6f - wave * energy * .01f + .013f * pulse,
                             (pose?.height ?: 1f) - squash + wave * energy * .018f + .021f * pulse, ground,
                         ) {
-                            drawPath(shell, paint.bodyPaint)
+                            if (undercoat) drawPath(shell, cold.bodyPaint)
+                            drawPath(shell, fill?.bodyPaint ?: paint.bodyPaint)
                             clipPath(shell) {
-                                drawPath(lobe, paint.edgePaint, alpha = 1f - round)
-                                if (filling) {
-                                    drawPath(core, paint.heartPaint)
-                                    heatFromBelow(charge, motion)
-                                }
+                                if (undercoat) drawPath(lobe, cold.edgePaint)
+                                drawPath(lobe, fill?.edgePaint ?: paint.edgePaint, alpha = 1f - round)
                                 drawPath(rim, Color.Black.copy(alpha = .075f))
                                 drawPath(shell, Color.White.copy(alpha = .14f), style = Stroke(2.4f))
                             }
@@ -309,9 +284,10 @@ class FireArt {
                                         style = Stroke(13f * maxOf(impact, flare)))
                                 }
                             }
-                            if (!filling) translate(0f, -51f * round) {
+                            translate(0f, -51f * round) {
                                 scale(1f, 1f - .4f * round, Offset(128f, 206f)) {
-                                    drawPath(core, paint.heartPaint, alpha = 1f - round)
+                                    if (undercoat) drawPath(core, cold.heartPaint)
+                                    drawPath(core, fill?.heartPaint ?: paint.heartPaint, alpha = 1f - round)
                                     if (pose != null) {
                                         val white = (rise / 123f + impact * .94f + flare * .65f).coerceIn(0f, 1f)
                                         drawPath(core, Color(0xFFFFFBEC).copy(alpha = white))
@@ -382,8 +358,7 @@ class FireArt {
             style = Stroke(10f * (1f - t)))
     }
 
-    private fun DrawScope.embers(t: Float, heat: Float, charge: Float) {
-        val vivid = maxOf(heat, charge)
+    private fun DrawScope.embers(t: Float, vivid: Float, visibility: Float) {
         val count = if (vivid > 0f) 15 else 7
         for (i in 0 until count) {
             val f = (i * .618f + t * (.21f + i % 4 * .04f)) % 1f
@@ -392,7 +367,7 @@ class FireArt {
             val dx = 99f + (i * 13 % 40) - 38f * f + 10f * sin(f * tau + i)
             val pos = Offset(128f + side * dx, 220f - 224f * f - (i * 11 % 24))
             val c = lerp(Color(0xFFB8B8C2), if (i % 3 == 0) Color(0xFFFFCE53) else Ember, vivid)
-            val opacity = alpha * (.38f + .59f * vivid) * if (i >= 7) vivid else 1f
+            val opacity = visibility * alpha * (.38f + .59f * vivid) * if (i >= 7) vivid else 1f
             val r = (1.7f + (i % 4) * .53f) * (.8f + vivid * .45f)
             translate(pos.x, pos.y) {
                 if (i % 3 == 1) {

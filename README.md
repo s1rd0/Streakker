@@ -1,12 +1,14 @@
-# Streakker 1.6.1
+# Streakker 1.7
 
 Streakker to polskojęzyczna aplikacja na Androida do śledzenia codziennych nawyków. Każda seria ma własny płomień, licznik, rekord i kalendarz. Tryb gościa działa offline. Opcjonalne konto e-mail pozwala synchronizować serie przez Supabase.
+
+![Sześć klatek animacji zapalania płomienia. Kolor wędruje od podstawy do czubka, a iskier stopniowo przybywa.](docs/plomien.webp)
 
 ## Pierwsze użycie
 
 1. Przesuń ekran w górę lub dotknij strzałki. Wybierz **Wejdź jako gość** lub **Zaloguj się e-mailem**.
 2. Jeśli masz już serię gościa i logujesz się na puste konto, wybierz **Zapisz na koncie**. Jeśli zaczynasz od zera, wpisz nazwę pierwszej serii lub wybierz podpowiedź i dotknij **Utwórz serię**. W zakładce **Serie** przycisk `…` otwiera edycję, a `+` dodaje kolejną serię.
-3. Na ekranie **Start** przytrzymaj szary płomień przez `5 s`. Pomarańczowy kolor wędruje od podstawy do czubka w rytmie paska. Wcześniejsze puszczenie, zsunięcie palca, drugi dotyk lub przełączenie aplikacji przerywa gest i przywraca szary kolor.
+3. Na ekranie **Start** przytrzymaj szary płomień przez `5 s`. Pomarańczowy kolor wędruje od podstawy do czubka w rytmie paska. Jeśli puścisz wcześniej, wibracja ustanie od razu, a kolor i pasek szybko się cofną. Możesz natychmiast spróbować ponownie. Każde dotknięcie rozpoczyna pełne odliczanie. Zsunięcie palca, drugi dotyk i przełączenie aplikacji również przerywają gest.
 4. Gdy pasek się wypełni, możesz puścić palec. Dotknij kalendarza albo dat u góry ekranu, aby zobaczyć historię. Przytrzymanie kalendarza blokuje wyłącznie zmianę zakładki. Płomień i iskry nadal się poruszają.
 5. Zmieniaj zakładki stuknięciem, przeciągnięciem palca po dolnym pasku lub przesunięciem strony w bok. Na ekranie startowym zacznij przesuwanie poza płomieniem.
 6. Wybierz **Ustawienia → Haptyka → Próba płomienia**, aby sprawdzić przejście z `1` na `2` dni. **Spróbuj ponownie** przywraca w próbie dzień pierwszy. Próba nie zmienia historii ani nie trafia do chmury.
@@ -41,7 +43,11 @@ Dotknięcie widżetu otwiera Start. Widżet śledzi ostatnio wybraną serię na 
 
 ## Animacja i haptyka
 
-Płomień powstaje z animowanych krzywych Béziera rysowanych w Jetpack Compose. W czasie przytrzymania po krawędziach biegną refleksy, a kolejne iskry unoszą się coraz gęściej. Poruszanie palcem w obrębie płomienia zmienia kierunek jego końcówki i położenie refleksu. Karty i przyciski uginają się w miejscu dotyku. Siła reakcji uwzględnia nacisk, jeśli ekran udostępnia takie dane. Czas przytrzymania wynika z monotonicznego zegara systemu, niezależnie od częstotliwości odświeżania ekranu. **Ogranicz ruch** wyłącza animowane przejścia zakładek, ruch iskier i kołysanie płomienia. Kolor nadal wypełnia płomień od dołu, z równą krawędzią. Pasek i licznik pozostają widoczne.
+Płomień powstaje z animowanych krzywych Béziera rysowanych w Jetpack Compose. Podstawa nabiera koloru jako pierwsza. Żółty środek wyprzedza boczne języki ognia, a czubek rozświetla się tuż przed skokiem. W ciągu pięciu sekund pojawia się `168` iskier i siedem krótkich rozbłysków. Po puszczeniu palca iskry unoszą się dalej i gasną, a kolor cofa się w czasie do `330 ms`. Przerwanie nie zmienia historii serii.
+
+Na Androidzie `13` i nowszym przy włączonym przyspieszeniu sprzętowym [shader AGSL](https://developer.android.com/develop/ui/views/graphics/agsl/using-agsl) miesza szarość z kolorami rozpalonego płomienia. W pozostałych przypadkach aplikacja stosuje miękki gradient zgodny z [ograniczeniami starszych wersji Androida](https://developer.android.com/develop/ui/views/graphics/hardware-accel). **Ogranicz ruch** zachowuje płynne wypełnianie kolorem z równą krawędzią, wyłącza iskry, kołysanie, skok oraz animowane przejścia zakładek. Po przerwaniu gestu przywraca szarość od razu.
+
+Poruszanie palcem w obrębie płomienia zmienia kierunek jego końcówki i położenie refleksu. Karty i przyciski uginają się w miejscu dotyku. Siła reakcji uwzględnia nacisk, jeśli ekran udostępnia takie dane. Czas przytrzymania wynika z monotonicznego zegara systemu, niezależnie od częstotliwości odświeżania ekranu.
 
 Podczas gestu, zapłonu i zmiany karty aplikacja zgłasza [preferencję wysokiej częstotliwości odświeżania](https://developer.android.com/reference/kotlin/androidx/compose/ui/preferredFrameRate.modifier). System dobiera faktyczną częstotliwość. Po zakończeniu ruchu aplikacja wycofuje tę preferencję.
 

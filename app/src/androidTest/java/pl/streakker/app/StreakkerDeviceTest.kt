@@ -111,6 +111,78 @@ class StreakkerDeviceTest {
         assertTrue(store.read().selected.days.isEmpty())
     }
 
+    // Auto-advance cancels Compose's infinite frame clock. Drive those frames
+    // manually while letting the real touch and animation timestamps advance.
+    private fun withMotion(block: () -> Unit) {
+        ui.mainClock.autoAdvance = false
+        try {
+            ui.runOnIdle { store.save(store.tracker.copy(reduceMotion = false)) }
+            ui.mainClock.advanceTimeBy(180L)
+            block()
+        } finally { ui.mainClock.autoAdvance = true }
+    }
+
+    @Test fun earlyReleaseRewindsThenClearsWithoutAwardingADay() = withMotion {
+        val flame = ui.onNodeWithTag("flame")
+        val bar = ui.onNodeWithTag("charge")
+        val point = flame.fetchSemanticsNode().boundsInWindow.center
+        // The displayed surface also runs the shader on supported devices.
+        fun orangePixels(): Int {
+            val image = flame.captureToImage().asAndroidBitmap()
+            var count = 0
+            for (y in image.height / 3 until image.height * 9 / 10 step 6) {
+                for (x in image.width / 4 until image.width * 3 / 4 step 6) {
+                    val pixel = image.getPixel(x, y)
+                    if (android.graphics.Color.red(pixel) - android.graphics.Color.blue(pixel) > 85) count++
+                }
+            }
+            return count
+        }
+        val anchor = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, anchor, point)
+        val charged = try {
+            ui.mainClock.advanceTimeBy(120L)
+            SystemClock.sleep(2450)
+            ui.mainClock.advanceTimeBy(100L)
+            bar.assertIsDisplayed()
+            orangePixels().also { assertTrue(it > 25) }
+        } finally { touch(MotionEvent.ACTION_UP, anchor, point) }
+        ui.mainClock.advanceTimeBy(48L)
+        SystemClock.sleep(75)
+        ui.mainClock.advanceTimeBy(80L)
+        val retreat = orangePixels()
+        assertTrue("The flame did not cool ($charged -> $retreat)", retreat < charged)
+        SystemClock.sleep(320)
+        ui.mainClock.advanceTimeBy(350L)
+        bar.assertDoesNotExist()
+        assertEquals(0, orangePixels())
+        assertTrue(store.read().selected.days.isEmpty())
+        flame.assertIsEnabled()
+    }
+
+    @Test fun touchingDuringRewindStartsASeparateFiveSecondHold() = withMotion {
+        val point = ui.onNodeWithTag("flame").fetchSemanticsNode().boundsInWindow.center
+        fun contact(length: Long) {
+            val anchor = SystemClock.uptimeMillis()
+            touch(MotionEvent.ACTION_DOWN, anchor, point)
+            try {
+                ui.mainClock.advanceTimeBy(80L)
+                SystemClock.sleep(length)
+                ui.mainClock.advanceTimeBy(48L)
+            } finally { touch(MotionEvent.ACTION_UP, anchor, point) }
+            ui.mainClock.advanceTimeBy(48L)
+        }
+        contact(3210)
+        SystemClock.sleep(75)
+        contact(2090)
+        SystemClock.sleep(400)
+        ui.mainClock.advanceTimeBy(420L)
+        ui.onNodeWithTag("flame").assertIsEnabled()
+        ui.onNodeWithTag("charge").assertDoesNotExist()
+        ui.onNodeWithContentDescription("Brak serii").assertIsDisplayed()
+        assertTrue(store.read().selected.days.isEmpty())
+    }
+
     @Test fun previewLeavesHistoryUntouched() {
         ui.onNodeWithText("Ustawienia").performClick()
         ui.onNodeWithText("Próba płomienia").performClick()

@@ -56,4 +56,23 @@ class ChargeColorTest {
         assertTrue(start.warm(68, 170))
         assertTrue(start.warm(127, 235))
     }
+
+    @Test fun reducedMotionTransitionUsesASoftEdgeAndCoolsContinuously() {
+        fun colorLevel(image: Bitmap, y: Int): Int {
+            val pixel = image.getPixel(128, y)
+            return Color.red(pixel) - Color.blue(pixel)
+        }
+        val half = render(.5f, motion = false)
+        val edge = (121..157).map { colorLevel(half, it) }
+        assertTrue("The edge must be a gradient", edge.distinct().size > 14)
+        val release = ChargeRelease(1000L, 3700L)
+        val counts = (0..15).map { i ->
+            val fraction = release.fill(1000L + release.duration * i / 15)
+            val bitmap = render(fraction, motion = false)
+            (34..255).count { colorLevel(bitmap, it) > 60 }
+        }
+        assertTrue(counts.first() > 130)
+        assertTrue("Expected decreasing heat $counts", counts.zipWithNext().all { (a, b) -> a >= b })
+        assertEquals(0, counts.last())
+    }
 }
