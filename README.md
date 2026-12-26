@@ -1,16 +1,32 @@
-# Streakker 1.8
+<h1 align="center">
+  <img src="docs/flame.svg" width="42" height="48" align="absmiddle" alt=""> Streakker
+</h1>
 
-Track daily habits on Android. Hold the flame for five seconds to log a day. Each habit has its own flame, streak count, personal best, and calendar.
+<p align="center">
+  <a href="https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk"><img src="https://img.shields.io/badge/Download-APK-CC4B0C" alt="Download the Streakker 1.8 APK"></a>
+  <a href="https://github.com/s1rd0/Streakker/releases/latest"><img src="https://img.shields.io/github/v/release/s1rd0/Streakker?label=Release&amp;color=0969DA&amp;logo=github&amp;logoColor=white" alt="Latest release and SHA-256"></a>
+  <a href="#build-from-source"><img src="https://img.shields.io/badge/Android-8.0%2B-228043?logo=android&amp;logoColor=white" alt="Android 8.0 or later"></a>
+  <a href="#haptics"><img src="https://img.shields.io/badge/Haptics-6_styles-7750BD" alt="Haptics · 6 styles"></a>
+  <a href="#home-screen-widget"><img src="https://img.shields.io/badge/Widget-4_sizes-BD3975" alt="Widget · 4 sizes"></a>
+  <a href="#accounts-and-sync"><img src="https://img.shields.io/badge/Sync-Supabase-087B65?logo=supabase&amp;logoColor=white" alt="Sync with Supabase"></a>
+</p>
 
-[**Download Streakker 1.8 for Android**](https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk) · [Release notes and SHA-256](https://github.com/s1rd0/Streakker/releases/tag/v1.8)
+<p align="center">
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README.pl.md">Polski</a>
+</p>
 
-Android 8.0 or later · English and Polish · Offline guest mode · Optional email sign-in and sync
+<p align="center">
+  Hold the flame for five seconds to log a day.<br>
+  Track daily habits offline or sign in with email to sync across devices.
+</p>
 
 ![Six stages of a five-second hold. Orange rises from the base of the gray flame to its tip as more sparks appear.](docs/plomien.webp)
 
 [Quick start](#quick-start) · [Accounts and sync](#accounts-and-sync) · [Home screen widget](#home-screen-widget) · [Haptics](#haptics) · [Build from source](#build-from-source) · [Tests](#tests)
 
 ## Quick start
+
+Each habit has its own flame, streak count, personal best, and calendar.
 
 1. Swipe up or tap the arrow on the welcome screen. Choose **Continue as a guest** to keep your data on this device, or **Sign in with email** to sync across devices.
 2. To start a new streak, enter a name or pick a suggestion, then tap **Create streak**. If you already have guest streaks, you can [copy them to your account](#accounts-and-sync).
@@ -130,7 +146,7 @@ On Android 13 and later with hardware acceleration, an [AGSL shader](https://dev
 
 ## Build from source
 
-The published APK includes email sign-in. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
+The [Streakker 1.8 APK](https://github.com/s1rd0/Streakker/releases/download/v1.8/Streakker-1.8.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.8) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
 
 1. Install JDK 17 or 21, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0.
 2. Set `ANDROID_HOME` or add `sdk.dir` to `local.properties` in the project root.
