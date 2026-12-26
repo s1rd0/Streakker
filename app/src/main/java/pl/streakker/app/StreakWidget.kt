@@ -26,10 +26,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-internal data class WidgetStreak(val days: Int, val golden: Boolean)
+internal data class WidgetStreak(val days: Int, val honors: Honors)
 
 internal fun Habit.widgetStreak(today: LocalDate) = WidgetStreak(
-    current(today), Honors.forRecord(record(today)).golden,
+    current(today), Honors.forRecord(record(today)),
 )
 
 internal suspend fun visibleStreak(
@@ -102,7 +102,7 @@ class StreakWidget : AppWidgetProvider() {
             }
             // No session or unreadable local state must clear the previous account's count.
             val streak = runCatching { visibleStreak(context, today) }.getOrNull()
-            val art = StreakIcon(context, monochrome(context), golden = streak?.golden == true)
+            val art = StreakIcon(context, monochrome(context), streak?.honors ?: Honors.None)
             for (id in ids) {
                 val options = manager.getAppWidgetOptions(id)
                 val view = views(context, options, streak?.days, art)

@@ -98,11 +98,12 @@ internal fun currentDay(active: Boolean): LocalDate {
 
 @Composable
 internal fun App(store: TrackerStore, account: AccountModel? = null) {
-    TouchProvider(store.tracker) { TrackerPages(store, account) }
+    TouchProvider(store.tracker) { PhoenixStage { TrackerPages(store, account) } }
 }
 
 private enum class TrackerScreen { Tabs, Haptics, Preview, Achievements, BadgePreview }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
     val touch = LocalTouch.current
@@ -118,7 +119,9 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
     var screen by rememberSaveable { mutableStateOf(TrackerScreen.Tabs) }
     var trialBadge by rememberSaveable { mutableStateOf(Milestone.Spark) }
     val resumed = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value == Lifecycle.State.RESUMED
-    val active = resumed && LocalWindowInfo.current.isWindowFocused
+    // A transient Android full-screen hint can briefly own focus without
+    // pausing the activity. It must not cancel an already earned badge.
+    val active = resumed && (LocalWindowInfo.current.isWindowFocused || inFlight)
     val today = currentDay(active)
     val motion = touch.motion
     val screens = rememberSaveableStateHolder()
@@ -137,7 +140,8 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
         touch.play(Cue.Close)
         back()
     }
-    Box(Modifier.fillMaxSize().background(Background).windowInsetsPadding(WindowInsets.safeDrawing)) {
+    Box(Modifier.fillMaxSize().background(Background).windowInsetsPadding(
+        WindowInsets.safeDrawing.union(WindowInsets.systemBarsIgnoringVisibility))) {
         AnimatedContent(screen, modifier = Modifier.widthIn(max = 600.dp).fillMaxSize().align(Alignment.TopCenter),
             contentAlignment = Alignment.Center, label = "detail navigation",
             transitionSpec = {

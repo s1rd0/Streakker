@@ -42,9 +42,11 @@ internal object OppoScore {
             .put("Pattern", events).toString()
     }
 
-    fun fire(peak: Int, style: HapticStyle, strength: Intensity, flight: Boolean): String {
+    fun fire(
+        peak: Int, style: HapticStyle, strength: Intensity, flight: Boolean, phoenix: Boolean = false,
+    ): String {
         val pattern = Pattern()
-        val path = FlameWave.ignition(peak, style, strength, flight)
+        val path = FlameWave.ignition(peak, style, strength, flight, phoenix)
         val pitch = when (style) {
             HapticStyle.System -> 44
             HapticStyle.Crisp -> 51
@@ -53,7 +55,11 @@ internal object OppoScore {
             HapticStyle.Deep -> 37
             HapticStyle.Pulse -> 42
         }
-        val landing = peak + if (flight) FlameWave.AIR_MS else 0
+        val landing = peak + when {
+            !flight -> 0
+            phoenix -> (PhoenixFlight.LAND - Ignition.LAUNCH).toInt()
+            else -> FlameWave.AIR_MS
+        }
         val end = landing + FlameWave.SETTLE_MS
         var t = 0
         val marks = mutableListOf(Mark(0, 0f))
@@ -63,10 +69,11 @@ internal object OppoScore {
             val frequency = when {
                 t < peak -> -5 + 5 * t / peak
                 t == peak -> 0
+                phoenix && t < landing -> (point.sharpness * 30).roundToInt() - 6
                 t < landing -> 8
                 else -> -4
             }
-            if (flight && t == peak + FlameWave.AIR_MS / 2) {
+            if (flight && !phoenix && t == peak + FlameWave.AIR_MS / 2) {
                 // Linger near weightlessness at the top. Keep a non-zero drive
                 // and bring the pressure back as the descending fire stretches.
                 marks += Mark(peak + 144, .27f * strength.scale, 5)
@@ -80,19 +87,44 @@ internal object OppoScore {
                 marks += Mark(end, 0f, 6)
             } else marks.add(Mark(t, point.level, frequency))
         }
-        if (end > 5000) {
-            // Zero-gap boundary. The HE format requires endpoints at zero. The
-            // adjacent points are one millisecond away, below the motor's decay.
-            val join = peak * 3 / 5
+        // HE1 curves must start and end at zero. Join them without a silent
+        // interval, keeping the neighbouring samples one millisecond away.
+        var remaining = marks.toList()
+        fun split(join: Int, offset: Int) {
             val level = FlameWave.levelAt(path, join.toLong())
-            pattern.curve(pitch, marks.filter { it.time < join - 1 } +
-                listOf(Mark(join - 1, level, -2), Mark(join, 0f, -2)))
-            pattern.curve(pitch, listOf(Mark(join, 0f, -2), Mark(join + 1, level, -2)) +
-                marks.filter { it.time > join + 1 })
-        } else pattern.curve(pitch, marks)
+            pattern.curve(pitch, remaining.filter { it.time < join - 1 } +
+                listOf(Mark(join - 1, level, offset), Mark(join, 0f, offset)))
+            remaining = listOf(Mark(join, 0f, offset), Mark(join + 1, level, offset)) +
+                remaining.filter { it.time > join + 1 }
+        }
+        if (end > 5000 || remaining.size > 16) split(peak * 3 / 5, -2)
+        pattern.curve(pitch, remaining)
         val confirm = landing + FlameWave.tickDelay(flight)
         pattern.tap(confirm, .72f * strength.scale, 42)
         pattern.tap(confirm + FlameWave.SECOND_TICK_MS - FlameWave.FIRST_TICK_MS, .98f * strength.scale, 50)
+        return pattern.encode()
+    }
+
+    fun celebration(score: List<Pulse>): String {
+        val pattern = Pattern()
+        var at = 0
+        for (p in score) {
+            at += p.gap
+            val end = at + p.attack + p.decay
+            when (p.impulse) {
+                Impulse.Click -> pattern.tap(at, p.level, 55)
+                Impulse.Thud -> pattern.curve(36, listOf(
+                    Mark(at, 0f, 4), Mark(at + p.attack, p.level, -3),
+                    Mark(end - 64, p.level * .78f, -2), Mark(end, 0f, 5),
+                ))
+                Impulse.Rise -> pattern.curve(43, listOf(
+                    Mark(at, 0f, -8), Mark(at + p.attack / 2, p.level * .36f, -4),
+                    Mark(at + p.attack, p.level, 6), Mark(end, 0f, 11),
+                ))
+                else -> error("Unsupported milestone pulse")
+            }
+            at = end
+        }
         return pattern.encode()
     }
 

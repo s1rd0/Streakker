@@ -81,7 +81,6 @@ class MilestonesTest {
             365 to Honors.Silver, 999 to Honors.Silver, 1000 to Honors.Gold, 1999 to Honors.Gold,
             2000 to Honors.Crown, 3572 to Honors.Crown)) {
             assertEquals(honors, Honors.forRecord(days))
-            assertEquals(days >= 1000, honors.golden)
         }
     }
 }

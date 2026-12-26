@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -27,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -153,7 +159,8 @@ private fun NextBadge(progress: Achievements, open: (Milestone) -> Unit) {
             progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
         }) {
             Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(
-                Brush.horizontalGradient(listOf(metal.edge, accent, metal.shine)), CircleShape))
+                if (badge == Milestone.Crown) Rainbow.type else
+                    Brush.horizontalGradient(listOf(metal.edge, accent, metal.shine)), CircleShape))
         }
     }
 }
@@ -170,19 +177,18 @@ private fun earnedLabel(day: LocalDate): String {
 internal fun BadgeCelebration(
     award: Milestone, active: Boolean, motion: Boolean, trial: Boolean = false, close: () -> Unit,
 ) {
-    val feedback = LocalTouch.current
     var revealed by remember(award) { mutableStateOf(false) }
-    LaunchedEffect(award, active, motion) {
+    val showingSystemHint = award == Milestone.Gold && !LocalWindowInfo.current.isWindowFocused &&
+        LocalLifecycleOwner.current.lifecycle.currentStateAsState().value == Lifecycle.State.RESUMED
+    val present = active || showingSystemHint
+    LaunchedEffect(award, present, motion) {
         // A visible dialog takes focus from the underlying activity.
         if (revealed) return@LaunchedEffect
-        if (!active) {
+        if (!present) {
             close()
             return@LaunchedEffect
         }
-        if (motion) {
-            delay(Ignition.DURATION)
-            feedback.play(Cue.Threshold)
-        }
+        if (motion) delay(Ignition.DURATION + award.extraFlight)
         revealed = true
     }
     if (revealed) AwardDialog(
@@ -199,6 +205,13 @@ private fun AwardDialog(
     val color = award.metal.face
     val resources = LocalResources.current
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        val feedback = LocalTouch.current
+        if (celebrate && feedback.motion) {
+            DisposableEffect(award, feedback.engine) {
+                feedback.engine.celebrate(award, feedback.tracker)
+                onDispose { feedback.engine.stopAward() }
+            }
+        }
         val shape = RoundedCornerShape(32.dp)
         Column(
             Modifier.widthIn(max = 430.dp).fillMaxWidth().padding(20.dp).clip(shape).background(Panel)
@@ -217,8 +230,9 @@ private fun AwardDialog(
             Text(stringResource(award.title), fontSize = 27.sp, lineHeight = 33.sp,
                 fontWeight = FontWeight.ExtraBold, letterSpacing = (-.8).sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(6.dp))
-            Text(resources.streakLabel(award.days), fontSize = 19.sp, color = color,
-                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            BasicText(resources.streakLabel(award.days), style = LocalTextStyle.current.copy(
+                brush = Honors.forRecord(award.days).streakBrush(color), fontSize = 19.sp,
+                fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
             award.reward?.let {
                 Spacer(Modifier.height(14.dp))
                 Text(stringResource(it), color = Secondary, fontSize = 15.sp, lineHeight = 22.sp,

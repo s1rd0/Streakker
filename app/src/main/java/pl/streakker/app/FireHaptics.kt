@@ -38,6 +38,7 @@ class FireHaptics(private val view: View) {
     private val oppo = if (available && !envelope && !amplitude) OppoHaptics.find() else null
     private var lastDetent = 0L
     private var playingFlame = false
+    private var playingAward = false
     internal val canVary get() = envelope || amplitude || oppo?.supported == true
 
     @get:StringRes
@@ -67,6 +68,7 @@ class FireHaptics(private val view: View) {
             lastDetent = now
         }
         stopFlame()
+        stopAward()
         if (tracker.hapticStyle == HapticStyle.System && view.performHapticFeedback(systemAction(cue))) return
         if (oppo?.play { OppoScore.touch(tracker.hapticStyle, cue, tracker.intensity) } == true) return
         val score = HapticPattern.score(tracker.hapticStyle, cue, tracker.intensity)
@@ -91,19 +93,37 @@ class FireHaptics(private val view: View) {
 
     /** Issue one finite effect including the flight, impact and confirmation.
      * Lifting a finger before the deadline cancels this same effect. */
-    internal fun flame(tracker: Tracker, peakMs: Int, flight: Boolean = true) {
+    internal fun flame(tracker: Tracker, peakMs: Int, flight: Boolean = true, phoenix: Boolean = false) {
         stopFlame()
         val vibrator = motor ?: return
         if (!tracker.haptics || !ready()) return
         playingFlame = oppo?.play {
-            OppoScore.fire(peakMs, tracker.hapticStyle, tracker.intensity, flight)
+            OppoScore.fire(peakMs, tracker.hapticStyle, tracker.intensity, flight, phoenix)
         } == true || ((amplitude || envelope) && playSmooth(vibrator,
-            FlameWave.ignition(peakMs, tracker.hapticStyle, tracker.intensity, flight)))
+            FlameWave.ignition(peakMs, tracker.hapticStyle, tracker.intensity, flight, phoenix)))
         if (!playingFlame) {
             playingFlame = playWith(vibrator) {
-                VibrationEffect.createWaveform(FlameWave.onOff(peakMs, tracker.intensity, flight), -1)
+                VibrationEffect.createWaveform(FlameWave.onOff(peakMs, tracker.intensity, flight, phoenix), -1)
             }
         }
+    }
+
+    internal fun celebrate(award: Milestone, tracker: Tracker) {
+        val vibrator = motor ?: return
+        if (!HapticPattern.allowed(tracker) || !ready()) return
+        stopFlame()
+        val score = BadgeHaptics.score(award, tracker.intensity)
+        playingAward = oppo?.play { OppoScore.celebration(score) } == true ||
+            (Build.VERSION.SDK_INT >= 36 && envelope && playWith(vibrator) {
+                val limits = vibrator.envelopeEffectInfo
+                HapticPattern.envelope(score, limits.minControlPointDurationMillis.toInt(),
+                    limits.maxControlPointDurationMillis.toInt(), limits.maxSize)?.let(::renderEnvelope)
+            }) || (amplitude && playWith(vibrator) {
+                val wave = HapticPattern.waveform(score)
+                VibrationEffect.createWaveform(wave.timings, wave.amplitudes, -1)
+            }) || playWith(vibrator) {
+                VibrationEffect.createWaveform(BadgeHaptics.onOff(score), -1)
+            }
     }
 
     private fun playSmooth(vibrator: Vibrator, points: List<EnvelopePoint>): Boolean {
@@ -224,9 +244,11 @@ class FireHaptics(private val view: View) {
 
     /** Leaving a page must not cancel feedback just started by another control. */
     internal fun stopFlame() { if (playingFlame) stop() }
+    internal fun stopAward() { if (playingAward) stop() }
 
     fun stop() {
         playingFlame = false
+        playingAward = false
         oppo?.cancel()
         motor?.cancel()
     }

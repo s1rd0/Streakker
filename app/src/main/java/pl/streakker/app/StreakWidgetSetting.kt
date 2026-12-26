@@ -36,10 +36,10 @@ internal fun StreakWidgetSheet(habit: Habit, dismiss: () -> Unit) {
     val manager = remember(context) { AppWidgetManager.getInstance(context) }
     var manual by remember { mutableStateOf(manager?.isRequestPinAppWidgetSupported != true) }
     val today = LocalDate.now()
-    val (days, golden) = remember(habit.days, today) { habit.widgetStreak(today) }
+    val (days, honors) = remember(habit.days, today) { habit.widgetStreak(today) }
     val length = LocalResources.current.streakLength(days)
     var monochrome by remember { mutableStateOf(StreakWidget.monochrome(context)) }
-    val art = remember(context, monochrome, golden) { StreakIcon(context, monochrome, golden) }
+    val art = remember(context, monochrome, honors) { StreakIcon(context, monochrome, honors) }
     val feedback = LocalTouch.current
     Sheet(stringResource(R.string.widget_name), dismiss) {
         @Composable

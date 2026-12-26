@@ -6,7 +6,7 @@
 
 ## Budowanie aplikacji
 
-[Plik APK Streakkera 1.9](https://github.com/s1rd0/Streakker/releases/download/v1.9/Streakker-1.9.apk) obsługuje logowanie e-mailem. Sumę kontrolną SHA-256 znajdziesz w [opisie wydania](https://github.com/s1rd0/Streakker/releases/tag/v1.9). Domyślna kompilacja z pobranych źródeł działa w trybie gościa. Jeśli chcesz włączyć synchronizację w swojej wersji, przed kompilacją [skonfiguruj Supabase](#konfiguracja-własnego-projektu-supabase).
+[Plik APK Streakkera 1.9.1](https://github.com/s1rd0/Streakker/releases/download/v1.9.1/Streakker-1.9.1.apk) obsługuje logowanie e-mailem. Sumę kontrolną SHA-256 znajdziesz w [opisie wydania](https://github.com/s1rd0/Streakker/releases/tag/v1.9.1). Domyślna kompilacja z pobranych źródeł działa w trybie gościa. Jeśli chcesz włączyć synchronizację w swojej wersji, przed kompilacją [skonfiguruj Supabase](#konfiguracja-własnego-projektu-supabase).
 
 1. Zainstaluj JDK 17 lub 21, Android SDK Platform 37.0 i Android SDK Build Tools 36.0.0.
 2. Ustaw zmienną `ANDROID_HOME` lub dodaj `sdk.dir` do pliku `local.properties` w katalogu głównym projektu.
@@ -83,7 +83,7 @@ Do testów interfejsu podłącz urządzenie testowe lub emulator z obsługą wib
 
 W systemie macOS lub Linux zastąp `.\gradlew.bat` poleceniem `./gradlew`.
 
-- **[Testy osiągnięć](../app/src/test/java/pl/streakker/app/MilestonesTest.kt)** sprawdzają daty zdobycia odznak, przerwy w seriach i scalanie historii. [Testy na urządzeniu](../app/src/androidTest/java/pl/streakker/app/MilestoneDeviceTest.kt) obejmują złoty licznik, podgląd efektów i odzyskiwanie odznak.
+- **[Testy osiągnięć](../app/src/test/java/pl/streakker/app/MilestonesTest.kt)** sprawdzają daty zdobycia odznak, przerwy w seriach i scalanie historii. [Testy na urządzeniu](../app/src/androidTest/java/pl/streakker/app/MilestoneDeviceTest.kt) sprawdzają złote i tęczowe kolory, podgląd efektów i odzyskiwanie odznak.
 - **Testy interfejsu** używają oddzielnych danych. Sprawdzają rozmiary widżetu, liczniki profili, gesty na kalendarzu, zmianę zakładek, edycję serii, ustawienia haptyki oraz próbę płomienia. Obejmują też wypełnianie kolorem w obu trybach ruchu, przerwanie przytrzymania i blokadę ponownego zaliczenia dnia.
 - **[Testy pierwszego logowania](../app/src/androidTest/java/pl/streakker/app/FirstHabitTest.kt)** sprawdzają nadawanie nazwy, wznowienie sesji z historią gościa, kopiowanie po potwierdzeniu, powrót po utracie internetu oraz równoczesne zmiany na drugim urządzeniu. Testy logowania obejmują też powrót z poczty i wpisywanie otrzymanego wcześniej kodu. Testy HTTP korzystają z serwera lokalnego i nie wysyłają poczty.
 - **[Testy izolacji kont](../supabase/tests/isolation.sql)** sprawdzają uprawnienia i obsługę wersji danych w transakcji zakończonej wycofaniem zmian.
@@ -130,6 +130,10 @@ Ruch palca w obrębie płomienia zmienia kierunek jego końcówki i położenie 
 Na Androidzie 13 i nowszym przy włączonym przyspieszeniu sprzętowym [shader AGSL](https://developer.android.com/develop/ui/views/graphics/agsl/using-agsl) miesza szarość z kolorami rozpalonego płomienia. W pozostałych przypadkach aplikacja używa [gradientu zgodnego ze starszymi urządzeniami](https://developer.android.com/develop/ui/views/graphics/hardware-accel). Podczas przytrzymania, zapłonu i zmiany zakładki Streakker zgłasza [preferencję wysokiej częstotliwości odświeżania](https://developer.android.com/reference/kotlin/androidx/compose/ui/preferredFrameRate.modifier). System dobiera faktyczną częstotliwość. Po zakończeniu ruchu aplikacja wycofuje tę preferencję.
 
 </details>
+
+## Grafiki odznak
+
+Edytuj [pliki SVG odznak](../app/src/main/badges). Zadanie Gradle `badgeVectors` przekształca je w grafiki wektorowe Androida. Zachowaj nazwy grup w `badge_phoenix.svg`, żeby skrzydła, pióra pokrywowe, tułów i ogon mogły poruszać się niezależnie. [PhoenixFlight](../app/src/main/java/pl/streakker/app/PhoenixFlight.kt) synchronizuje animację, licznik i wibracje.
 
 ## Krój pisma
 

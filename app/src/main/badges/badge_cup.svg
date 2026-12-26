@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <path d="M53 51 C44 29 13 33 14 54 Q16 86 62 94" fill="none" stroke="#F59338" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M147 51 C156 29 187 33 186 54 Q184 86 138 94" fill="none" stroke="#F59338" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M53 48 C44 26 13 30 14 51 Q16 83 62 91" fill="none" stroke="#FFC25C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M147 48 C156 26 187 30 186 51 Q184 83 138 91" fill="none" stroke="#FFC25C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M90 100 L110 100 Q108 135 131 141 L131 152 L69 152 L69 141 Q92 134 90 100 Z" fill="#FFAD4A"/>
+  <path d="M90 116 L110 116 L111 129 L89 129 Z" fill="#C7612D"/>
+  <path d="M46 33 L154 33 Q153 116 100 119 Q46 114 46 33 Z" fill="#F88A39"/>
+  <path d="M114 36 L154 36 Q149 111 101 119 Q121 89 114 36 Z" fill="#DC6426"/>
+  <path d="M48 30 L152 30" fill="none" stroke="#FFBD64" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M74 143 L126 143 L135 169 L65 169 Z" fill="#CE5926" stroke="#CE5926" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 169 L136 169" fill="none" stroke="#FFAD46" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M97.18 43.54 C107.33 46.93 113.54 58.21 111.84 68.36 Q116.36 66.1 118.61 61.03 Q120.3 58.21 122 61.59 C131.02 85.84 118.05 101.64 100.56 101.64 C82.52 101.64 70.67 89.79 75.75 72.31 C77.44 65.54 81.39 61.03 85.9 57.64 Q88.72 56.52 88.72 59.9 Q89.28 64.98 92.67 67.23 Q100 57.64 95.49 45.8 Q94.92 42.98 97.18 43.54 Z" fill="#FFF2B7"/>
+  <path d="M100 101.64 C89.28 101.07 83.64 90.92 92.67 81.9 Q93.8 80.77 94.36 82.46 Q95.49 85.28 97.74 86.41 Q102.26 81.33 100 72.87 Q100 71.18 101.69 72.31 C117.48 85.28 113.54 101.07 100 101.64 Z" fill="#FFBF39"/>
+  <path d="M10 109 Q17 165 82 184" fill="none" stroke="#148756" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M190 109 Q183 165 118 184" fill="none" stroke="#148756" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 141 Q6 140 4 111 Q26 122 20 141 Z M18 145 Q44 147 47 168 Q26 165 18 145 Z M41 161 Q26 144 36 122 Q54 133 41 161 Z M51 171 Q69 164 83 184 Q63 187 51 171 Z" fill="#48CD67"/>
+  <path d="M180 141 Q194 140 196 111 Q174 122 180 141 Z M182 145 Q156 147 153 168 Q174 165 182 145 Z M159 161 Q174 144 164 122 Q146 133 159 161 Z M149 171 Q131 164 117 184 Q137 187 149 171 Z" fill="#48CD67"/>
+</svg>

@@ -158,7 +158,8 @@ internal fun RoundButton(
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(42.dp).background(background, CircleShape), contentAlignment = Alignment.Center) {
-            IconArt(glyph, if (enabled) color else color.copy(alpha = .27f), Modifier.size(22.dp))
+            if (glyph == Glyph.Crown) Medal(Milestone.Crown, enabled, Modifier.size(30.dp))
+            else IconArt(glyph, if (enabled) color else color.copy(alpha = .27f), Modifier.size(22.dp))
         }
     }
 }

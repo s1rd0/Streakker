@@ -145,12 +145,12 @@
     <string name="award_silver">Srebrne laury</string>
     <string name="award_five_hundred">Pół tysiąca</string>
     <string name="award_nova">Supernowa</string>
-    <string name="award_gold">Złoty płomień</string>
-    <string name="award_crown">Złota korona</string>
+    <string name="award_gold">Złoty feniks</string>
+    <string name="award_crown">Tęczowa korona</string>
     <string name="reward_bronze">Przy liczniku serii pojawiają się brązowe laury.</string>
     <string name="reward_silver">Laury przy liczniku serii zmieniają się w srebrne.</string>
     <string name="reward_gold">Płomień, licznik, laury i zaznaczone dni w kalendarzu zyskują złoty kolor.</string>
-    <string name="reward_crown">Na ekranie Start tej serii złota korona zastępuje puchar.</string>
+    <string name="reward_crown">Płomień, licznik, laury i kalendarz mienią się kolorami tęczy. Na ekranie Start korona zastępuje puchar.</string>
 
     <!-- Calendar -->
     <string name="current_streak">Seria</string>

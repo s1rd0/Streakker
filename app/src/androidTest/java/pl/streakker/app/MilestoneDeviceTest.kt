@@ -43,6 +43,9 @@ class MilestoneDeviceTest {
         ui.waitForIdle()
     }
 
+    private fun rainbow(tag: String) = ui.onNodeWithTag(tag, useUnmergedTree = true)
+        .captureToImage().asAndroidBitmap().hasRainbow()
+
     private fun goldCounter(): Boolean {
         val bitmap = ui.onNodeWithTag("count", useUnmergedTree = true).captureToImage().asAndroidBitmap()
         var gold = 0
@@ -50,7 +53,7 @@ class MilestoneDeviceTest {
             val p = bitmap.getPixel(x, y)
             if (Color.red(p) > 205 && Color.green(p) > 132 && Color.blue(p) < 144) gold++
         }
-        return gold > 15
+        return gold > 15 && !bitmap.hasRainbow()
     }
 
     @Test fun firstThousandUnlocksOnceAndStaysWithTheRightHabit() {
@@ -61,7 +64,8 @@ class MilestoneDeviceTest {
         ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
         finishHold()
         ui.onNodeWithTag("new-badge").assertIsDisplayed()
-        ui.onNodeWithText("Złoty płomień").assertIsDisplayed()
+        ui.onNodeWithTag("phoenix-flight").assertDoesNotExist()
+        ui.onNodeWithText("Złoty feniks").assertIsDisplayed()
         ui.onNodeWithText("Dalej").performScrollTo().performClick()
         ui.onNodeWithContentDescription("1000 dni z rzędu").assertIsDisplayed()
         ui.onNodeWithTag("flame").assertIsNotEnabled()
@@ -83,7 +87,7 @@ class MilestoneDeviceTest {
         ui.onNodeWithContentDescription("Osiągnięcia").performClick()
         ui.onNodeWithTag("badge-total").assertTextEquals("0 / 12")
         ui.onNodeWithTag("badge-1000").performScrollTo().performClick()
-        ui.onNodeWithText("Złoty płomień").assertIsDisplayed()
+        ui.onNodeWithText("Złoty feniks").assertIsDisplayed()
         ui.onNodeWithText("Wypróbuj efekt").performScrollTo().performClick()
         ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
         finishHold()
@@ -103,6 +107,46 @@ class MilestoneDeviceTest {
         assertEquals(old, store.read())
     }
 
+    @Test fun releaseBeforeFiveSecondsNeverStartsThePhoenix() {
+        val original = habit(999, today.minusDays(1))
+        open(original)
+        ui.onNodeWithTag("flame").performSemanticsAction(SemanticsActions.OnClick)
+        ui.mainClock.advanceTimeBy(900)
+        ui.onNodeWithTag("charge").assertIsDisplayed()
+        ui.onNodeWithTag("flame").performSemanticsAction(SemanticsActions.OnClick)
+        ui.mainClock.advanceTimeBy(11000)
+        ui.onNodeWithTag("charge").assertDoesNotExist()
+        ui.onNodeWithTag("new-badge").assertDoesNotExist()
+        ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
+        assertEquals(original, store.read().selected)
+    }
+
+    @Test fun crownTrialNeverUnlocksAnAwardOrStartsThePhoenix() {
+        open(habit(2), language = "en")
+        val before = store.read()
+        ui.onNodeWithTag("achievements").performClick()
+        ui.onNodeWithTag("badge-2000").performScrollTo().performClick()
+        ui.onNodeWithText("Rainbow crown").assertIsDisplayed()
+        ui.onNodeWithText(ui.activity.inLanguage("en").getString(R.string.badge_preview))
+            .performScrollTo().performClick()
+        ui.onNodeWithContentDescription("1999 days in a row").assertIsDisplayed()
+        assertTrue(goldCounter())
+        finishHold()
+        ui.onNodeWithTag("phoenix-flight").assertDoesNotExist()
+        ui.onNodeWithTag("badge-preview").assertIsDisplayed()
+        ui.onNodeWithText("Rainbow crown").assertIsDisplayed()
+        ui.onNodeWithText(ui.activity.inLanguage("en").getString(R.string.badge_continue))
+            .performScrollTo().performClick()
+        ui.onNodeWithContentDescription("2000 days in a row").assertIsDisplayed()
+        assertTrue(rainbow("count"))
+        assertTrue(rainbow("flame"))
+        ui.onNodeWithText(ui.activity.inLanguage("en").getString(R.string.try_again)).performClick()
+        ui.onNodeWithContentDescription("1999 days in a row").assertIsDisplayed()
+        assertTrue(goldCounter())
+        assertFalse(rainbow("flame"))
+        assertEquals(before, store.read())
+    }
+
     @Test fun restoredAndSyncedAwardsAreImmediatelyAvailableWithoutReplaying() {
         open(habit(365, today.minusDays(3), "Walking"), language = "en")
         ui.onNodeWithContentDescription("No streak").assertIsDisplayed()
@@ -119,6 +163,28 @@ class MilestoneDeviceTest {
         ui.onNodeWithContentDescription("Back to Home").performClick()
         ui.onNodeWithContentDescription("2000 days in a row").assertIsDisplayed()
         ui.onNodeWithTag("new-badge").assertDoesNotExist()
+        assertTrue(rainbow("count"))
+        assertTrue(rainbow("flame"))
+    }
+
+    @Test fun crownReplacesGoldOnLandingAndAppliesOnlyToTheEarnedHabit() {
+        val reading = habit(1999, today.minusDays(1))
+        val running = habit(1000, name = "Bieganie")
+        open(reading, running)
         assertTrue(goldCounter())
+        finishHold()
+        ui.onNodeWithTag("new-badge").assertIsDisplayed()
+        ui.onNodeWithText("Tęczowa korona").assertIsDisplayed()
+        assertTrue(ui.onNodeWithText("2000 dni z rzędu").captureToImage().asAndroidBitmap().hasRainbow())
+        ui.onNodeWithText("Dalej").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("2000 dni z rzędu").assertIsDisplayed()
+        assertTrue(rainbow("count"))
+        assertTrue(rainbow("flame"))
+        ui.onNodeWithText("Serie").performClick()
+        ui.onNodeWithText("Bieganie").performClick()
+        assertTrue(goldCounter())
+        assertFalse(rainbow("flame"))
+        assertEquals(2000, store.read().habits.first().best)
+        assertEquals(running, store.read().selected)
     }
 }

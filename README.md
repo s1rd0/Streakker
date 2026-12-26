@@ -12,8 +12,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/s1rd0/Streakker/releases/download/v1.9/Streakker-1.9.apk"><img src="https://img.shields.io/badge/Download_APK-C0440B?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download Streakker 1.9 APK"></a><br>
-  <sub>Android 8.0+ · <a href="https://github.com/s1rd0/Streakker/releases/tag/v1.9">Release v1.9</a></sub>
+  <a href="https://github.com/s1rd0/Streakker/releases/download/v1.9.1/Streakker-1.9.1.apk"><img src="docs/buttons/apk.svg" alt="Download Streakker 1.9.1 APK"></a>
+  <a href="docs/guide.md"><img src="docs/buttons/guide.svg" alt="Guide"></a>
+  <a href="https://github.com/s1rd0/Streakker/releases"><img src="docs/buttons/releases.svg" alt="Releases"></a><br>
+  <sub>Android 8.0+ · <a href="https://github.com/s1rd0/Streakker/releases/tag/v1.9.1">Release v1.9.1</a></sub>
 </p>
 
 <p align="center">

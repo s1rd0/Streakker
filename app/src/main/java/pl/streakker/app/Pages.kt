@@ -7,7 +7,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -85,26 +87,30 @@ fun Series(tracker: Tracker, today: LocalDate, update: (Tracker) -> Unit, choose
                 val done = today in habit.days
                 val selected = habit.id == tracker.selectedId
                 val honors = remember(habit.days, today) { Honors.forRecord(habit.record(today)) }
-                val tint = if (honors.golden) Gold else Ember
+                val tint = honors.streakBrush(if (done) Ember else Secondary)
                 Row(
                     Modifier.fillMaxWidth()
                         .touchClick(card, cue = Cue.Select, label = stringResource(R.string.open_streak)) { choose(habit.id) }
                         .clip(card).background(Panel)
-                        .then(if (selected) Modifier.border(1.dp,
-                            if (honors.golden) Gold.copy(alpha = .62f) else Color(0xFF57575D), card) else Modifier)
+                        .then(when {
+                            !selected -> Modifier
+                            honors == Honors.Crown -> Modifier.border(1.dp, Rainbow.border, card)
+                            honors == Honors.Gold -> Modifier.border(1.dp, Gold.copy(alpha = .62f), card)
+                            else -> Modifier.border(1.dp, Color(0xFF57575D), card)
+                        })
                         .padding(16.dp, 18.dp, 8.dp, 18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MiniFire(48, done, honors.golden)
+                    MiniFire(48, done, honors)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(habit.name, fontSize = 17.sp, fontWeight = FontWeight.Bold,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(6.dp))
-                        Text(stringResource(if (done) R.string.streak_done else R.string.streak_pending,
+                        BasicText(stringResource(if (done) R.string.streak_done else R.string.streak_pending,
                             LocalResources.current.streakLength(habit.current(today))),
-                            color = if (done || honors.golden) tint else Secondary,
-                            fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                            style = LocalTextStyle.current.copy(brush = tint,
+                                fontSize = 13.sp, fontWeight = FontWeight.Medium))
                     }
                     RoundButton(Glyph.More, stringResource(R.string.edit_named_streak, habit.name), { editing = habit.id }, color = Secondary)
                 }

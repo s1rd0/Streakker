@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
@@ -131,7 +133,7 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
     val title = month.month.getDisplayName(FULL_STANDALONE, locale).replaceFirstChar { it.uppercase(locale) }
     val shift = month.atDay(1).dayOfWeek.value - 1
     val best = remember(habit.days, today) { habit.record(today) }
-    val golden = Honors.forRecord(best).golden
+    val honors = Honors.forRecord(best)
     val summary = remember(habit, today) {
         listOf(R.string.current_streak to habit.current(today), R.string.best_streak to best,
             R.string.total_days to habit.days.size)
@@ -140,9 +142,10 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
         Row(Modifier.fillMaxWidth().background(Surface2, RoundedCornerShape(20.dp)).padding(vertical = 17.dp)) {
             summary.forEach { (text, value) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(resources.dayCount(value), fontSize = fitLabel(17.sp, 23.dp), fontWeight = FontWeight.ExtraBold,
-                        color = if (golden && text == R.string.best_streak) Gold else Ink,
-                        textAlign = TextAlign.Center)
+                    val fill = if (text == R.string.best_streak) honors.streakBrush() else SolidColor(Ink)
+                    BasicText(resources.dayCount(value), style = LocalTextStyle.current.copy(
+                        brush = fill, fontSize = fitLabel(17.sp, 23.dp), fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center))
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(text), fontSize = 12.sp, color = Secondary)
                 }
@@ -174,7 +177,7 @@ fun CalendarSheet(habit: Habit, today: LocalDate, close: () -> Unit) {
                             val checked = date in habit.days
                             Box(Modifier.clearAndSetSemantics {
                                 contentDescription = resources.calendarDate(date, checked)
-                            }) { DateDot(n, checked, date == today, date > today, golden) }
+                            }) { DateDot(date, checked, today, honors) }
                         }
                     }
                 }

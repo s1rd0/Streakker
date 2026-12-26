@@ -6,7 +6,7 @@
 
 ## Build from source
 
-The [Streakker 1.9 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9/Streakker-1.9.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
+The [Streakker 1.9.1 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9.1/Streakker-1.9.1.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9.1) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
 
 1. Install JDK 17 or 21, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0.
 2. Set `ANDROID_HOME` or add `sdk.dir` to `local.properties` in the project root.
@@ -83,7 +83,7 @@ For the Android UI tests, connect a test device or emulator with vibration suppo
 
 On macOS or Linux, replace `.\gradlew.bat` with `./gradlew`.
 
-- **[Milestone tests](../app/src/test/java/pl/streakker/app/MilestonesTest.kt)** check unlock dates, missed days and merged histories. [Device tests](../app/src/androidTest/java/pl/streakker/app/MilestoneDeviceTest.kt) cover the golden counter, previews and restored badges.
+- **[Milestone tests](../app/src/test/java/pl/streakker/app/MilestonesTest.kt)** check unlock dates, missed days and merged histories. [Device tests](../app/src/androidTest/java/pl/streakker/app/MilestoneDeviceTest.kt) check gold and rainbow colors, previews and restored badges.
 - **UI tests** use isolated test data. They cover widget resizing, profile counters, calendar gestures, tab switching, streak editing, haptic settings, and the flame preview. They also check color fill in both motion modes, early release, and duplicate check-ins.
 - **[First sign-in tests](../app/src/androidTest/java/pl/streakker/app/FirstHabitTest.kt)** cover naming a first streak, restoring a session with guest history, copying data only after confirmation, reconnecting after an interruption, and concurrent edits on another device. Sign-in tests also cover returning from the email app and entering an existing code. HTTP tests use a local server and send no email.
 - **[Database isolation tests](../supabase/tests/isolation.sql)** check permissions and revision handling in a transaction that rolls back at the end.
@@ -130,6 +130,10 @@ Moving your finger over the flame steers the tip and shifts the highlight. Cards
 On Android 13 and later with hardware acceleration, an [AGSL shader](https://developer.android.com/develop/ui/views/graphics/agsl/using-agsl) blends gray into the flame colors. Other devices use a [compatible gradient](https://developer.android.com/develop/ui/views/graphics/hardware-accel). Streakker [requests a high refresh rate](https://developer.android.com/reference/kotlin/androidx/compose/ui/preferredFrameRate.modifier) during holds, ignition, and tab transitions. Android chooses the actual rate, and the request ends when the motion stops.
 
 </details>
+
+## Badge artwork
+
+Edit the [badge SVGs](../app/src/main/badges) directly. The Gradle task `badgeVectors` converts them to Android drawables. Keep the named groups in `badge_phoenix.svg` so the wings, covers, body and tail can move independently. [PhoenixFlight](../app/src/main/java/pl/streakker/app/PhoenixFlight.kt) sets the timing for the animation, counter and vibration.
 
 ## Typeface
 

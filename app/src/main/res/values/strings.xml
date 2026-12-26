@@ -143,12 +143,12 @@
     <string name="award_silver">Silver laurels</string>
     <string name="award_five_hundred">Half a thousand</string>
     <string name="award_nova">Supernova</string>
-    <string name="award_gold">Golden flame</string>
-    <string name="award_crown">Golden crown</string>
+    <string name="award_gold">Golden phoenix</string>
+    <string name="award_crown">Rainbow crown</string>
     <string name="reward_bronze">Bronze laurels frame your streak count.</string>
     <string name="reward_silver">The laurels around your streak count turn silver.</string>
     <string name="reward_gold">The lit flame, counter, laurels and calendar turn gold for this habit.</string>
-    <string name="reward_crown">A golden crown replaces the trophy on Home for this habit.</string>
+    <string name="reward_crown">The flame, counter, laurels and calendar turn rainbow. A crown replaces the trophy on Home.</string>
 
     <!-- Calendar -->
     <string name="current_streak">Current</string>

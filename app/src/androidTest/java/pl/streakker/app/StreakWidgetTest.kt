@@ -41,22 +41,22 @@ class StreakWidgetTest {
         store.save(Tracker(listOf(habit, second)))
         assertNull(visibleStreak(context, day, name))
         account.chooseGuest()
-        assertEquals(WidgetStreak(2, false), visibleStreak(context, day, name))
-        assertEquals(WidgetStreak(2, false), visibleStreak(context, day.plusDays(1), name))
-        assertEquals(WidgetStreak(0, false), visibleStreak(context, day.plusDays(2), name))
+        assertEquals(WidgetStreak(2, Honors.None), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(2, Honors.None), visibleStreak(context, day.plusDays(1), name))
+        assertEquals(WidgetStreak(0, Honors.None), visibleStreak(context, day.plusDays(2), name))
         store.save(store.tracker.select(second.id))
-        assertEquals(WidgetStreak(1, false), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(1, Honors.None), visibleStreak(context, day, name))
         store.save(store.tracker.mark(second.id, day))
-        assertEquals(WidgetStreak(2, false), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(2, Honors.None), visibleStreak(context, day, name))
         account.save(Session(userId, "test@example.invalid", "no-access", "no-refresh", 2_000_000_000L))
         assertNull(visibleStreak(context, day, name))
         val member = TrackerStore(context, "${name}_$userId", true)
         member.save(Tracker(listOf(Habit("Inna", "signed-in", (0L..13L).map(day::minusDays).toSet()))))
-        assertEquals(WidgetStreak(14, false), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(14, Honors.None), visibleStreak(context, day, name))
         account.clear()
         assertNull(visibleStreak(context, day, name))
         account.chooseGuest()
-        assertEquals(WidgetStreak(2, false), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(2, Honors.None), visibleStreak(context, day, name))
     }
 
     @Test fun goldFollowsTheRecordAndProfileButRespectsMonochrome() = runBlocking {
@@ -67,24 +67,38 @@ class StreakWidgetTest {
         val habit = Habit("Czytanie", days = (0L..999L).map(day::minusDays).toSet())
         val other = Habit("Spacer", days = setOf(day))
         store.save(Tracker(listOf(habit, other)))
-        assertEquals(WidgetStreak(999, false), visibleStreak(context, day.minusDays(1), name))
-        assertEquals(WidgetStreak(1000, true), visibleStreak(context, day, name))
-        assertEquals(WidgetStreak(0, true), visibleStreak(context, day.plusDays(2), name))
+        assertEquals(WidgetStreak(999, Honors.Silver), visibleStreak(context, day.minusDays(1), name))
+        assertEquals(WidgetStreak(1000, Honors.Gold), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(0, Honors.Gold), visibleStreak(context, day.plusDays(2), name))
         store.save(store.tracker.select(other.id))
-        assertEquals(WidgetStreak(1, false), visibleStreak(context, day, name))
+        assertEquals(WidgetStreak(1, Honors.None), visibleStreak(context, day, name))
         profile.clear()
         assertNull(visibleStreak(context, day, name))
 
         for (layout in IconLayout.entries) {
             val mono = StreakIcon(context, true).render(layout, 1000, 392)
-            assertTrue(mono.sameAs(StreakIcon(context, true, true).render(layout, 1000, 392)))
-            val gold = StreakIcon(context, false, true).render(layout, 1000, 392)
+            assertTrue(mono.sameAs(StreakIcon(context, true, Honors.Gold).render(layout, 1000, 392)))
+            val gold = StreakIcon(context, false, Honors.Gold).render(layout, 1000, 392)
             assertFalse(gold.sameAs(StreakIcon(context, false).render(layout, 1000, 392)))
             if (layout != IconLayout.Flame) {
                 assertTrue((0 until gold.width).any { x ->
                     (0 until gold.height).any { y -> gold.getPixel(x, y) == Gold.toArgb() }
                 })
             }
+        }
+    }
+
+    @Test fun rainbowFollowsTheRecordAcrossAllWidgetShapesWithoutTintingMonochrome() {
+        val habit = Habit("Czytanie", days = (0L until 2000).map(day::minusDays).toSet())
+        assertEquals(WidgetStreak(1999, Honors.Gold), habit.widgetStreak(day.minusDays(1)))
+        assertEquals(WidgetStreak(2000, Honors.Crown), habit.widgetStreak(day))
+        assertEquals(WidgetStreak(0, Honors.Crown), habit.widgetStreak(day.plusDays(2)))
+        for (layout in IconLayout.entries) {
+            val mono = StreakIcon(context, true).render(layout, 2000, 392)
+            assertTrue(mono.sameAs(StreakIcon(context, true, Honors.Crown).render(layout, 2000, 392)))
+            val crown = StreakIcon(context, false, Honors.Crown).render(layout, 2000, 392)
+            assertTrue("Missing rainbow on $layout", crown.hasRainbow())
+            assertFalse(StreakIcon(context, false, Honors.Gold).render(layout, 1999, 392).hasRainbow())
         }
     }
 

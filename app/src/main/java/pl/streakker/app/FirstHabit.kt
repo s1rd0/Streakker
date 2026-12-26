@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -127,13 +129,15 @@ internal fun GuestHabits(model: AccountModel) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 16.dp).semantics(mergeDescendants = true) {},
                     verticalAlignment = Alignment.CenterVertically) {
                     val done = today in habit.days
-                    MiniFire(48, done)
+                    val honors = remember(habit.days, today) { Honors.forRecord(habit.record(today)) }
+                    MiniFire(48, done, honors)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text(habit.name, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp)
                         Spacer(Modifier.height(4.dp))
-                        Text(LocalResources.current.streakLabel(habit.current(today)), color = if (done) Ember else Secondary,
-                            fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+                        BasicText(LocalResources.current.streakLabel(habit.current(today)),
+                            style = LocalTextStyle.current.copy(brush = honors.streakBrush(if (done) Ember else Secondary),
+                                fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold))
                     }
                 }
             }

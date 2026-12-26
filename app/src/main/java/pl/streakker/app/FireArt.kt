@@ -21,7 +21,7 @@ private val flameCenter = Offset(128f, 151f)
 private const val tau = (2 * PI).toFloat()
 
 /** Reuses the paths and idle gradients. All coordinates are in a 256×288 view box. */
-internal class FireArt(private val golden: Boolean = false) {
+internal class FireArt(private val honors: Honors = Honors.None) {
     private val shell = Path()
     private val lobe = Path()
     private val core = Path()
@@ -37,31 +37,43 @@ internal class FireArt(private val golden: Boolean = false) {
     }
     private val holdingArt by lazy(LazyThreadSafetyMode.NONE) { ChargeArt(star) }
     private val cold by lazy(LazyThreadSafetyMode.NONE) { Palette(0f) }
-    private val lit by lazy(LazyThreadSafetyMode.NONE) { Palette(1f, golden) }
+    private val lit by lazy(LazyThreadSafetyMode.NONE) { Palette(1f, honors) }
 
-    class Palette(heat: Float, private val gold: Boolean = false) {
+    class Palette(heat: Float, honors: Honors = Honors.None) {
+        private val gold = honors == Honors.Gold
+        private val rainbow = honors == Honors.Crown
         private fun warm(orange: Long, yellow: Long) = Color(if (gold) yellow else orange)
-        val bodyPaint = Brush.linearGradient(
+        val bodyPaint = if (rainbow) Brush.linearGradient(
+            listOf(Color(0xFFFF4480), Color(0xFFFF7039), Color(0xFFFFD940), Color(0xFF3DE798),
+                Color(0xFF29CFF5), Color(0xFF657DFF), Color(0xFFB343FF)),
+            Offset(74f, 60f), Offset(179f, 253f),
+        ) else Brush.linearGradient(
             0f to lerp(Color(0xFFCECFD4), warm(0xFFFFAC32, 0xFFFFF3A4), heat),
             .4f to lerp(Color(0xFF98999F), warm(0xFFFF7B1D, 0xFFFFD038), heat),
             .75f to lerp(Color(0xFF72737B), warm(0xFFFF561C, 0xFFFFAF09), heat),
             1f to lerp(Color(0xFF56575F), warm(0xFFF13718, 0xFFDE7108), heat),
             start = Offset(78f, 20f), end = Offset(158f, 267f),
         )
-        val edgePaint = Brush.linearGradient(
+        val edgePaint = if (rainbow) Brush.linearGradient(
+            Rainbow.colors, Offset(82f, 57f), Offset(170f, 265f),
+        ) else Brush.linearGradient(
             listOf(
                 lerp(Color(0xFFB7B8BF), warm(0xFFFFB42C, 0xFFFFF798), heat),
                 lerp(Color(0xFF85868F), warm(0xFFFF7922, 0xFFFFCD27), heat),
                 lerp(Color(0xFF696A72), warm(0xFFFF541B, 0xFFF99A08), heat),
             ), Offset(64f, 95f), Offset(98f, 260f),
         )
-        val heartPaint = Brush.linearGradient(
+        val heartPaint = if (rainbow) Brush.linearGradient(
+            listOf(Color.White, Color(0xFFD9FFFF), Color(0xFFEACDFF)),
+            Offset(111f, 140f), Offset(159f, 260f),
+        ) else Brush.linearGradient(
             0f to lerp(Color(0xFFE4E4E7), warm(0xFFFFF19A, 0xFFFFFFF7), heat),
             .47f to lerp(Color(0xFFD0D1D6), warm(0xFFFFDA4B, 0xFFFFFCD6), heat),
             1f to lerp(Color(0xFFA8A9B0), warm(0xFFFFAB26, 0xFFFFE55E), heat),
             start = Offset(120f, 135f), end = Offset(138f, 263f),
         )
-        private val light = lerp(Color(0xFFB2B3CA), warm(0xFFFF640E, 0xFFFFB415), heat)
+        private val light = if (rainbow) Color(0xFF9060FA)
+            else lerp(Color(0xFFB2B3CA), warm(0xFFFF640E, 0xFFFFB415), heat)
         val glow = Brush.radialGradient(
             0f to light.copy(alpha = .62f), .45f to light.copy(alpha = .3f),
             .7f to light.copy(alpha = .08f), 1f to light.copy(alpha = 0f),
@@ -213,8 +225,11 @@ internal class FireArt(private val golden: Boolean = false) {
         val paint = when (flameHeat) {
             0f -> cold
             1f -> lit
-            else -> Palette(flameHeat, golden)
+            else -> Palette(flameHeat, honors)
         }
+        // Shift the lit colours gently without animating the gray outline or the fill boundary.
+        val drift = if (motion && honors == Honors.Crown && flameHeat > 0f)
+            spectrum(.07f * sin(seconds * .92f) * Ignition.ease(ms, 1150f, 1810f)) else null
         val pull = Offset((contact.x - .5f) * 34f, (contact.y - .5f) * 16f) * pressure
         contours(seconds, energy * (1f - round), round, flare, pull)
         val fill = when {
@@ -264,16 +279,17 @@ internal class FireArt(private val golden: Boolean = false) {
                             (pose?.height ?: 1f) - squash + wave * energy * .018f + .021f * pulse, ground,
                         ) {
                             if (undercoat) drawPath(shell, cold.bodyPaint)
-                            drawPath(shell, fill?.bodyPaint ?: paint.bodyPaint)
+                            drawPath(shell, fill?.bodyPaint ?: paint.bodyPaint, colorFilter = drift)
                             clipPath(shell) {
                                 if (undercoat) drawPath(lobe, cold.edgePaint)
-                                drawPath(lobe, fill?.edgePaint ?: paint.edgePaint, alpha = 1f - round)
+                                drawPath(lobe, fill?.edgePaint ?: paint.edgePaint, alpha = 1f - round, colorFilter = drift)
                                 drawPath(rim, Color.Black.copy(alpha = .075f))
                                 drawPath(shell, Color.White.copy(alpha = .14f), style = Stroke(2.4f))
                             }
                             drawPath(glint, Color.White.copy(alpha = .34f * (1f - round)))
                             if (pose != null) {
-                                drawPath(shell, Color(0xFFFFCD28).copy(alpha = .91f * pose.flash))
+                                val flashColor = if (honors == Honors.Crown) Color.White else Color(0xFFFFCD28)
+                                drawPath(shell, flashColor, alpha = .91f * pose.flash)
                                 if (round > 0f) clipPath(shell) {
                                     // The glint sweeps across the rolling ember.
                                     val travel = if (ms < Ignition.LAUNCH) ms / Ignition.LAUNCH else 1f
@@ -281,14 +297,15 @@ internal class FireArt(private val golden: Boolean = false) {
                                         Offset(228f - 229f * travel, 68f), Size(57f, 73f))
                                 }
                                 if (flare > 0f || impact > 0f) {
-                                    drawPath(shell, Color(0xFFFFCD2D).copy(alpha = .95f * maxOf(flare, impact)),
+                                    val edgeColor = if (honors == Honors.Crown) Color(0xFFA9F9FF) else Color(0xFFFFCD2D)
+                                    drawPath(shell, edgeColor, alpha = .95f * maxOf(flare, impact),
                                         style = Stroke(13f * maxOf(impact, flare)))
                                 }
                             }
                             translate(0f, -51f * round) {
                                 scale(1f, 1f - .4f * round, Offset(128f, 206f)) {
                                     if (undercoat) drawPath(core, cold.heartPaint)
-                                    drawPath(core, fill?.heartPaint ?: paint.heartPaint, alpha = 1f - round)
+                                    drawPath(core, fill?.heartPaint ?: paint.heartPaint, alpha = 1f - round, colorFilter = drift)
                                     if (pose != null) {
                                         val white = (rise / 123f + impact * .94f + flare * .65f).coerceIn(0f, 1f)
                                         drawPath(core, Color(0xFFFFFBEC).copy(alpha = white))
@@ -338,12 +355,13 @@ internal class FireArt(private val golden: Boolean = false) {
             for (k in 0..30) point(k, 1f)
             for (k in 30 downTo 0) point(k, -1f)
             ribbon.close()
-            val gold = if (i == 0) Color(0xFFFFCD26) else Color(0xFFFFA329)
-            drawPath(ribbon, gold.copy(alpha = visibility))
-            drawCircle(gold.copy(alpha = visibility), thick * visibility, Offset(cx,cy))
+            val trail = if (honors == Honors.Crown) Rainbow.colors[if (i == 0) 0 else 4]
+                else if (i == 0) Color(0xFFFFCD26) else Color(0xFFFFA329)
+            drawPath(ribbon, trail.copy(alpha = visibility))
+            drawCircle(trail.copy(alpha = visibility), thick * visibility, Offset(cx,cy))
             for (j in 1..3) {
                 val angle = a - length - .26f * j
-                drawCircle(gold.copy(alpha = visibility), (5f - j) * visibility,
+                drawCircle(trail.copy(alpha = visibility), (5f - j) * visibility,
                     Offset(128f + (83f + j * 7) * sin(angle),
                         204f - rise - v * 80f * cos(angle) + (104f - 191f * f)))
             }
@@ -352,11 +370,18 @@ internal class FireArt(private val golden: Boolean = false) {
 
     private fun DrawScope.landing(t: Float) {
         val radius = 68f + 102f * (1f - (1f - t) * (1f - t))
-        val color = Color(0xFFFFCD45).copy(alpha = .74f * (1f - t))
+        val color = (if (honors == Honors.Crown) Rainbow.colors[4] else Color(0xFFFFCD45)).copy(alpha = .74f * (1f - t))
         drawArc(color, 180f, 180f, false, Offset(128f - radius, 258f - radius),
             Size(2 * radius, 2 * radius), style = Stroke(23f * (1f - t)))
         drawOval(color, Offset(128f - radius, 250f), Size(2 * radius, 20f),
             style = Stroke(10f * (1f - t)))
+    }
+
+    private fun sparkColor(index: Int, highlight: Color) = when {
+        honors == Honors.Crown -> Rainbow.colors[index % Rainbow.colors.size]
+        index % 3 == 0 -> highlight
+        honors == Honors.Gold -> Gold
+        else -> Ember
     }
 
     private fun DrawScope.embers(t: Float, vivid: Float, visibility: Float) {
@@ -367,7 +392,7 @@ internal class FireArt(private val golden: Boolean = false) {
             val side = if (i % 2 == 0) -1 else 1
             val dx = 99f + (i * 13 % 40) - 38f * f + 10f * sin(f * tau + i)
             val pos = Offset(128f + side * dx, 220f - 224f * f - (i * 11 % 24))
-            val c = lerp(Color(0xFFB8B8C2), if (i % 3 == 0) Color(0xFFFFCE53) else if (golden) Gold else Ember, vivid)
+            val c = lerp(Color(0xFFB8B8C2), sparkColor(i, Color(0xFFFFCE53)), vivid)
             val opacity = visibility * alpha * (.38f + .59f * vivid) * if (i >= 7) vivid else 1f
             val r = (1.7f + (i % 4) * .53f) * (.8f + vivid * .45f)
             translate(pos.x, pos.y) {
@@ -389,7 +414,7 @@ internal class FireArt(private val golden: Boolean = false) {
         for (i in 0 until 29) {
             val a = i * 2.4f
             val d = 72f + (75f + i * 19 % 62) * travel
-            val c = if (i % 3 == 0) Color(0xFFFFE576) else if (golden) Gold else Ember
+            val c = sparkColor(i, Color(0xFFFFE576))
             translate(128f + sin(a) * d, 152f + cos(a) * d * .85f - 55f * travel + 80f * f * f) {
                 rotate(-a * 57.3f + f * 120f, Offset.Zero) {
                     if (i % 4 == 0) {

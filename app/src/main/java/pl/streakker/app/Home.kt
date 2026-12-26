@@ -20,13 +20,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -42,8 +44,8 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 
 @Composable
-fun MiniFire(height: Int, lit: Boolean = true, golden: Boolean = false) {
-    val art = remember(golden) { FireArt(golden) }
+internal fun MiniFire(height: Int, lit: Boolean = true, honors: Honors = Honors.None) {
+    val art = remember(honors) { FireArt(honors) }
     Canvas(Modifier.size((height * .9f).dp, height.dp)) {
         art.render(this, 0f, 0f, if (lit) 1f else 0f, 1f, motion = false, small = true)
     }
@@ -64,11 +66,12 @@ internal fun Home(
     }
     LaunchedEffect(pendingCheck, motion, active) {
         if (pendingCheck >= 0L) {
-            if (motion && active) delay(pendingCheck + Ignition.LAND - SystemClock.uptimeMillis())
+            if (motion && active) delay(pendingCheck + Ignition.LAND + pendingBadge.extraFlight - SystemClock.uptimeMillis())
             pendingCheck = -1L
         }
     }
     val record = remember(habit.days, today) { habit.record(today) }
+    val days = remember(habit.days, today) { habit.current(today) }
     val previous = pendingBadge?.takeIf { pendingCheck >= 0L }
     val displayedRecord = previous?.let { it.days - 1 } ?: record
     val honors = Honors.forRecord(displayedRecord)
@@ -81,7 +84,7 @@ internal fun Home(
                     .height(if (tight) 52.dp else 68.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MiniFire(35, golden = honors.golden)
+                MiniFire(35, honors = honors)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.app_name), fontSize = titleSize,
                     letterSpacing = (-1.05).sp,
@@ -114,11 +117,13 @@ internal fun Home(
                     })
             }
             if (!tight) Week(if (pendingCheck < 0L) habit else habit.copy(days = habit.days - today),
-                today, openHistory, honors.golden)
+                today, openHistory, honors)
             FireRitual(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 active = active, motion = motion, haptics = haptics, tracker = tracker,
-                name = habit.name, selectHabit = selectHabit, days = remember(habit.days, today) { habit.current(today) },
+                name = habit.name, selectHabit = selectHabit, days = days,
+                phoenix = pendingBadge == Milestone.Gold ||
+                    (days == Milestone.Gold.days - 1 && record < Milestone.Gold.days),
                 honors = honors,
                 done = today in habit.days, complete = {
                     if (motion) pendingCheck = SystemClock.uptimeMillis()
@@ -130,7 +135,7 @@ internal fun Home(
 }
 
 @Composable
-private fun Week(habit: Habit, today: LocalDate, open: () -> Unit, golden: Boolean) {
+private fun Week(habit: Habit, today: LocalDate, open: () -> Unit, honors: Honors) {
     val feedback = LocalTouch.current
     val monday = today.minusDays(today.dayOfWeek.value - 1L)
     val days = (0L..6L).map { monday.plusDays(it) }
@@ -160,18 +165,23 @@ private fun Week(habit: Habit, today: LocalDate, open: () -> Unit, golden: Boole
                 Text(weekLabels[index], color = if (current) Ink else Quiet,
                     fontSize = fitLabel(12.sp, 17.dp), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(7.dp))
-                DateDot(day.dayOfMonth, checked, current, day > today, golden)
+                DateDot(day, checked, today, honors)
             }
         }
     }
 }
 
 @Composable
-fun DateDot(day: Int, checked: Boolean, current: Boolean, future: Boolean, golden: Boolean = false) {
-    val accent = if (golden) Gold else Ember
+internal fun DateDot(day: LocalDate, checked: Boolean, today: LocalDate, honors: Honors) {
+    val current = day == today
+    val accent = when (honors) {
+        Honors.Crown -> Rainbow.colors[day.dayOfWeek.value - 1]
+        Honors.Gold -> Gold
+        else -> Ember
+    }
     val fill = when {
         checked -> accent
-        current -> if (golden) Color(0xFF302811) else Color(0xFF2C1D16)
+        current -> accent.copy(alpha = .14f)
         else -> Color.Transparent
     }
     Box(
@@ -181,7 +191,7 @@ fun DateDot(day: Int, checked: Boolean, current: Boolean, future: Boolean, golde
     ) {
         if (checked) IconArt(Glyph.Check, Background, Modifier.size(20.dp))
         else Text(
-            day.toString(), color = if (current) accent else if (future) Quiet else Ink,
+            day.dayOfMonth.toString(), color = if (current) accent else if (day > today) Quiet else Ink,
             fontWeight = if (current) FontWeight.ExtraBold else FontWeight.SemiBold,
             fontSize = fitLabel(14.sp, 18.dp), lineHeight = fitLabel(18.sp, 24.dp), maxLines = 1,
         )
@@ -202,7 +212,7 @@ internal fun FirePreview(
         BadgeCelebration(milestone, active, motion, trial = true) { celebrate = false }
     }
     LaunchedEffect(done, motion) {
-        if (done && motion) delay(Ignition.LAND)
+        if (done && motion) delay(Ignition.LAND + milestone.extraFlight)
         landed = done
         if (done && motion) delay((FlameWave.SECOND_TICK_MS + FlameWave.TICK_MS).toLong())
         retry = done
@@ -217,6 +227,7 @@ internal fun FirePreview(
         FireRitual(
             Modifier.weight(1f).fillMaxWidth(), active, motion, haptics, tracker, stringResource(R.string.trial),
             selectHabit = {}, days = if (done) target else target - 1, done = done,
+            phoenix = milestone == Milestone.Gold,
             honors = Honors.forRecord(if (done && landed) target else target - 1),
             complete = {
                 done = true
@@ -238,7 +249,7 @@ internal fun FirePreview(
 private fun FireRitual(
     modifier: Modifier, active: Boolean, motion: Boolean, haptics: FireHaptics, tracker: Tracker,
     name: String, selectHabit: () -> Unit, days: Int, done: Boolean, complete: () -> Unit, preview: Boolean,
-    honors: Honors,
+    honors: Honors, phoenix: Boolean,
 ) {
     var downAt by remember { mutableLongStateOf(-1L) }
     var ignition by remember { mutableLongStateOf(-1L) }
@@ -255,11 +266,17 @@ private fun FireRitual(
     val currentTracker by rememberUpdatedState(tracker)
     val frame = remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     val origin = remember { frame.longValue }
-    val art = remember(honors.golden) { FireArt(honors.golden) }
-    val accent = if (honors.golden) Gold else Ember
+    val fly by rememberUpdatedState(phoenix)
+    val bird = if (phoenix && motion) rememberPhoenixArt() else null
+    val art = remember(honors) { FireArt(honors) }
+    val bounds = remember { mutableStateOf(Rect.Zero) }
+    if (bird != null && done && active && ignition >= 0L && bounds.value != Rect.Zero) {
+        PresentPhoenix(bird, bounds.value, frame, ignition)
+    }
+    val accent = if (honors >= Honors.Gold) honors.metal.face else Ember
 
-    val glow = remember(tracker.hapticStyle, motion) {
-        FlameWave.ignition(FlameWave.peakMs(motion), tracker.hapticStyle, Intensity.Strong, motion)
+    val glow = remember(tracker.hapticStyle, motion, phoenix) {
+        FlameWave.ignition(FlameWave.peakMs(motion), tracker.hapticStyle, Intensity.Strong, motion, phoenix)
     }
     fun abort() {
         if (downAt < 0L) return
@@ -277,7 +294,7 @@ private fun FireRitual(
         ignition = -1L
         downAt = time
         frame.longValue = time
-        haptics.flame(currentTracker, FlameWave.peakMs(motion, SystemClock.uptimeMillis() - time), motion)
+        haptics.flame(currentTracker, FlameWave.peakMs(motion, SystemClock.uptimeMillis() - time), motion, fly)
         return true
     }
     fun finish() {
@@ -292,7 +309,8 @@ private fun FireRitual(
     fun fraction(): Float = if (downAt >= 0) Hold.progress(frame.longValue - downAt)
         else release?.fill(frame.longValue) ?: 0f
     fun burst(): Float = if (motion && done && ignition >= 0) {
-        Ignition.phase(frame.longValue - ignition)
+        val ms = frame.longValue - ignition
+        Ignition.phase(if (phoenix) PhoenixFlight.flameTime(ms) else ms)
     } else 1f
 
     DisposableEffect(active) {
@@ -346,6 +364,9 @@ private fun FireRitual(
                 Canvas(
                     Modifier.size(flameSize * (256f / 288f), flameSize)
                         .interactiveRefresh(active && (holding || igniting || release != null))
+                        .then(if (phoenix && motion) Modifier.onGloballyPositioned {
+                            bounds.value = it.boundsInRoot()
+                        } else Modifier)
                         .testTag("flame")
                         .semantics {
                             role = Role.Button
@@ -397,8 +418,11 @@ private fun FireRitual(
                         val bar = Size((size.width * fill).coerceAtLeast(size.height), size.height)
                         val round = CornerRadius(size.height / 2)
                         drawRoundRect(Color(0xFF353538), cornerRadius = round, alpha = alpha)
-                        val colors = if (honors.golden) listOf(Color(0xFFFF980D), Color(0xFFFFEF85))
-                            else listOf(Color(0xFFFF5B20), Color(0xFFFFBC44))
+                        val colors = when (honors) {
+                            Honors.Crown -> Rainbow.colors
+                            Honors.Gold -> listOf(Color(0xFFFF980D), Color(0xFFFFEF85))
+                            else -> listOf(Color(0xFFFF5B20), Color(0xFFFFBC44))
+                        }
                         drawRoundRect(Brush.horizontalGradient(colors, endX = bar.width),
                             size = bar, cornerRadius = round, alpha = alpha)
                         val tip = Offset(bar.width - size.height / 2, size.height / 2)
@@ -463,7 +487,7 @@ private fun FireRitual(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val decorated = !empty && honors != Honors.None
                     val leafHeight = (numberDp * .78f).dp
-                    val style = TextStyle(brush = if (honors.golden) GoldType else SolidColor(Ink),
+                    val style = TextStyle(brush = honors.streakBrush(),
                         fontFamily = Jakarta, fontSize = numberSize.sp,
                         lineHeight = (numberSize * 1.16f).sp, fontWeight = FontWeight.ExtraBold,
                         letterSpacing = (-numberSize * .055f).sp)
@@ -503,7 +527,8 @@ private fun FireRitual(
                         alpha = Ignition.ease(burst() * Ignition.DURATION, 1230f, 1630f)
                     }, verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconArt(if (preview && honors == Honors.Crown) Glyph.Crown else Glyph.Check, accent, Modifier.size(19.dp))
+                    if (preview && honors == Honors.Crown) Medal(Milestone.Crown, true, Modifier.size(23.dp))
+                    else IconArt(Glyph.Check, accent, Modifier.size(19.dp))
                     Spacer(Modifier.width(7.dp))
                     Text(if (preview) stringResource(R.string.trial_complete) else stringResource(R.string.done_today), color = Secondary,
                         fontSize = 14.sp, fontWeight = FontWeight.Medium)

@@ -5,12 +5,18 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.Shader
 import android.text.TextPaint
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
@@ -39,16 +45,17 @@ internal fun iconLayout(width: Float, height: Float, hasSeries: Boolean): IconLa
 
 /** The same artwork is used by RemoteViews and the in-app preview. Only pixels
  * and an accessible day count are ever passed to the launcher. */
-internal class StreakIcon(private val context: Context, private val mono: Boolean, golden: Boolean = false) {
+internal class StreakIcon(private val context: Context, private val mono: Boolean, honors: Honors = Honors.None) {
+    private val rainbow = if (!mono && honors == Honors.Crown) FireArt(honors) else null
     private val foreground = when {
         mono -> 0xFF5E5E5E.toInt()
-        golden -> Gold.toArgb()
+        honors == Honors.Gold -> Gold.toArgb()
         else -> android.graphics.Color.WHITE
     }
     private val fire = requireNotNull(AppCompatResources.getDrawable(context, R.drawable.ic_fire)).mutate().apply {
         setBounds(0, 0, 108, 108)
         if (mono) setTint(foreground)
-        else if (golden) {
+        else if (honors == Honors.Gold) {
             // Shift the two existing flame tones toward gold while keeping the core lighter.
             colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setScale(1f, 1.65f, 1.65f, 1f) })
         }
@@ -101,6 +108,11 @@ internal class StreakIcon(private val context: Context, private val mono: Boolea
         val label = days.toString()
         val bounds = Rect()
         ink.getTextBounds(label, 0, label.length, bounds)
+        if (rainbow != null) {
+            val edgeX = bounds.width() * .5f
+            ink.shader = LinearGradient(-edgeX, 0f, edgeX, 0f,
+                Rainbow.colors.map { it.toArgb() }.toIntArray(), null, Shader.TileMode.CLAMP)
+        }
         val wide = layout == IconLayout.Wide
         val flameHeight = when (layout) {
             IconLayout.Wide, IconLayout.Tall -> edge * .62f
@@ -129,7 +141,16 @@ internal class StreakIcon(private val context: Context, private val mono: Boolea
 
     // The launcher asset includes adaptive-icon safe margins. Place the actual flame.
     private fun Canvas.flame(x: Float, y: Float, height: Float) = withTranslation(x, y) {
-        withScale(height / 58f, height / 58f) {
+        if (rainbow != null) {
+            // Centre the visible contour (y = 20..261), excluding the artwork margins.
+            withScale(height / 241f, height / 241f) {
+                translate(-128f, -140.5f)
+                CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr,
+                    androidx.compose.ui.graphics.Canvas(this), Size(256f, 288f)) {
+                    rainbow.render(this, 0f, 0f, 1f, 1f, motion = false, small = true)
+                }
+            }
+        } else withScale(height / 58f, height / 58f) {
             translate(-54f, -53f)
             fire.draw(this)
         }

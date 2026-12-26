@@ -22,8 +22,6 @@ internal enum class Milestone(val days: Int, @get:StringRes val title: Int, @get
 internal enum class Honors {
     None, Bronze, Silver, Gold, Crown;
 
-    val golden get() = this >= Gold
-
     companion object {
         fun forRecord(days: Int) = when {
             days >= Milestone.Crown.days -> Crown

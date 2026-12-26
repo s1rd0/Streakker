@@ -127,4 +127,60 @@ class IgnitionScoreTest {
             }
         }
     }
+
+    @Test fun phoenixSweepsAreContiguousAndReboundAtTheNewLanding() {
+        for (peak in listOf(5060, 5284, 5310)) for (style in HapticStyle.entries) for (strength in Intensity.entries) {
+            val score = events(OppoScore.fire(peak, style, strength, flight = true, phoenix = true))
+            val charge = score.dropLast(2)
+            val offset = peak - Ignition.LAUNCH
+            val land = offset + PhoenixFlight.LAND
+            assertEquals(0, charge.first().getInt("RelativeTime"))
+            assertTrue(charge.zipWithNext().all { (a, b) ->
+                a.getInt("RelativeTime") + a.getInt("Duration") == b.getInt("RelativeTime")
+            })
+            assertEquals(land + FlameWave.SETTLE_MS, charge.sumOf { it.getLong("Duration") })
+            assertEquals(listOf(land + Ignition.REBOUND_TICK, land + Ignition.REBOUND_END),
+                score.takeLast(2).map { it.getLong("RelativeTime") })
+            val points = FlameWave.ignition(peak, style, strength, flight = true, phoenix = true)
+            assertEquals(land + FlameWave.SECOND_TICK_MS + FlameWave.TICK_MS, points.sumOf { it.duration.toLong() })
+            assertEquals(strength.scale, FlameWave.levelAt(points, land), .001f)
+            for (at in listOf(PhoenixFlight.UNFURL, PhoenixFlight.RADIANCE)) {
+                val crest = FlameWave.levelAt(points, offset + at)
+                assertTrue(crest > .7f * strength.scale)
+                assertTrue(crest > FlameWave.levelAt(points, offset + at - 70))
+                assertTrue(crest > FlameWave.levelAt(points, offset + at + 70))
+            }
+            assertTrue(FlameWave.levelAt(points, offset + PhoenixFlight.APEX) < .05f * strength.scale)
+            val onOff = FlameWave.onOff(peak, strength, flight = true, phoenix = true)
+            assertEquals(12, onOff.size)
+            assertTrue(onOff.drop(1).all { it > 0 })
+            assertEquals(land, onOff.dropLast(5).sum())
+            assertEquals(land + FlameWave.SECOND_TICK_MS, onOff.dropLast(1).sum())
+            assertEquals(OppoScore.fire(peak, style, strength, flight = false),
+                OppoScore.fire(peak, style, strength, flight = false, phoenix = true))
+        }
+    }
+
+    @Test fun eachBadgeHasADistinctFiniteSignatureAtEveryStrength() {
+        for (strength in Intensity.entries) {
+            val scores = Milestone.entries.map { award ->
+                val pulses = BadgeHaptics.score(award, strength)
+                val events = events(OppoScore.celebration(pulses))
+                assertEquals(pulses.size, events.size)
+                val simple = BadgeHaptics.onOff(pulses)
+                var time = 0
+                pulses.forEachIndexed { index, p ->
+                    assertTrue(p.level in .01f..strength.scale)
+                    assertEquals(time + p.gap, events[index].getInt("RelativeTime"))
+                    assertEquals((time + p.gap).toLong(), simple.take(2 * index + 1).sum())
+                    time += p.duration
+                }
+                assertEquals(time.toLong(), HapticPattern.waveform(pulses).timings.sum())
+                assertTrue(time in 150..1780)
+                if (award >= Milestone.Gold) assertTrue(time > 1000)
+                pulses
+            }
+            assertEquals(Milestone.entries.size, scores.distinct().size)
+        }
+    }
 }
