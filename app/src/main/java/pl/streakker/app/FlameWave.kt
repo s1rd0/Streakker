@@ -86,18 +86,20 @@ internal object FlameWave {
         }
         if (flight && phoenix) {
             var time = Ignition.LAUNCH.toInt()
-            fun wing(at: Int, level: Float, edge: Float) {
+            fun wing(sceneMs: Int, level: Float, edge: Float) {
+                val at = PhoenixFlight.cue(sceneMs)
                 point(level, edge, at - time)
                 time = at
             }
             wing(524, .065f, .43f)
-            wing(PhoenixFlight.UNFURL, 1f, .04f)
-            wing(PhoenixFlight.APEX, .035f, .52f)
-            wing(1690, .13f, .4f)
+            wing(PhoenixScene.UNFURL, .16f, .39f)
+            wing(PhoenixScene.DRIVE, 1f, .04f)
+            wing(PhoenixScene.GLIDE, .035f, .52f)
+            wing(1780, .13f, .4f)
             wing(2040, .48f, .30f)
-            wing(PhoenixFlight.RADIANCE, 1f, .59f)
-            wing(PhoenixFlight.REVEAL, .03f, .53f)
-            wing(PhoenixFlight.LAND.toInt(), 1f, .04f)
+            wing(PhoenixScene.RADIANCE, 1f, .59f)
+            wing(PhoenixScene.REVEAL, .03f, .53f)
+            wing(PhoenixScene.LAND.toInt(), 1f, .04f)
         } else if (flight) {
             point(.018f, .52f, AIR_MS / 2)
             point(1f, .04f, AIR_MS - AIR_MS / 2)
@@ -128,8 +130,8 @@ internal object FlameWave {
             times.add(length)
             time = at + length
         }
-        beat(PhoenixFlight.UNFURL, last * 2)
-        beat(PhoenixFlight.RADIANCE, last * 2)
+        beat(PhoenixFlight.cue(PhoenixScene.DRIVE), last * 2)
+        beat(PhoenixFlight.cue(PhoenixScene.RADIANCE), last * 2)
         beat(PhoenixFlight.LAND.toInt(), impact)
         beat(PhoenixFlight.LAND.toInt() + FIRST_TICK_MS, first)
         beat(PhoenixFlight.LAND.toInt() + SECOND_TICK_MS, last)

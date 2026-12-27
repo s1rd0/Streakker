@@ -2,10 +2,20 @@ package pl.streakker.app
 
 import android.graphics.Color
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.LocalDate
 import org.junit.After
@@ -56,6 +66,39 @@ class MilestoneDeviceTest {
         return gold > 15 && !bitmap.hasRainbow()
     }
 
+    @Test fun shakingMovesOnlyTheDrawingAndLeavesNoOffsetOnExit() {
+        val clock = mutableLongStateOf(0L)
+        val showing = mutableStateOf(true)
+        ui.setContent {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(120.dp).testTag("scene")) {
+                    MilestoneStage {
+                        if (showing.value) PresentMilestoneShake(Milestone.Gold, clock, 0L, null)
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(24.dp).background(Ink).testTag("target"))
+                        }
+                    }
+                }
+            }
+        }
+        fun edge(): Int {
+            val bitmap = ui.onNodeWithTag("scene").captureToImage().asAndroidBitmap()
+            return (0 until bitmap.width).first { Color.red(bitmap.getPixel(it, bitmap.height / 2)) > 200 }
+        }
+        val target = ui.onNodeWithTag("target")
+        val bounds = target.fetchSemanticsNode().boundsInRoot
+        val left = edge()
+        ui.runOnIdle { clock.longValue = 160L }
+        val early = edge() - left
+        assertTrue(early > 0)
+        assertEquals(bounds, target.fetchSemanticsNode().boundsInRoot)
+        ui.runOnIdle { clock.longValue = 4525L }
+        assertTrue(left - edge() > early)
+        assertEquals(bounds, target.fetchSemanticsNode().boundsInRoot)
+        ui.runOnIdle { showing.value = false }
+        assertEquals(left, edge())
+    }
+
     @Test fun firstThousandUnlocksOnceAndStaysWithTheRightHabit() {
         val reading = habit(999, today.minusDays(1))
         val running = habit(7, name = "Bieganie")
@@ -79,6 +122,23 @@ class MilestoneDeviceTest {
         assertTrue(goldCounter())
         assertEquals(1000, store.read().selected.best)
         assertEquals(running, store.read().habits.last())
+    }
+
+    @Test fun badgeDetailsWithoutPreviewHaveNoTrialOrCelebrationButton() {
+        val reading = habit(7)
+        val tracker = Tracker(listOf(reading), haptics = false, reduceMotion = true)
+        ui.setContent {
+            TestLocale("pl") {
+                TouchProvider(tracker) { AchievementPage(reading, today, preview = null, close = {}) }
+            }
+        }
+        for (days in listOf(7, 1000)) {
+            ui.onNodeWithTag("badge-$days").performScrollTo().performClick()
+            ui.onNodeWithTag("badge-info").assertIsDisplayed()
+            ui.onNodeWithText("Wypróbuj efekt").assertDoesNotExist()
+            ui.onNodeWithText("Dalej").assertDoesNotExist()
+            ui.onNodeWithContentDescription(ui.activity.inLanguage("pl").getString(R.string.close)).performClick()
+        }
     }
 
     @Test fun previewIsIsolatedAndBackReturnsToTheCollection() {

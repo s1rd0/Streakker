@@ -101,7 +101,7 @@
     <string name="guest_mode">Guest mode</string>
     <string name="guest_summary">Your streaks are saved on this device. Sign in to sync them.</string>
     <string name="reduce_motion">Reduce motion</string>
-    <string name="reduce_motion_summary">Turns off flame movement, bounces and tab animations.</string>
+    <string name="reduce_motion_summary">Turns off screen shake, flame movement, bounces and tab animations.</string>
 
     <!-- Streaks -->
     <string name="add_streak">Add streak</string>

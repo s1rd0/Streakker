@@ -75,15 +75,15 @@ internal class PhoenixArt(
     ), 125f, 250f)
 
     fun draw(scope: DrawScope, t: Float, bounds: Rect) = with(scope) {
-        val darkness = PhoenixFlight.darkness(t)
+        val darkness = PhoenixScene.darkness(t)
         if (darkness > 0) drawRect(Color.Black, alpha = darkness)
-        if (t in 120f..PhoenixFlight.WHITE_IN.toFloat()) {
+        if (t in 120f..PhoenixScene.WHITE_IN.toFloat()) {
             val unit = minOf(size.width / 400f, size.height / 510f)
             val origin = Offset(center.x, size.height * .45f)
             val height = size.height / unit
             val width = size.width / unit
             val source = (bounds.center - origin + Offset(0f, bounds.height * .20f)) / unit
-            val p = PhoenixFlight.pose(t)
+            val p = PhoenixScene.pose(t)
             val enter = Ignition.ease(t, 260f, 814f)
             val position = source * (1f - enter) + Offset(0f, p.y) * enter
             translate(origin.x, origin.y) {
@@ -101,45 +101,46 @@ internal class PhoenixArt(
             }
         }
         // Uncover the counter and gold flame before returning to the rest of the UI.
-        if (t in PhoenixFlight.REVEAL.toFloat()..PhoenixFlight.END.toFloat()) {
-            val reveal = Ignition.ease(t, PhoenixFlight.LAND.toFloat(), PhoenixFlight.END.toFloat())
+        if (t in PhoenixScene.REVEAL.toFloat()..PhoenixScene.END.toFloat()) {
+            val reveal = Ignition.ease(t, PhoenixScene.LAND.toFloat(), PhoenixScene.END.toFloat())
             val focus = bounds.center + Offset(0f, bounds.height * .26f)
             val radius = maxOf(bounds.height, size.minDimension * .75f) * (1.13f + reveal)
             drawRect(Brush.radialGradient(.5f to Color.Transparent, .95f to Color.Black,
                 center = focus, radius = radius), alpha = 1f - reveal)
         }
-        val white = PhoenixFlight.white(t)
+        val white = PhoenixScene.white(t)
         if (white > 0f) drawRect(Color.White, alpha = white)
     }
 
-    private fun DrawScope.bird(p: PhoenixFlight.Pose, t: Float) {
+    private fun DrawScope.bird(p: PhoenixScene.Pose, t: Float) {
         val opacity = Ignition.ease(t, 490f, 647f)
         fun part(layer: FeatherLayer) = layer.draw(this, opacity)
         val root = Offset(100f, 105f)
         rotate(p.tail, root) {
-            scale(.6f + .4f * p.spread, 1.08f - .12f * p.beat, root) {
+            scale(.6f + .4f * p.spread - .18f * p.tips, 1f + .21f * p.tips, root) {
                 if (p.spread > .01f) streamers(t, p.spread)
                 part(tail)
             }
         }
-        val lag = PhoenixFlight.pose(t - 76f).beat
         fun wing(side: Float, feathers: FeatherLayer, cover: FeatherLayer) {
             val shoulder = Offset(100f - side * 16f, 85f)
             val wrist = Offset(100f - side * 41f, 72f)
             val folded = 1f - p.spread
-            val down = p.beat
-            // Shoulder leads the wrist. The outer feathers flex through the downstroke.
-            rotate(side * (5f - 42f * down - 56f * folded), shoulder) {
-                val reach = 1f - .55f * folded
-                scale(reach, 1f - .29f * down, shoulder) {
-                    rotate(side * (18f * (down - lag) - 6f * lag), wrist) { part(feathers) }
+            val down = p.stroke
+            val sweep = 4f * down * (1f - down)
+            // Reach out at mid-stroke. Air resistance bends the tips back
+            // until the wrist catches up and the feathers stream past the tail.
+            rotate(side * (15f - 92f * down - 66f * folded - 12f * p.tips), shoulder) {
+                val reach = 1.10f - .64f * folded + .06f * sweep - .24f * down
+                scale(reach, 1f + .07f * p.spread - .16f * sweep - .25f * p.tips, shoulder) {
+                    rotate(side * (42f * (down - p.tips) - 6f * p.tips), wrist) { part(feathers) }
                     part(cover)
                 }
             }
         }
         wing(1f, left, leftCover)
         wing(-1f, right, rightCover)
-        scale(.97f + .08f * p.spread, 1.04f + .04f * p.beat, Offset(100f, 90f)) { part(body) }
+        scale(.97f + .08f * p.spread, 1.04f + .04f * p.stroke, Offset(100f, 90f)) { part(body) }
         if (p.spread > .5f) {
             for (i in -1..1) {
                 val at = Offset(100f + i * 15f, 15f + 3f * i * i)

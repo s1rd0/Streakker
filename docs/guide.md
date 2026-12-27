@@ -23,10 +23,10 @@ You can log each habit once per day. At local midnight the flame turns gray. You
 Tap the trophy on **Home** to see your badges and progress toward the next one. Each habit has 12 badges, from 3 to 2,000 days in a row. Past streaks count, and you keep earned badges even if you miss a day.
 
 - **100 days** earn bronze laurels around the counter. They turn silver at **365 days**.
-- **1,000 days** bring a golden phoenix. It leaps from the flame and fills the screen. The flame, counter, laurels and completed dates turn gold.
+- At **1,000 days**, a golden phoenix rises from the flame and fills the screen with a single beat of its wings. The flame, counter, laurels and completed dates turn gold.
 - **2,000 days** bring a rainbow crown in place of the trophy. The gold accents turn rainbow. The widget follows the same colors unless **Monochrome** is on.
 
-Tap a badge and choose **Try this milestone** to preview its animation and vibration pattern without changing your history. **Reduce motion** skips the animations, including the phoenix’s brief white flash.
+When your next check-in unlocks a badge, the screen begins to shake gently as you hold the flame. The movement builds over five seconds. **Reduce motion** turns off the shake and badge animations, including the phoenix’s brief white flash.
 
 ## Accounts and sync
 

@@ -144,13 +144,14 @@ class IgnitionScoreTest {
             val points = FlameWave.ignition(peak, style, strength, flight = true, phoenix = true)
             assertEquals(land + FlameWave.SECOND_TICK_MS + FlameWave.TICK_MS, points.sumOf { it.duration.toLong() })
             assertEquals(strength.scale, FlameWave.levelAt(points, land), .001f)
-            for (at in listOf(PhoenixFlight.UNFURL, PhoenixFlight.RADIANCE)) {
+            for (keyframe in listOf(PhoenixScene.DRIVE, PhoenixScene.RADIANCE)) {
+                val at = PhoenixFlight.cue(keyframe)
                 val crest = FlameWave.levelAt(points, offset + at)
                 assertTrue(crest > .7f * strength.scale)
                 assertTrue(crest > FlameWave.levelAt(points, offset + at - 70))
                 assertTrue(crest > FlameWave.levelAt(points, offset + at + 70))
             }
-            assertTrue(FlameWave.levelAt(points, offset + PhoenixFlight.APEX) < .05f * strength.scale)
+            assertTrue(FlameWave.levelAt(points, offset + PhoenixFlight.cue(PhoenixScene.GLIDE)) < .05f * strength.scale)
             val onOff = FlameWave.onOff(peak, strength, flight = true, phoenix = true)
             assertEquals(12, onOff.size)
             assertTrue(onOff.drop(1).all { it > 0 })

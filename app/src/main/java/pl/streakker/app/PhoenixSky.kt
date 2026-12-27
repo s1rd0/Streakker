@@ -71,8 +71,27 @@ internal class PhoenixSky {
             }
         }
         ashes(t, width, height, lift, front = false)
-        ring(t, PhoenixFlight.UNFURL - 176, Offset(0f, -31f))
+        ring(t, PhoenixScene.DRIVE, Offset(0f, -31f))
         launchSparks(t)
+        downwash(t)
+    }
+
+    // The wings drive a single fan of embers down as the bird rises past it.
+    private fun DrawScope.downwash(t: Float) {
+        val elapsed = t - PhoenixScene.DRIVE
+        if (elapsed !in 0f..680f) return
+        for (i in 0 until 24) {
+            val side = if (i % 2 == 0) 1f else -1f
+            val age = (elapsed - i * 6f) / 540f
+            if (age !in 0f..1f) continue
+            val origin = Offset(side * (102f + i % 7 * 10f), -46f + i % 5 * 16f)
+            val velocity = Offset(side * (25f + i % 5 * 16f), 258f + i % 7 * 48f)
+            val head = origin + velocity * age
+            val fade = (1f - age) * (1f - age)
+            val length = minOf(age, .12f * fade)
+            drawLine(if (i % 3 == 0) sun else ember, head, head - velocity * length,
+                1.6f + i % 3, StrokeCap.Round, alpha = fade)
+        }
     }
 
     private fun DrawScope.launchSparks(t: Float) {
@@ -170,7 +189,7 @@ internal class PhoenixSky {
         ashes(t, width, height, lift, front = true)
         val glowUp = Ignition.ease(t, 1770f, 2280f)
         if (glowUp > 0f) {
-            val heart = position + Offset(0f, 6f * PhoenixFlight.pose(t).size)
+            val heart = position + Offset(0f, 6f * PhoenixScene.pose(t).size)
             val radius = 76f * glowUp + maxOf(height, width) * Ignition.ease(t, 2110f, 2480f)
             light(heart.x, heart.y, radius * 2.3f, .85f * glowUp)
             light(heart.x, heart.y, radius, glowUp, dawn)

@@ -6,7 +6,7 @@
 
 ## Build from source
 
-The [Streakker 1.9.1 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9.1/Streakker-1.9.1.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9.1) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
+The [Streakker 1.9.2 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9.2/Streakker-1.9.2.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9.2) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
 
 1. Install JDK 17 or 21, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0.
 2. Set `ANDROID_HOME` or add `sdk.dir` to `local.properties` in the project root.
@@ -132,6 +132,8 @@ On Android 13 and later with hardware acceleration, an [AGSL shader](https://dev
 </details>
 
 ## Badge artwork
+
+Only the `debug` build offers **Try this milestone** in the badge details. Use it to test the animation and haptics without changing streak history. In `local` and `release`, the celebration plays when a habit first reaches the milestone.
 
 Edit the [badge SVGs](../app/src/main/badges) directly. The Gradle task `badgeVectors` converts them to Android drawables. Keep the named groups in `badge_phoenix.svg` so the wings, covers, body and tail can move independently. [PhoenixFlight](../app/src/main/java/pl/streakker/app/PhoenixFlight.kt) sets the timing for the animation, counter and vibration.
 

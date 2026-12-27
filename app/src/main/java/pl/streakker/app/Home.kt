@@ -72,6 +72,7 @@ internal fun Home(
     }
     val record = remember(habit.days, today) { habit.record(today) }
     val days = remember(habit.days, today) { habit.current(today) }
+    val upcoming = remember(habit.days, today) { habit.milestoneForCheckIn(today) }
     val previous = pendingBadge?.takeIf { pendingCheck >= 0L }
     val displayedRecord = previous?.let { it.days - 1 } ?: record
     val honors = Honors.forRecord(displayedRecord)
@@ -122,8 +123,7 @@ internal fun Home(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 active = active, motion = motion, haptics = haptics, tracker = tracker,
                 name = habit.name, selectHabit = selectHabit, days = days,
-                phoenix = pendingBadge == Milestone.Gold ||
-                    (days == Milestone.Gold.days - 1 && record < Milestone.Gold.days),
+                milestone = pendingBadge ?: upcoming,
                 honors = honors,
                 done = today in habit.days, complete = {
                     if (motion) pendingCheck = SystemClock.uptimeMillis()
@@ -227,7 +227,7 @@ internal fun FirePreview(
         FireRitual(
             Modifier.weight(1f).fillMaxWidth(), active, motion, haptics, tracker, stringResource(R.string.trial),
             selectHabit = {}, days = if (done) target else target - 1, done = done,
-            phoenix = milestone == Milestone.Gold,
+            milestone = milestone,
             honors = Honors.forRecord(if (done && landed) target else target - 1),
             complete = {
                 done = true
@@ -249,7 +249,7 @@ internal fun FirePreview(
 private fun FireRitual(
     modifier: Modifier, active: Boolean, motion: Boolean, haptics: FireHaptics, tracker: Tracker,
     name: String, selectHabit: () -> Unit, days: Int, done: Boolean, complete: () -> Unit, preview: Boolean,
-    honors: Honors, phoenix: Boolean,
+    honors: Honors, milestone: Milestone?,
 ) {
     var downAt by remember { mutableLongStateOf(-1L) }
     var ignition by remember { mutableLongStateOf(-1L) }
@@ -266,6 +266,10 @@ private fun FireRitual(
     val currentTracker by rememberUpdatedState(tracker)
     val frame = remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     val origin = remember { frame.longValue }
+    if (enabled && motion && milestone != null && (holding || release != null)) {
+        PresentMilestoneShake(milestone, frame, downAt, release)
+    }
+    val phoenix = milestone == Milestone.Gold
     val fly by rememberUpdatedState(phoenix)
     val bird = if (phoenix && motion) rememberPhoenixArt() else null
     val art = remember(honors) { FireArt(honors) }

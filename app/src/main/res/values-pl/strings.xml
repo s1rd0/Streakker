@@ -103,7 +103,7 @@
     <string name="guest_mode">Tryb gościa</string>
     <string name="guest_summary">Serie są na tym urządzeniu. Zaloguj się, aby je synchronizować.</string>
     <string name="reduce_motion">Ogranicz ruch</string>
-    <string name="reduce_motion_summary">Wyłącza kołysanie płomienia, odbicia i animacje zakładek.</string>
+    <string name="reduce_motion_summary">Wyłącza drżenie ekranu, kołysanie płomienia, odbicia i animacje zakładek.</string>
 
     <!-- Streaks -->
     <string name="add_streak">Dodaj serię</string>

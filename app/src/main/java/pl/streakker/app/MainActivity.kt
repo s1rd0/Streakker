@@ -14,7 +14,6 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -98,7 +97,7 @@ internal fun currentDay(active: Boolean): LocalDate {
 
 @Composable
 internal fun App(store: TrackerStore, account: AccountModel? = null) {
-    TouchProvider(store.tracker) { PhoenixStage { TrackerPages(store, account) } }
+    TouchProvider(store.tracker) { MilestoneStage { TrackerPages(store, account) } }
 }
 
 private enum class TrackerScreen { Tabs, Haptics, Preview, Achievements, BadgePreview }
@@ -140,7 +139,7 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
         touch.play(Cue.Close)
         back()
     }
-    Box(Modifier.fillMaxSize().background(Background).windowInsetsPadding(
+    Box(Modifier.fillMaxSize().windowInsetsPadding(
         WindowInsets.safeDrawing.union(WindowInsets.systemBarsIgnoringVisibility))) {
         AnimatedContent(screen, modifier = Modifier.widthIn(max = 600.dp).fillMaxSize().align(Alignment.TopCenter),
             contentAlignment = Alignment.Center, label = "detail navigation",
@@ -155,13 +154,17 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
         ) { page ->
             when (page) {
                 TrackerScreen.Achievements -> screens.SaveableStateProvider("achievements") {
-                    AchievementPage(tracker.selected, today, preview = {
-                        trialBadge = it
+                    AchievementPage(tracker.selected, today, preview = if (BuildConfig.DEBUG) { award ->
+                        trialBadge = award
                         screen = TrackerScreen.BadgePreview
-                    }, close = ::back)
+                    } else null, close = ::back)
                 }
-                TrackerScreen.BadgePreview ->
+                TrackerScreen.BadgePreview -> if (BuildConfig.DEBUG) {
                     FirePreview(tracker, active && screen == page, motion, haptics, ::back, trialBadge)
+                } else {
+                    // A saved debug session can survive an in-place update.
+                    LaunchedEffect(Unit) { screen = TrackerScreen.Achievements }
+                }
                 TrackerScreen.Preview ->
                     FirePreview(tracker, active && screen == page, motion, haptics, ::back)
                 TrackerScreen.Haptics -> screens.SaveableStateProvider("haptics") {

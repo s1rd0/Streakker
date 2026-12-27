@@ -40,7 +40,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 internal fun AchievementPage(
-    habit: Habit, today: LocalDate, preview: (Milestone) -> Unit, close: () -> Unit,
+    habit: Habit, today: LocalDate, preview: ((Milestone) -> Unit)?, close: () -> Unit,
 ) {
     val progress = remember(habit.days, today) { Achievements(habit, today) }
     var selected by rememberSaveable(habit.id) { mutableStateOf<Milestone?>(null) }
@@ -72,9 +72,8 @@ internal fun AchievementPage(
     selected?.let { award ->
         val status = progress.earnedOn(award)?.let { earnedLabel(it) }
             ?: stringResource(R.string.badge_remaining, resources.dayCount(award.days - progress.current))
-        AwardDialog(award, status, "badge-info", onPreview = {
-            selected = null
-            preview(award)
+        AwardDialog(award, status, "badge-info", onPreview = preview?.let { show ->
+            { selected = null; show(award) }
         }, close = { selected = null })
     }
 }
@@ -193,15 +192,15 @@ internal fun BadgeCelebration(
     }
     if (revealed) AwardDialog(
         award, stringResource(if (trial) R.string.trial_complete else R.string.badge_new),
-        tag = if (trial) "badge-preview" else "new-badge", onPreview = null, close = close,
+        tag = if (trial) "badge-preview" else "new-badge", celebrate = true, close = close,
     )
 }
 
 @Composable
 private fun AwardDialog(
-    award: Milestone, status: String, tag: String, onPreview: (() -> Unit)?, close: () -> Unit,
+    award: Milestone, status: String, tag: String, celebrate: Boolean = false,
+    onPreview: (() -> Unit)? = null, close: () -> Unit,
 ) {
-    val celebrate = onPreview == null
     val color = award.metal.face
     val resources = LocalResources.current
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -238,9 +237,13 @@ private fun AwardDialog(
                 Text(stringResource(it), color = Secondary, fontSize = 15.sp, lineHeight = 22.sp,
                     textAlign = TextAlign.Center)
             }
-            Spacer(Modifier.height(25.dp))
-            Action(stringResource(if (celebrate) R.string.badge_continue else R.string.badge_preview),
-                color = if (celebrate) color else Ink, onClick = onPreview ?: close)
+            if (celebrate) {
+                Spacer(Modifier.height(25.dp))
+                Action(stringResource(R.string.badge_continue), color = color, onClick = close)
+            } else if (BuildConfig.DEBUG && onPreview != null) {
+                Spacer(Modifier.height(25.dp))
+                Action(stringResource(R.string.badge_preview), color = Ink, onClick = onPreview)
+            }
         }
     }
 }
