@@ -45,14 +45,17 @@ internal fun iconLayout(width: Float, height: Float, hasSeries: Boolean): IconLa
 
 /** The same artwork is used by RemoteViews and the in-app preview. Only pixels
  * and an accessible day count are ever passed to the launcher. */
-internal class StreakIcon(private val context: Context, private val mono: Boolean, honors: Honors = Honors.None) {
+internal class StreakIcon(private val context: Context, private val mono: Boolean, val streak: WidgetStreak?) {
+    private val honors = streak?.honors ?: Honors.None
+    private val done = streak?.doneToday == true
     private val rainbow = if (!mono && honors == Honors.Crown) FireArt(honors) else null
     private val foreground = when {
         mono -> 0xFF5E5E5E.toInt()
         honors == Honors.Gold -> Gold.toArgb()
         else -> android.graphics.Color.WHITE
     }
-    private val fire = requireNotNull(AppCompatResources.getDrawable(context, R.drawable.ic_fire)).mutate().apply {
+    private val drawable = if (done) R.drawable.ic_fire else R.drawable.ic_fire_outline
+    private val fire = requireNotNull(AppCompatResources.getDrawable(context, drawable)).mutate().apply {
         setBounds(0, 0, 108, 108)
         if (mono) setTint(foreground)
         else if (honors == Honors.Gold) {
@@ -70,7 +73,8 @@ internal class StreakIcon(private val context: Context, private val mono: Boolea
         }
     }
 
-    fun render(layout: IconLayout, days: Int?, maxPixels: Int): Bitmap {
+    fun render(layout: IconLayout, maxPixels: Int): Bitmap {
+        val days = streak?.days
         val ratio = layout.aspect
         val w = (maxPixels * min(1f, ratio)).roundToInt().coerceAtLeast(1)
         val h = (maxPixels / maxOf(1f, ratio)).roundToInt().coerceAtLeast(1)
@@ -147,7 +151,8 @@ internal class StreakIcon(private val context: Context, private val mono: Boolea
                 translate(-128f, -140.5f)
                 CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr,
                     androidx.compose.ui.graphics.Canvas(this), Size(256f, 288f)) {
-                    rainbow.render(this, 0f, 0f, 1f, 1f, motion = false, small = true)
+                    if (done) rainbow.render(this, 0f, 0f, 1f, 1f, motion = false, small = true)
+                    else rainbow.outline(this)
                 }
             }
         } else withScale(height / 58f, height / 58f) {

@@ -44,10 +44,11 @@ import java.time.LocalDate
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun MiniFire(height: Int, lit: Boolean = true, honors: Honors = Honors.None) {
+internal fun MiniFire(height: Int, lit: Boolean = true, honors: Honors = Honors.None, outline: Boolean = false) {
     val art = remember(honors) { FireArt(honors) }
     Canvas(Modifier.size((height * .9f).dp, height.dp)) {
-        art.render(this, 0f, 0f, if (lit) 1f else 0f, 1f, motion = false, small = true)
+        if (outline) art.outline(this)
+        else art.render(this, 0f, 0f, if (lit) 1f else 0f, 1f, motion = false, small = true)
     }
 }
 
@@ -85,7 +86,7 @@ internal fun Home(
                     .height(if (tight) 52.dp else 68.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MiniFire(35, honors = honors)
+                MiniFire(35, honors = honors, outline = today !in habit.days || pendingCheck >= 0L)
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.app_name), fontSize = titleSize,
                     letterSpacing = (-1.05).sp,

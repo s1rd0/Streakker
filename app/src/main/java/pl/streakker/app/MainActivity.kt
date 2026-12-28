@@ -31,20 +31,20 @@ import java.time.LocalDate
 
 class MainActivity : AppCompatActivity() {
     private val account by viewModels<AccountModel>()
-    private var widgetOpens by mutableIntStateOf(0)
+    private var homeOpens by mutableIntStateOf(0)
     private var offerWidget by mutableStateOf(false)
+    private var fromReminder by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-        // Also refresh the widget after an in-app language change on pre-Android 13 devices.
-        if (savedInstanceState != null) StreakWidget.refresh(this)
-        widgetOpens = savedInstanceState?.getInt("widgetOpens") ?: 0
+        homeOpens = savedInstanceState?.getInt("homeOpens") ?: 0
         offerWidget = savedInstanceState?.getBoolean("offerWidget") ?: (intent.action == StreakWidget.ADD)
+        fromReminder = savedInstanceState?.getBoolean("fromReminder") ?: (intent.action == Reminders.OPEN)
         setContent {
             StreakkerTheme {
-                StreakkerRoot(account, widgetOpens)
+                StreakkerRoot(account, homeOpens, fromReminder)
                 if (offerWidget && account.stage == Stage.Home) {
                     val tracker = account.store.tracker
                     TouchProvider(tracker) { StreakWidgetSheet(tracker.selected) { offerWidget = false } }
@@ -53,16 +53,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Recheck local date, language and notification access after returning from Android settings.
+        DailyUpdates.refresh(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == StreakWidget.OPEN || intent.action == StreakWidget.ADD) {
+        if (intent.action in listOf(StreakWidget.OPEN, StreakWidget.ADD, Reminders.OPEN)) {
             offerWidget = intent.action == StreakWidget.ADD
-            widgetOpens++
+            fromReminder = intent.action == Reminders.OPEN
+            homeOpens++
         }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putInt("widgetOpens", widgetOpens)
+        outState.putInt("homeOpens", homeOpens)
+        outState.putBoolean("fromReminder", fromReminder)
         outState.putBoolean("offerWidget", offerWidget)
         super.onSaveInstanceState(outState)
     }
@@ -96,15 +104,15 @@ internal fun currentDay(active: Boolean): LocalDate {
 }
 
 @Composable
-internal fun App(store: TrackerStore, account: AccountModel? = null) {
-    TouchProvider(store.tracker) { MilestoneStage { TrackerPages(store, account) } }
+internal fun App(store: TrackerStore, account: AccountModel? = null, initialTab: Tab = Tab.Home) {
+    TouchProvider(store.tracker) { MilestoneStage { TrackerPages(store, account, initialTab) } }
 }
 
 private enum class TrackerScreen { Tabs, Haptics, Preview, Achievements, BadgePreview }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
+private fun TrackerPages(store: TrackerStore, account: AccountModel?, initialTab: Tab) {
     val touch = LocalTouch.current
     val haptics = touch.engine
     val tracker = store.tracker
@@ -120,7 +128,10 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
     val resumed = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value == Lifecycle.State.RESUMED
     // A transient Android full-screen hint can briefly own focus without
     // pausing the activity. It must not cancel an already earned badge.
-    val active = resumed && (LocalWindowInfo.current.isWindowFocused || inFlight)
+    // Keep the composition reads stable when a permission dialog pauses this activity.
+    val focused = LocalWindowInfo.current.isWindowFocused
+    val flying = inFlight
+    val active = resumed && (focused || flying)
     val today = currentDay(active)
     val motion = touch.motion
     val screens = rememberSaveableStateHolder()
@@ -174,7 +185,8 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
                     }, close = ::back)
                 }
                 TrackerScreen.Tabs -> screens.SaveableStateProvider("tabs") {
-                    TabDeck(enabled = screen == page && !history, navigationLocked = calendarHeld) { tab, stationary, go ->
+                    TabDeck(enabled = screen == page && !history, navigationLocked = calendarHeld,
+                        initialTab = initialTab) { tab, stationary, go ->
                         when (tab) {
                             Tab.Home -> {
                                 val habit = tracker.selected
@@ -203,7 +215,7 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?) {
                                     go(Tab.Home)
                                 },
                             )
-                            Tab.Settings -> SettingsPage(tracker, haptics, ::update, account) {
+                            Tab.Settings -> SettingsPage(tracker, haptics, ::update, account, store.reminders) {
                                 screen = TrackerScreen.Haptics
                             }
                         }

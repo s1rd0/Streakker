@@ -136,7 +136,7 @@ class FirstHabitTest {
         ui.onNodeWithText("Czytanie").assertIsDisplayed()
         ui.onNodeWithText("Dziś zaliczone").assertIsDisplayed()
         assertEquals(local.habits, api.row!!.habits)
-        assertEquals(WidgetStreak(2, Honors.None), runBlocking { visibleStreak(ui.activity, today, name) })
+        assertEquals(WidgetStreak(2, Honors.None, true), runBlocking { visibleStreak(ui.activity, today, name) })
         assertEquals(local, model.guest.read())
         assertEquals(local, model.store.read())
         assertEquals(1, api.writes)

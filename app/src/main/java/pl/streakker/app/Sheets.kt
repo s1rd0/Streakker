@@ -52,7 +52,7 @@ fun Sheet(title: String, onClose: () -> Unit, content: @Composable ColumnScope.(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, fontFamily = Jakarta, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp,
-                    letterSpacing = (-.7).sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    letterSpacing = (-.7).sp, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 RoundButton(Glyph.Close, stringResource(R.string.close), onClose, background = Surface2)
             }
             Spacer(Modifier.height(16.dp))

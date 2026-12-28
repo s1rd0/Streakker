@@ -4,6 +4,7 @@
     <string name="language_pl" translatable="false">Polski</string>
     <string name="language_en" translatable="false">English</string>
     <color name="background">#0B0B0D</color>
+    <string name="flame_contour" translatable="false">M53.8,82 C39.9,82 29.8,72.4 29.8,59.7 C29.8,50.7 34.6,42.6 39.9,39.4 C41.7,38.2 43.1,39.3 43.3,41.1 C43.6,44 44.6,46.2 46.6,47.9 C49.9,42.8 52,36.1 50.1,27.8 C49.5,25 51.4,23.5 54,24.7 C64.5,29.3 71,39.9 70.7,51.2 C72,50.4 73.1,48.5 73.7,47.1 C74.4,45.4 76.3,45.6 77,47.6 C83.6,64.7 73.7,82 53.8,82Z</string>
     <style name="Theme.Streakker" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
         <item name="android:fontFamily">sans</item>

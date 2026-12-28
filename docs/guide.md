@@ -41,7 +41,15 @@ Streakker combines completed dates for matching names. The original guest streak
 
 Open **Settings → Account** to check the sync status, select **Sync now** or sign out. The selected habit, motion preferences and haptic settings stay on this device.
 
+## Daily reminders
+
+Reminders are off by default. In **Settings → Reminders**, allow notifications and tap **Time**. Scroll the hours and minutes or choose **Type a time**, then tap **Save**.
+
+Streakker checks this phone’s records and sends at most one reminder a day if any habits are still open. It works offline and in guest mode. Changes from another device count after syncing. Android may delay delivery to save power.
+
 ## Home screen widget
+
+The app icon and widget follow the habit selected on **Home**. An outline means it’s still due today. A filled flame means you’ve logged it. When a new day starts, the outline returns and the counter keeps your streak.
 
 1. Open **Settings → Streak widget**, or long-press the app icon and choose **Add streak counter**.
 2. Pick a color scheme, tap **Add to home screen** and confirm. You can also add it through **Widgets → Streakker → Streak widget** on your home screen.
@@ -56,7 +64,7 @@ Open **Settings → Account** to check the sync status, select **Sync now** or s
 
 On ColorOS, resizing the app icon only changes the flame’s size. Use the widget to see the count.
 
-The widget follows the last habit you selected and hides its name. Tap it to open **Home**. Signing out clears the count. Overnight updates may wait until the phone wakes up.
+The widget hides the habit name. Tap it to open **Home**. Signing out clears the count. Overnight updates may wait until the phone wakes up.
 
 ## Haptics
 

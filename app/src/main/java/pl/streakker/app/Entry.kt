@@ -49,7 +49,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun StreakkerRoot(model: AccountModel, widgetOpens: Int = 0) {
+internal fun StreakkerRoot(model: AccountModel, homeOpens: Int = 0, fromReminder: Boolean = false) {
     val tracker = model.store.tracker
     val motion = !tracker.reduceMotion && ValueAnimator.areAnimatorsEnabled()
     when (model.stage) {
@@ -58,9 +58,10 @@ internal fun StreakkerRoot(model: AccountModel, widgetOpens: Int = 0) {
         Stage.Login -> TouchProvider(tracker) { Login(model, motion) }
         Stage.GuestHabits -> TouchProvider(model.guest.tracker) { GuestHabits(model) }
         Stage.FirstHabit -> TouchProvider(tracker) { FirstHabit(model) }
-        Stage.Home -> key(model.store, widgetOpens) {
+        Stage.Home -> key(model.store, homeOpens) {
             if (!model.isGuest) RefreshAccount(model)
-            App(model.store, model)
+            val initial = if (fromReminder && tracker.habits.size > 1) Tab.Habits else Tab.Home
+            App(model.store, model, initial)
         }
     }
 }

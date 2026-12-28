@@ -6,7 +6,7 @@
 
 ## Build from source
 
-The [Streakker 1.9.2 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9.2/Streakker-1.9.2.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9.2) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
+The [Streakker 1.9.3 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9.3/Streakker-1.9.3.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9.3) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
 
 1. Install JDK 17 or 21, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0.
 2. Set `ANDROID_HOME` or add `sdk.dir` to `local.properties` in the project root.

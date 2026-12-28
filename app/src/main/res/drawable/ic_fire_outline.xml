@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Inset half the stroke so both states sit on the same baseline. -->
+    <group android:pivotX="54" android:pivotY="53"
+        android:scaleX="0.90" android:scaleY="0.915">
+        <path android:strokeColor="#FF8039" android:strokeWidth="5.2"
+            android:strokeLineJoin="round" android:pathData="@string/flame_contour" />
+    </group>
+</vector>

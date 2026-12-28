@@ -18,7 +18,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.time.LocalDate
 
 @Composable
 internal fun StreakWidgetSetting(habit: Habit) {
@@ -35,18 +34,19 @@ internal fun StreakWidgetSheet(habit: Habit, dismiss: () -> Unit) {
     val context = LocalContext.current
     val manager = remember(context) { AppWidgetManager.getInstance(context) }
     var manual by remember { mutableStateOf(manager?.isRequestPinAppWidgetSupported != true) }
-    val today = LocalDate.now()
-    val (days, honors) = remember(habit.days, today) { habit.widgetStreak(today) }
-    val length = LocalResources.current.streakLength(days)
+    val today = currentDay(active = true)
+    val streak = remember(habit.days, today) { habit.widgetStreak(today) }
+    val length = LocalResources.current.streakLength(streak.days)
     var monochrome by remember { mutableStateOf(StreakWidget.monochrome(context)) }
-    val art = remember(context, monochrome, honors) { StreakIcon(context, monochrome, honors) }
+    val art = remember(context, monochrome, streak) { StreakIcon(context, monochrome, streak) }
     val feedback = LocalTouch.current
     Sheet(stringResource(R.string.widget_name), dismiss) {
         @Composable
         fun IconPreview(layout: IconLayout, label: String) {
             val side = if (layout == IconLayout.Flame) 55.dp else 144.dp
-            Image(remember(art, layout, days) { art.render(layout, days, if (side == 55.dp) 200 else 520).asImageBitmap() },
-                label, Modifier.size(side * minOf(1f, layout.aspect), side / maxOf(1f, layout.aspect)))
+            Image(remember(art, layout) { art.render(layout, if (side == 55.dp) 200 else 520).asImageBitmap() },
+                stringResource(if (streak.doneToday) R.string.streak_done else R.string.streak_pending, label),
+                Modifier.size(side * minOf(1f, layout.aspect), side / maxOf(1f, layout.aspect)))
         }
         Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -78,7 +78,7 @@ internal fun StreakWidgetSheet(habit: Habit, dismiss: () -> Unit) {
                 val opened = runCatching {
                     val extras = Bundle().apply {
                         putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,
-                            StreakWidget.views(context, Bundle(), days, art))
+                            StreakWidget.views(context, Bundle(), art))
                     }
                     manager?.requestPinAppWidget(ComponentName(context, StreakWidget::class.java), extras, null)
                 }.getOrNull()

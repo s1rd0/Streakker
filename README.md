@@ -12,10 +12,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/s1rd0/Streakker/releases/download/v1.9.2/Streakker-1.9.2.apk"><img src="docs/buttons/apk.svg" alt="Download Streakker 1.9.2 APK"></a>
+  <a href="https://github.com/s1rd0/Streakker/releases/download/v1.9.3/Streakker-1.9.3.apk"><img src="docs/buttons/apk.svg" alt="Download Streakker 1.9.3 APK"></a>
   <a href="docs/guide.md"><img src="docs/buttons/guide.svg" alt="Guide"></a>
   <a href="https://github.com/s1rd0/Streakker/releases"><img src="docs/buttons/releases.svg" alt="Releases"></a><br>
-  <sub>Android 8.0+ · <a href="https://github.com/s1rd0/Streakker/releases/tag/v1.9.2">Release v1.9.2</a></sub>
+  <sub>Android 8.0+ · <a href="https://github.com/s1rd0/Streakker/releases/tag/v1.9.3">Release v1.9.3</a></sub>
 </p>
 
 <p align="center">

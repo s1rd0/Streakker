@@ -41,7 +41,15 @@ Streakker połączy zaliczone dni serii o tych samych nazwach. Oryginały pozost
 
 W **Ustawienia → Konto** sprawdzisz stan synchronizacji, wybierzesz **Synchronizuj teraz** lub wylogujesz się. Wybór aktywnego nawyku oraz ustawienia ruchu i haptyki pozostają na urządzeniu.
 
+## Codzienne przypomnienia
+
+Przypomnienia są domyślnie wyłączone. W **Ustawienia → Przypomnienia** zezwól na powiadomienia i dotknij **Godzina**. Przewiń godziny i minuty lub wybierz **Wpisz godzinę**, a potem dotknij **Zapisz**.
+
+Streakker sprawdza zapisy na tym telefonie. Jeśli pozostał choć jeden nawyk do zaliczenia, dostaniesz jedno przypomnienie dziennie. Działa to także offline i w trybie gościa. Zaliczenia z innych urządzeń są uwzględniane po synchronizacji. Android może opóźnić powiadomienie, żeby oszczędzać baterię.
+
 ## Widżet na ekranie głównym
+
+Ikona aplikacji i widżet pokazują stan serii wybranej na ekranie **Start**. Kontur oznacza, że nawyk czeka na zaliczenie. Po zaliczeniu płomień się wypełnia. Następnego dnia wraca kontur, a licznik zachowuje długość serii.
 
 1. Otwórz **Ustawienia → Ikona serii** lub przytrzymaj ikonę aplikacji i wybierz **Dodaj licznik serii**.
 2. Wybierz kolorystykę, dotknij **Dodaj na ekran główny** i potwierdź. Możesz też wybrać **Widżety → Streakker → Ikona serii** w menu pulpitu.
@@ -56,7 +64,7 @@ W **Ustawienia → Konto** sprawdzisz stan synchronizacji, wybierzesz **Synchron
 
 W ColorOS powiększenie ikony aplikacji zmienia tylko rozmiar płomienia. Żeby zobaczyć liczbę dni, dodaj widżet.
 
-Widżet pokazuje ostatnio wybraną serię i ukrywa jej nazwę. Dotknij go, żeby otworzyć ekran **Start**. Po wylogowaniu liczba znika. Nocna aktualizacja może poczekać do wybudzenia telefonu.
+Widżet ukrywa nazwę serii. Dotknij go, żeby otworzyć ekran **Start**. Po wylogowaniu liczba znika. Nocna aktualizacja może poczekać do wybudzenia telefonu.
 
 ## Haptyka
 

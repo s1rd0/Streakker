@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -185,6 +186,18 @@ internal class FireArt(private val honors: Honors = Honors.None) {
                             drawPath(star, Background)
                         }
                     }
+                }
+            }
+        }
+    }
+
+    fun outline(canvas: DrawScope) = with(canvas) {
+        contours(0f, 0f)
+        val unit = minOf(size.width / 256f, size.height / 288f)
+        translate((size.width - unit * 256) / 2, (size.height - unit * 288) / 2) {
+            scale(unit, pivot = Offset.Zero) {
+                scale(.90f, .915f, pivot = Offset(128f, 140.5f)) {
+                    drawPath(shell, lit.bodyPaint, style = Stroke(width = 22f, join = StrokeJoin.Round))
                 }
             }
         }

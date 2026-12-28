@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
  *  A direct Start ↔ Ustawienia tap moves only the two requested pages. */
 @Composable
 internal fun TabDeck(
-    enabled: Boolean, navigationLocked: Boolean = false,
+    enabled: Boolean, navigationLocked: Boolean = false, initialTab: Tab = Tab.Home,
     page: @Composable (Tab, Boolean, (Tab) -> Unit) -> Unit,
 ) {
     // Holding the calendar owns navigation only. The visible page keeps its
@@ -56,7 +56,7 @@ internal fun TabDeck(
     val motion = touch.motion
     val scope = rememberCoroutineScope()
     val pages = rememberSaveableStateHolder()
-    var saved by rememberSaveable { mutableStateOf(Tab.Home) }
+    var saved by rememberSaveable { mutableStateOf(initialTab) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = constraints.maxWidth.coerceAtLeast(1).toFloat()
         val state = remember(width) {

@@ -74,8 +74,11 @@ internal class AccountModel(
 
     init {
         if (namespace == "streakker") viewModelScope.launch {
-            snapshotFlow { if (stage == Stage.Home) store.tracker.selected else null }
-                .collect { StreakWidget.refresh(app) }
+            // A profile change can clear the widget before the new account has any data.
+            // An unselected habit may be the last one still due after a sync.
+            snapshotFlow {
+                stage to Triple(store, store.tracker, store.reminders.settings)
+            }.collect { DailyUpdates.refresh(app) }
         }
         if (stage == Stage.Restoring) viewModelScope.launch {
             try {

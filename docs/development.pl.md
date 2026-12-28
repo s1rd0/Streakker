@@ -6,7 +6,7 @@
 
 ## Budowanie aplikacji
 
-[Plik APK Streakkera 1.9.2](https://github.com/s1rd0/Streakker/releases/download/v1.9.2/Streakker-1.9.2.apk) obsługuje logowanie e-mailem. Sumę kontrolną SHA-256 znajdziesz w [opisie wydania](https://github.com/s1rd0/Streakker/releases/tag/v1.9.2). Domyślna kompilacja z pobranych źródeł działa w trybie gościa. Jeśli chcesz włączyć synchronizację w swojej wersji, przed kompilacją [skonfiguruj Supabase](#konfiguracja-własnego-projektu-supabase).
+[Plik APK Streakkera 1.9.3](https://github.com/s1rd0/Streakker/releases/download/v1.9.3/Streakker-1.9.3.apk) obsługuje logowanie e-mailem. Sumę kontrolną SHA-256 znajdziesz w [opisie wydania](https://github.com/s1rd0/Streakker/releases/tag/v1.9.3). Domyślna kompilacja z pobranych źródeł działa w trybie gościa. Jeśli chcesz włączyć synchronizację w swojej wersji, przed kompilacją [skonfiguruj Supabase](#konfiguracja-własnego-projektu-supabase).
 
 1. Zainstaluj JDK 17 lub 21, Android SDK Platform 37.0 i Android SDK Build Tools 36.0.0.
 2. Ustaw zmienną `ANDROID_HOME` lub dodaj `sdk.dir` do pliku `local.properties` w katalogu głównym projektu.

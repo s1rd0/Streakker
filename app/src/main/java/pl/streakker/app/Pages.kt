@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -130,17 +131,32 @@ fun Series(tracker: Tracker, today: LocalDate, update: (Tracker) -> Unit, choose
 internal fun SettingRow(
     glyph: Glyph, title: String, subtitle: String, modifier: Modifier, control: @Composable () -> Unit,
 ) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        IconArt(glyph, Ink, Modifier.size(24.dp))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(4.dp))
-            Text(subtitle, fontSize = 13.sp, lineHeight = 19.sp, color = Secondary)
+    @Composable fun SettingText() {
+        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Text(subtitle, fontSize = 13.sp, lineHeight = 19.sp, color = Secondary)
+    }
+    BoxWithConstraints(modifier.fillMaxWidth().padding(18.dp)) {
+        // Keep long words readable when the switch and icon would crowd large text.
+        if (maxWidth < 98.dp + with(LocalDensity.current) { 16.sp.toDp() * 8 }) {
+            Column {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    IconArt(glyph, Ink, Modifier.size(24.dp))
+                    Spacer(Modifier.weight(1f))
+                    control()
+                }
+                Spacer(Modifier.height(8.dp))
+                SettingText()
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconArt(glyph, Ink, Modifier.size(24.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) { SettingText() }
+                Spacer(Modifier.width(8.dp))
+                control()
+            }
         }
-        Spacer(Modifier.width(8.dp))
-        control()
     }
 }
 
@@ -165,7 +181,8 @@ internal fun DetailHeader(title: String, backLabel: String, back: () -> Unit) {
 
 @Composable
 internal fun SettingsPage(
-    tracker: Tracker, haptics: FireHaptics, update: (Tracker) -> Unit, account: AccountModel?, openHaptics: () -> Unit,
+    tracker: Tracker, haptics: FireHaptics, update: (Tracker) -> Unit, account: AccountModel?,
+    reminders: ReminderPreferences, openHaptics: () -> Unit,
 ) {
     val feedback = LocalTouch.current
     Column(
@@ -183,6 +200,7 @@ internal fun SettingsPage(
                 update(tracker.copy(reduceMotion = it))
             }.background(Panel, card),
         ) { Toggle(tracker.reduceMotion) }
+        ReminderSetting(reminders)
         LanguageSetting()
         StreakWidgetSetting(tracker.selected)
         if (account != null) {

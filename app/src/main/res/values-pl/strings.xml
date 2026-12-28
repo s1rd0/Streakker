@@ -8,7 +8,7 @@
     <string name="widget_description">Powiększ płomień, by zobaczyć liczbę dni wybranej serii.</string>
     <string name="widget_summary">Dodaj płomień z licznikiem dni na ekran główny.</string>
     <string name="widget_flame_only">1 × 1, sam płomień</string>
-    <string name="widget_guide">Dodaj osobny widżet i powiększ go na pulpicie, aby zobaczyć liczbę dni z ekranu Start. Zwykła ikona zawsze pokazuje sam płomień.</string>
+    <string name="widget_guide">Kontur oznacza, że seria czeka na dziś. Po zaliczeniu płomień się wypełni. Powiększ widżet, żeby zobaczyć liczbę dni.</string>
     <string name="monochrome">Monochromatyczna</string>
     <string name="widget_manual">Na ekranie głównym zsuń dwa palce i wybierz Widżety → Streakker → Ikona serii.</string>
     <string name="widget_add">Dodaj na ekran główny</string>
@@ -104,6 +104,26 @@
     <string name="guest_summary">Serie są na tym urządzeniu. Zaloguj się, aby je synchronizować.</string>
     <string name="reduce_motion">Ogranicz ruch</string>
     <string name="reduce_motion_summary">Wyłącza drżenie ekranu, kołysanie płomienia, odbicia i animacje zakładek.</string>
+
+    <!-- Local reminders -->
+    <string name="reminders">Przypomnienia</string>
+    <string name="reminder_summary">Raz dziennie, tylko gdy zostało coś do zaliczenia.</string>
+    <string name="reminder_blocked">Android blokuje powiadomienia Streakkera.</string>
+    <string name="reminder_permissions">Ustawienia powiadomień</string>
+    <string name="reminder_time">Godzina</string>
+    <string name="reminder_pick">Wybierz godzinę</string>
+    <string name="reminder_hour">Godzina</string>
+    <string name="reminder_minute">Minuta</string>
+    <string name="reminder_period">Przed południem lub po południu</string>
+    <string name="reminder_input">Wpisz godzinę</string>
+    <string name="reminder_clock">Pokaż zegar</string>
+    <string name="reminder_title">Czas na płomień</string>
+    <plurals name="reminder_remaining">
+        <item quantity="one">Na dziś została Ci jeszcze jedna seria.</item>
+        <item quantity="few">Na dziś zostały Ci jeszcze %1$d serie.</item>
+        <item quantity="many">Na dziś zostało Ci jeszcze %1$d serii.</item>
+        <item quantity="other">Na dziś zostało Ci jeszcze %1$d serii.</item>
+    </plurals>
 
     <!-- Streaks -->
     <string name="add_streak">Dodaj serię</string>

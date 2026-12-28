@@ -2,6 +2,7 @@ package pl.streakker.app
 
 import android.content.Context
 import android.content.res.Configuration
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -21,6 +22,8 @@ internal fun TestLocale(tag: String, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val localized = remember(context, tag) { context.inLanguage(tag) }
     CompositionLocalProvider(
+        // A configuration context has no Activity. Preserve the test Activity's launchers.
+        LocalActivityResultRegistryOwner provides checkNotNull(LocalActivityResultRegistryOwner.current),
         LocalContext provides localized,
         LocalResources provides localized.resources,
         LocalConfiguration provides localized.resources.configuration,

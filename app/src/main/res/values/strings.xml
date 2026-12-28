@@ -8,7 +8,7 @@
     <string name="widget_description">Resize the flame to see your current streak.</string>
     <string name="widget_summary">Add a flame with a day counter to your home screen.</string>
     <string name="widget_flame_only">1 × 1, flame only</string>
-    <string name="widget_guide">Add this widget to your home screen and resize it to see your streak. The app icon always shows just the flame.</string>
+    <string name="widget_guide">An outline means you haven’t checked in today. The flame fills in when you do. Enlarge the widget to see your day count.</string>
     <string name="monochrome">Monochrome</string>
     <string name="widget_manual">Pinch your home screen and choose Widgets → Streakker → Streak widget.</string>
     <string name="widget_add">Add to home screen</string>
@@ -102,6 +102,24 @@
     <string name="guest_summary">Your streaks are saved on this device. Sign in to sync them.</string>
     <string name="reduce_motion">Reduce motion</string>
     <string name="reduce_motion_summary">Turns off screen shake, flame movement, bounces and tab animations.</string>
+
+    <!-- Local reminders -->
+    <string name="reminders">Reminders</string>
+    <string name="reminder_summary">Once a day, only if you have habits left to log.</string>
+    <string name="reminder_blocked">Android is blocking notifications from Streakker.</string>
+    <string name="reminder_permissions">Notification settings</string>
+    <string name="reminder_time">Time</string>
+    <string name="reminder_pick">Choose a time</string>
+    <string name="reminder_hour">Hour</string>
+    <string name="reminder_minute">Minute</string>
+    <string name="reminder_period">AM or PM</string>
+    <string name="reminder_input">Type a time</string>
+    <string name="reminder_clock">Show clock</string>
+    <string name="reminder_title">Time to light the flame</string>
+    <plurals name="reminder_remaining">
+        <item quantity="one">You have one habit left to log today.</item>
+        <item quantity="other">You have %1$d habits left to log today.</item>
+    </plurals>
 
     <!-- Streaks -->
     <string name="add_streak">Add streak</string>
