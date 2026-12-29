@@ -47,6 +47,20 @@ Reminders are off by default. In **Settings → Reminders**, allow notifications
 
 Streakker checks this phone’s records and sends at most one reminder a day if any habits are still open. It works offline and in guest mode. Changes from another device count after syncing. Android may delay delivery to save power.
 
+## App updates
+
+Open **Settings → Updates** to choose how often you get new builds.
+
+| Channel | What you get |
+| --- | --- |
+| **Stable** (default) | Alpha and Beta releases after full testing. |
+| **Nightly** | Smaller batches after basic tests, plus Stable releases. |
+| **Master** | Every tested app update, including Nightly and Stable. |
+
+Streakker checks GitHub about every 12 hours when online. Android may delay the check. Turn off **Update notifications** to mute new versions without affecting habit reminders. Turn off **Background checks** to use **Check now** only.
+
+Tap a notification to read the release notes. To install, choose **Download APK** and open the downloaded file. Switching channels keeps your installed version and habits. If you switch back to Stable, wait for a newer Stable build.
+
 ## Home screen widget
 
 The app icon and widget follow the habit selected on **Home**. An outline means it’s still due today. A filled flame means you’ve logged it. When a new day starts, the outline returns and the counter keeps your streak.

@@ -6,7 +6,7 @@
 
 ## Build from source
 
-The [Streakker 1.9.3 APK](https://github.com/s1rd0/Streakker/releases/download/v1.9.3/Streakker-1.9.3.apk) includes email sign-in. The [release notes](https://github.com/s1rd0/Streakker/releases/tag/v1.9.3) include its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
+The [published APK](../README.md) includes email sign-in. Each [release](https://github.com/s1rd0/Streakker/releases) includes its SHA-256 checksum. A fresh checkout builds in guest mode by default. To enable sync in your own build, [configure Supabase](#configure-your-own-supabase-project) before compiling.
 
 1. Install JDK 17 or 21, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0.
 2. Set `ANDROID_HOME` or add `sdk.dir` to `local.properties` in the project root.
@@ -27,6 +27,22 @@ The [Streakker 1.9.3 APK](https://github.com/s1rd0/Streakker/releases/download/v
 The installable APK is at `app/build/outputs/apk/local/app-local.apk`. The `local` variant uses R8 optimization and the development signing key on your computer. An in-place update requires the same key that signed the installed app. A new local build usually has a different key from the published APK. The `release` variant requires your own signing configuration before distribution.
 
 When adding interface text, update both the [English resources](../app/src/main/res/values/strings.xml) and the [Polish resources](../app/src/main/res/values-pl/strings.xml).
+
+## Release channels
+
+Push changes to `Master`. The [workflow](../.github/workflows/channels.yml) builds one APK per app push. The [planner](../.github/channels/plan.py) counts first-parent commits that touch production code, resources or build files. Test and documentation edits alone do not trigger release notifications.
+
+| Branch | When it advances | Checks before publishing |
+| --- | --- | --- |
+| Master | Every push | Channel rules, unit tests and an optimized build |
+| Nightly | At least 3 app changes since Nightly | Master checks plus Android lint for the release build |
+| Stable | At least 9 app changes since Stable | Nightly checks, debug lint and the full device suite |
+
+A build that passes the Stable checks also reaches Nightly and Master. The signing job uses the protected `apk-signing` environment. The workflow verifies the certificate and uploaded APK before advancing branches. It never force-pushes.
+
+Stable starts with `1.10.0-alpha.1`. Set the repository variable `STABLE_STAGE` to `beta` for the next Stable build to start Beta 1. Both stages appear as prereleases on GitHub. All channels share a monotonically increasing Android version code.
+
+Run **Actions → Android channels → Run workflow** on Master for a full test without publishing. To recover an untagged revision after a test-only fix, select `publish_pending`.
 
 ## Configure your own Supabase project
 

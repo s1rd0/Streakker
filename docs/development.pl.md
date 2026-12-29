@@ -6,7 +6,7 @@
 
 ## Budowanie aplikacji
 
-[Plik APK Streakkera 1.9.3](https://github.com/s1rd0/Streakker/releases/download/v1.9.3/Streakker-1.9.3.apk) obsługuje logowanie e-mailem. Sumę kontrolną SHA-256 znajdziesz w [opisie wydania](https://github.com/s1rd0/Streakker/releases/tag/v1.9.3). Domyślna kompilacja z pobranych źródeł działa w trybie gościa. Jeśli chcesz włączyć synchronizację w swojej wersji, przed kompilacją [skonfiguruj Supabase](#konfiguracja-własnego-projektu-supabase).
+[Opublikowany plik APK](../README.pl.md) obsługuje logowanie e-mailem. Sumę kontrolną SHA-256 znajdziesz w [opisie wydania](https://github.com/s1rd0/Streakker/releases). Domyślna kompilacja z pobranych źródeł działa w trybie gościa. Jeśli chcesz włączyć synchronizację w swojej wersji, przed kompilacją [skonfiguruj Supabase](#konfiguracja-własnego-projektu-supabase).
 
 1. Zainstaluj JDK 17 lub 21, Android SDK Platform 37.0 i Android SDK Build Tools 36.0.0.
 2. Ustaw zmienną `ANDROID_HOME` lub dodaj `sdk.dir` do pliku `local.properties` w katalogu głównym projektu.
@@ -27,6 +27,22 @@
 Gotowy plik APK znajdziesz w `app/build/outputs/apk/local/app-local.apk`. Wariant `local` korzysta z optymalizacji R8 i klucza deweloperskiego na Twoim komputerze. Aktualizacja istniejącej instalacji wymaga tego samego klucza, którym podpisano zainstalowaną aplikację. Własna kompilacja zwykle ma inny podpis niż opublikowany plik APK. Wariant `release` wymaga skonfigurowania własnego podpisu przed dystrybucją.
 
 Przy dodawaniu tekstów interfejsu aktualizuj jednocześnie [zasoby angielskie](../app/src/main/res/values/strings.xml) i [polskie](../app/src/main/res/values-pl/strings.xml).
+
+## Kanały aktualizacji
+
+Wysyłaj zmiany na `Master`. [GitHub Actions](../.github/workflows/channels.yml) buduje jeden APK na każdą wysłaną paczkę zmian aplikacji. [Skrypt](../.github/channels/plan.py) liczy commity w głównej linii historii, które zmieniają kod aplikacji, zasoby lub pliki kompilacji. Same poprawki dokumentacji i testów nie wywołują powiadomień.
+
+| Gałąź | Kiedy się zmienia | Testy przed publikacją |
+| --- | --- | --- |
+| Master | Po każdym wysłaniu zmian | Sprawdzenie reguł wydawania, testy jednostkowe i kompilacja z optymalizacją |
+| Nightly | Po co najmniej 3 zmianach od poprzedniego Nightly | Testy Master oraz Android Lint dla wariantu release |
+| Stable | Po co najmniej 9 zmianach od poprzedniego Stable | Testy Nightly, Android Lint dla wariantu debug i pełny zestaw testów na emulatorze |
+
+Wydanie Stable trafia też do Nightly i Master. Plik APK jest podpisywany w chronionym środowisku `apk-signing`. Po weryfikacji certyfikatu i opublikowanego pliku GitHub aktualizuje gałęzie z zachowaniem historii.
+
+Stable zaczyna od `1.10.0-alpha.1`. Ustaw zmienną repozytorium `STABLE_STAGE` na `beta`, żeby następne wydanie Stable oznaczyć jako Beta 1. Oba etapy są na GitHubie wydaniami wstępnymi. Wszystkie kanały korzystają ze wspólnej, rosnącej numeracji kompilacji Androida.
+
+Wybierz **Actions → Android channels → Run workflow** dla Master, żeby uruchomić pełne testy bez publikacji. Po poprawce samych testów możesz zaznaczyć `publish_pending`, aby opublikować wersję, która nie ma jeszcze tagu.
 
 ## Konfiguracja własnego projektu Supabase
 

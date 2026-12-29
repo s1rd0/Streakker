@@ -47,6 +47,20 @@ Przypomnienia są domyślnie wyłączone. W **Ustawienia → Przypomnienia** zez
 
 Streakker sprawdza zapisy na tym telefonie. Jeśli pozostał choć jeden nawyk do zaliczenia, dostaniesz jedno przypomnienie dziennie. Działa to także offline i w trybie gościa. Zaliczenia z innych urządzeń są uwzględniane po synchronizacji. Android może opóźnić powiadomienie, żeby oszczędzać baterię.
 
+## Aktualizacje aplikacji
+
+W **Ustawienia → Aktualizacje** wybierzesz, jak często chcesz dostawać nowe wersje.
+
+| Kanał | Jakie wersje otrzymasz |
+| --- | --- |
+| **Stable** (domyślny) | Wydania Alpha i Beta po pełnych testach. |
+| **Nightly** | Mniejsze paczki zmian po podstawowych testach oraz wydania Stable. |
+| **Master** | Każdą przetestowaną aktualizację aplikacji, w tym wydania Nightly i Stable. |
+
+Streakker sprawdza GitHuba mniej więcej co 12 godzin, gdy telefon jest online. Android może opóźnić sprawdzenie. Wyłącz **Powiadomienia**, żeby wyciszyć nowe wersje i zachować przypomnienia o nawykach. Jeśli wolisz używać tylko przycisku **Sprawdź teraz**, wyłącz **Sprawdzanie w tle**.
+
+Dotknij powiadomienia, żeby przeczytać opis zmian. Aby zainstalować aktualizację, wybierz **Pobierz APK** i otwórz pobrany plik. Zmiana kanału zachowuje zainstalowaną wersję i serie. Po powrocie do Stable zaczekaj na nowszą wersję w tym kanale.
+
 ## Widżet na ekranie głównym
 
 Ikona aplikacji i widżet pokazują stan serii wybranej na ekranie **Start**. Kontur oznacza, że nawyk czeka na zaliczenie. Po zaliczeniu płomień się wypełnia. Następnego dnia wraca kontur, a licznik zachowuje długość serii.
