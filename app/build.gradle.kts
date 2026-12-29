@@ -37,8 +37,9 @@ android {
         applicationId = "pl.streakker.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 14
-        versionName = "1.9.3"
+        // The channel workflow assigns increasing codes across all three tracks.
+        versionCode = providers.gradleProperty("streakkerCode").orNull?.toInt() ?: 23
+        versionName = providers.gradleProperty("streakkerVersion").orNull ?: "1.10.0-alpha.1"
         buildConfigField("String", "SUPABASE_URL", "\"$endpoint\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"$publicKey\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -52,13 +53,15 @@ android {
         compose = true
         buildConfig = true
     }
-    // Installable personal build. Keep the production release signing configuration separate.
+    // The release job signs this APK on a separate runner without checking out the source.
     buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+        }
         create("local") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = true
-            isShrinkResources = true
             matchingFallbacks += "release"
         }
     }
