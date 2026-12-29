@@ -89,7 +89,7 @@ class AccountFlowTest {
         ui.onNodeWithText("Rower").assertIsDisplayed()
         ui.onNodeWithText("Settings").performClick()
         ui.onNodeWithText("Synced").performScrollTo().assertIsDisplayed()
-        ui.onNodeWithText("Account").performClick()
+        ui.onNodeWithText("Account").performScrollTo().performClick()
         ui.onNodeWithText("Sync now").assertIsDisplayed()
         ui.onNodeWithText("Copy guest streaks").assertIsDisplayed()
         assertEquals(1, api.sent)

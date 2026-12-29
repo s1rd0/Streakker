@@ -13,10 +13,10 @@ APK = Path("Streakker.apk")
 
 
 def api(path, method="GET", **data):
-    url = (f"repos/{REPO}/" + path) if not path.startswith("https://") else path
-    args = ["gh", "api", "--method", method, url]
+    args = ["gh", "api", "--method", method, f"repos/{REPO}/{path}"]
     return json.loads(subprocess.check_output(
-        args + (["--input", "-"] if data else []), input=json.dumps(data).encode() if data else None,
+        args + (["-H", "Content-Type: application/json", "--input", "-"] if data else []),
+        input=json.dumps(data).encode() if data else None,
     ))
 
 
@@ -66,8 +66,18 @@ def release(build, sha, digest):
     found = [r for r in api("releases?per_page=30") if r["tag_name"] == tag]
     if found:
         result, = found
-        if result["target_commitish"] != sha or result["prerelease"] != preview:
+        if result["prerelease"] != preview:
             raise RuntimeError("The tag is already in use for a different build")
+        if result["draft"]:
+            # Only resume our own incomplete, unpublished upload. Never repurpose a maintainer's draft.
+            if (result["author"]["login"] != "github-actions[bot]" or
+                    f"<!-- streakker-build:{build.code} -->" not in result["body"]):
+                raise RuntimeError("A different draft owns this tag")
+            if not result["assets"]:
+                result = api(f"releases/{result['id']}", "PATCH",
+                             target_commitish=sha, body=notes(build, digest))
+        if result["target_commitish"] != sha:
+            raise RuntimeError("The tag is already in use for a different commit")
     else:
         result = api("releases", "POST", tag_name=tag, target_commitish=sha,
                      name="Streakker " + display(build.name), draft=True, prerelease=preview,
@@ -80,7 +90,8 @@ def release(build, sha, digest):
         result = api(f"releases/{rid}")
     asset, = result["assets"]
     if (asset["name"] != APK.name or asset["state"] != "uploaded"
-            or asset["digest"] != f"sha256:{digest}" or digest not in result["body"]):
+            or asset["size"] != APK.stat().st_size or asset["digest"] != f"sha256:{digest}"
+            or digest not in result["body"] or f"<!-- streakker-build:{build.code} -->" not in result["body"]):
         raise RuntimeError("GitHub asset does not match the signed APK")
     if result["draft"]:
         result = api(f"releases/{rid}", "PATCH", draft=False, prerelease=preview,
@@ -93,6 +104,15 @@ def release(build, sha, digest):
     print(result["html_url"])
 
 
+def advance(build, sha):
+    # No force pushes. Each channel advances only after the APK is publicly available.
+    for branch in {"Master": (), "Nightly": ("Nightly",), "Stable": ("Nightly", "Stable")}[build.tier]:
+        updated = api(f"git/refs/heads/{branch}", "PATCH", sha=sha, force=False)
+        if updated["object"]["sha"] != sha:
+            raise RuntimeError("Branch update failed")
+        print(branch, sha)
+
+
 def main():
     sha = os.environ["GITHUB_SHA"]
     build = Plan(os.environ["TIER"], int(os.environ["CODE"]), os.environ["VERSION"])
@@ -103,15 +123,7 @@ def main():
     if digest != os.environ["SIGNED_DIGEST"]:
         raise RuntimeError("APK changed after signing")
     release(build, sha, digest)
-    # No force pushes. The tested commit must descend from each branch it advances.
-    for branch in ("Nightly", "Stable"):
-        if branch == "Stable" and build.tier != "Stable":
-            break
-        if build.tier != "Master":
-            updated = api(f"git/refs/heads/{branch}", "PATCH", sha=sha, force=False)
-            if updated["object"]["sha"] != sha:
-                raise RuntimeError("Branch update failed")
-            print(branch, sha)
+    advance(build, sha)
 
 
 if __name__ == "__main__":

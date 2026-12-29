@@ -12,6 +12,11 @@ on:
       - .github/channels/**
       - .github/workflows/channels.yml
   workflow_dispatch:
+    inputs:
+      publish_pending:
+        description: Run the full suite and publish the current app revision if it has no release tag
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,6 +50,7 @@ jobs:
         id: plan
         env:
           BEFORE: ${{ github.event.before }}
+          PUBLISH_PENDING: ${{ inputs.publish_pending }}
         run: python3 .github/channels/plan.py
       - name: Prepare the Android SDK
         run: |
@@ -66,11 +72,21 @@ jobs:
           test -n "$SUPABASE_URL" && test -n "$SUPABASE_PUBLISHABLE_KEY" || exit 1
           ./gradlew --max-workers=3 :app:testDebugUnitTest :app:assembleRelease \
             -PstreakkerCode="$CODE" -PstreakkerVersion="$VERSION"
-      - name: Analyze the debug and release builds
-        if: steps.plan.outputs.full == 'true'
-        run: ./gradlew --max-workers=3 :app:lintDebug :app:lintRelease
+      - name: Run release lint on Nightly and both lint variants on Stable
+        if: steps.plan.outputs.tier == 'Nightly' || steps.plan.outputs.full == 'true'
+        env:
+          ORG_GRADLE_PROJECT_streakkerCode: ${{ steps.plan.outputs.code }}
+          ORG_GRADLE_PROJECT_streakkerVersion: ${{ steps.plan.outputs.name }}
+          FULL: ${{ steps.plan.outputs.full }}
+        run: |
+          tasks=(:app:lintRelease)
+          if [[ "$FULL" == true ]]; then tasks+=(:app:lintDebug); fi
+          ./gradlew --max-workers=3 "${tasks[@]}"
       - name: Run the full Android test suite
         if: steps.plan.outputs.full == 'true'
+        env:
+          ORG_GRADLE_PROJECT_streakkerCode: ${{ steps.plan.outputs.code }}
+          ORG_GRADLE_PROJECT_streakkerVersion: ${{ steps.plan.outputs.name }}
         run: bash .github/channels/device-tests.sh
       - name: Retain diagnostics if tests fail
         if: failure()
@@ -109,7 +125,9 @@ jobs:
           CODE: ${{ needs.build.outputs.code }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;36.0.0' >/dev/null
+          fi
           echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging app-release-unsigned.apk > badging
           grep -F "package: name='pl.streakker.app' versionCode='$CODE' versionName='$VERSION'" badging

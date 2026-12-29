@@ -44,13 +44,16 @@ class MilestoneDeviceTest {
         ui.onNodeWithTag("flame").assertIsDisplayed()
     }
 
-    private fun finishHold() {
-        ui.onNodeWithTag("flame").performSemanticsAction(SemanticsActions.OnClick)
-        ui.mainClock.advanceTimeBy(5200)
-        ui.waitUntil(7500L) {
-            ui.onAllNodesWithTag("charge").fetchSemanticsNodes().isEmpty()
-        }
+    private fun finishHold(expectedBadge: String) {
+        // Dismissing the badge details and returning focus are separate window events.
+        // The real flame cannot start a hold while the activity is in the background.
+        ui.waitUntil(5000L) { ui.activity.hasWindowFocus() }
         ui.waitForIdle()
+        ui.onNodeWithTag("flame").performSemanticsAction(SemanticsActions.OnClick)
+        ui.onNodeWithTag("charge").assertIsDisplayed()
+        ui.mainClock.advanceTimeBy(5200)
+        ui.waitUntil(7500L) { ui.onNodeWithTag(expectedBadge).isDisplayed() }
+        ui.onNodeWithTag("charge").assertDoesNotExist()
     }
 
     private fun rainbow(tag: String) = ui.onNodeWithTag(tag, useUnmergedTree = true)
@@ -105,7 +108,7 @@ class MilestoneDeviceTest {
         open(reading, running)
         assertFalse(goldCounter())
         ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
-        finishHold()
+        finishHold("new-badge")
         ui.onNodeWithTag("new-badge").assertIsDisplayed()
         ui.onNodeWithTag("phoenix-flight").assertDoesNotExist()
         ui.onNodeWithText("Złoty feniks").assertIsDisplayed()
@@ -150,7 +153,7 @@ class MilestoneDeviceTest {
         ui.onNodeWithText("Złoty feniks").assertIsDisplayed()
         ui.onNodeWithText("Wypróbuj efekt").performScrollTo().performClick()
         ui.onNodeWithContentDescription("999 dni z rzędu").assertIsDisplayed()
-        finishHold()
+        finishHold("badge-preview")
         ui.onNodeWithTag("badge-preview").assertIsDisplayed()
         ui.onNodeWithText("Nowa odznaka").assertDoesNotExist()
         ui.onNodeWithTag("new-badge").assertDoesNotExist()
@@ -191,7 +194,7 @@ class MilestoneDeviceTest {
             .performScrollTo().performClick()
         ui.onNodeWithContentDescription("1999 days in a row").assertIsDisplayed()
         assertTrue(goldCounter())
-        finishHold()
+        finishHold("badge-preview")
         ui.onNodeWithTag("phoenix-flight").assertDoesNotExist()
         ui.onNodeWithTag("badge-preview").assertIsDisplayed()
         ui.onNodeWithText("Rainbow crown").assertIsDisplayed()
@@ -232,7 +235,7 @@ class MilestoneDeviceTest {
         val running = habit(1000, name = "Bieganie")
         open(reading, running)
         assertTrue(goldCounter())
-        finishHold()
+        finishHold("new-badge")
         ui.onNodeWithTag("new-badge").assertIsDisplayed()
         ui.onNodeWithText("Tęczowa korona").assertIsDisplayed()
         assertTrue(ui.onNodeWithText("2000 dni z rzędu").captureToImage().asAndroidBitmap().hasRainbow())

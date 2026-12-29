@@ -59,12 +59,23 @@ def candidate():
     return plan(changes(BASE), changes("origin/Nightly"), changes("origin/Stable"), stable, stage)
 
 
+def should_publish(before, resume):
+    if before:
+        return changes(before) > 0
+    if not resume or not changes(BASE):
+        return False
+    # A maintainer can recover after a test-only fix, but a second manual
+    # dispatch must never reuse the same version code for a different build.
+    last_app = git("log", "--first-parent", "-1", "--format=%H", "--", *APP)
+    return not git("tag", "--contains", last_app, "--merged", "HEAD", "--list", "v*")
+
+
 if __name__ == "__main__":
     build = candidate()
     # A docs-only push can validate the scripts but never creates an APK release.
     before = os.environ.get("BEFORE")
-    publish = bool(before and changes(before))
-    full = build.tier == "Stable" or not publish
+    publish = should_publish(before, os.environ.get("PUBLISH_PENDING") == "true")
+    full = build.tier == "Stable" or not publish or not before
     print(build, "publish", publish, "full tests", full)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         for key, value in vars(build).items():

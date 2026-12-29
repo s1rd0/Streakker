@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from plan import Plan, candidate, changes, git, plan
+from plan import Plan, candidate, changes, git, plan, should_publish
 
 
 class Channels(unittest.TestCase):
@@ -52,6 +52,8 @@ class Channels(unittest.TestCase):
                 commit("docs/readme.md")
                 commit("app/src/test/a")
                 self.assertEqual(changes("v1.9.3"), 0)
+                self.assertFalse(should_publish("v1.9.3", False))
+                self.assertFalse(should_publish(None, True))
                 git("switch", "-qc", "feature")
                 commit("app/src/main/a")
                 commit("app/src/main/b")
@@ -69,7 +71,16 @@ class Channels(unittest.TestCase):
                         self.assertEqual(build.tier, "Master")
                 git("tag", "v1.10.0-alpha.1")
                 git("update-ref", "refs/remotes/origin/Stable", "HEAD")
+                self.assertFalse(should_publish(None, True))
                 commit("app/build.gradle.kts")
                 self.assertEqual(candidate().name, "1.10.0-master.24")
+                self.assertTrue(should_publish("HEAD~1", False))
+                commit("app/src/androidTest/fix")
+                self.assertFalse(should_publish("HEAD~1", False))
+                self.assertFalse(should_publish(None, False))
+                self.assertTrue(should_publish(None, True))
+                git("tag", "v1.10.0-master.24")
+                commit("docs/readme.pl.md")
+                self.assertFalse(should_publish(None, True))
             finally:
                 os.chdir(original)
