@@ -1,0 +1,154 @@
+name: Android channels
+
+on:
+  push:
+    branches: [Master]
+    paths:
+      - app/**
+      - gradle/**
+      - gradle.properties
+      - build.gradle.kts
+      - settings.gradle.kts
+      - .github/channels/**
+      - .github/workflows/channels.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Keep the plan and the eventual promotion in the same serialized run.
+concurrency:
+  group: streakker-channels
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 's1rd0/Streakker' && github.ref == 'refs/heads/Master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      code: ${{ steps.plan.outputs.code }}
+      version: ${{ steps.plan.outputs.name }}
+      tier: ${{ steps.plan.outputs.tier }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the promotion rules
+        run: python3 -m unittest discover -s .github/channels -v
+      - name: Select a channel and build number
+        id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 .github/channels/plan.py
+      - name: Prepare the Android SDK
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0' >/dev/null
+      - name: Run unit tests and build the unsigned APK
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          CODE: ${{ steps.plan.outputs.code }}
+          VERSION: ${{ steps.plan.outputs.name }}
+        run: |
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_PUBLISHABLE_KEY" || exit 1
+          ./gradlew --max-workers=3 :app:testDebugUnitTest :app:assembleRelease \
+            -PstreakkerCode="$CODE" -PstreakkerVersion="$VERSION"
+      - name: Analyze the debug and release builds
+        if: steps.plan.outputs.full == 'true'
+        run: ./gradlew --max-workers=3 :app:lintDebug :app:lintRelease
+      - name: Run the full Android test suite
+        if: steps.plan.outputs.full == 'true'
+        run: bash .github/channels/device-tests.sh
+      - name: Retain diagnostics if tests fail
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/
+            app/build/outputs/androidTest-results/
+          retention-days: 5
+          if-no-files-found: ignore
+      - name: Pass the verified APK to the signing job
+        if: steps.plan.outputs.publish == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    environment: apk-signing
+    permissions: {}
+    timeout-minutes: 8
+    outputs:
+      digest: ${{ steps.signed.outputs.digest }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+      - name: Confirm the application ID, version and release mode
+        env:
+          CODE: ${{ needs.build.outputs.code }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          sdkmanager --install 'build-tools;36.0.0' >/dev/null
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging app-release-unsigned.apk > badging
+          grep -F "package: name='pl.streakker.app' versionCode='$CODE' versionName='$VERSION'" badging
+          if grep -q '^application-debuggable' badging; then exit 1; fi
+      # No source checkout, Gradle invocation or third-party action has the key.
+      - name: Sign with the existing Streakker certificate
+        id: signed
+        env:
+          KEYSTORE: ${{ secrets.STREAKKER_KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.STREAKKER_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/streakker.p12"
+          trap 'rm -f -- "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          unset KEYSTORE
+          apksigner sign --ks "$key" --ks-key-alias streakker --ks-pass env:KEY_PASSWORD \
+            --key-pass env:KEY_PASSWORD --out Streakker.apk app-release-unsigned.apk
+          unset KEY_PASSWORD
+          apksigner verify --print-certs Streakker.apk > certificate
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 04cd881d5ba8d87ec52cb47e155de2b53ddbbed2a8e4022c0124755e1373a279' certificate
+          echo "digest=$(sha256sum Streakker.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed
+          path: Streakker.apk
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    needs: [build, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed
+      - name: Publish the signed release and fast-forward tested branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIER: ${{ needs.build.outputs.tier }}
+          CODE: ${{ needs.build.outputs.code }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SIGNED_DIGEST: ${{ needs.sign.outputs.digest }}
+        run: python3 .github/channels/publish.py

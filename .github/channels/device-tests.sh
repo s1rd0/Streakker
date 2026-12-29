@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Only run on the disposable Linux runner. Never target a developer's connected phone.
+set -euo pipefail
+[[ "$GITHUB_ACTIONS" == true && "$RUNNER_OS" == Linux ]]
+export ANDROID_SERIAL=emulator-5554
+image='system-images;android-37.0;default;x86_64'
+sdkmanager --install 'emulator' "$image" >/dev/null
+sudo chown "$(id -u)" /dev/kvm
+echo no | avdmanager create avd --name test37 --package "$image" --device pixel_6
+cat >> "$HOME/.android/avd/test37.avd/config.ini" <<'EOF'
+hw.lcd.width=1080
+hw.lcd.height=2340
+hw.lcd.density=440
+hw.keyboard=yes
+hw.vibrator=yes
+EOF
+"$ANDROID_HOME/emulator/emulator" -avd test37 -no-window -no-boot-anim -no-audio -no-snapshot \
+  -gpu swiftshader -cores 2 -memory 3072 -port 5554 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+emulator_pid=$!
+trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
+for _ in {1..100}; do
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then tail -60 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+  if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+  sleep 3
+done
+[[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+adb shell settings put system screen_off_timeout 1800000
+adb shell settings put system haptic_feedback_enabled 1
+./gradlew --max-workers=3 :app:connectedDebugAndroidTest

@@ -19,3 +19,4 @@ captures/
 out/
 supabase/.temp/
 /tools/StreakkerMail/
+__pycache__/
