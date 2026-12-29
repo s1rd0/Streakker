@@ -182,7 +182,7 @@ internal fun DetailHeader(title: String, backLabel: String, back: () -> Unit) {
 @Composable
 internal fun SettingsPage(
     tracker: Tracker, haptics: FireHaptics, update: (Tracker) -> Unit, account: AccountModel?,
-    reminders: ReminderPreferences, openHaptics: () -> Unit,
+    reminders: ReminderPreferences, openHaptics: () -> Unit, openUpdates: () -> Unit,
 ) {
     val feedback = LocalTouch.current
     Column(
@@ -203,6 +203,7 @@ internal fun SettingsPage(
         ReminderSetting(reminders)
         LanguageSetting()
         StreakWidgetSetting(tracker.selected)
+        UpdateSetting(openUpdates)
         if (account != null) {
             var showing by rememberSaveable { mutableStateOf(false) }
             SettingRow(

@@ -3,6 +3,13 @@
 
     <!-- Aktualizacje aplikacji -->
     <string name="updates">Aktualizacje</string>
+    <string name="update_channel">Kanał aktualizacji</string>
+    <string name="update_stable">Wersje Alpha i Beta po pełnych testach.</string>
+    <string name="update_nightly">Kilka zmian po podstawowych testach.</string>
+    <string name="update_master">Każda zmiana. Możliwe częstsze błędy.</string>
+    <string name="update_version">Streakker %1$s</string>
+    <string name="update_available">Dostępna wersja %1$s</string>
+    <string name="update_setting">%1$s · %2$s</string>
     <string name="update_title">Streakker %1$s</string>
     <string name="update_message">Kanał %1$s · Zobacz, co nowego na GitHubie.</string>
     <string name="update_alert_summary">Jedno powiadomienie o każdej nowej wersji.</string>

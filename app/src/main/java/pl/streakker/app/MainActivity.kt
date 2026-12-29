@@ -109,7 +109,7 @@ internal fun App(store: TrackerStore, account: AccountModel? = null, initialTab:
     TouchProvider(store.tracker) { MilestoneStage { TrackerPages(store, account, initialTab) } }
 }
 
-private enum class TrackerScreen { Tabs, Haptics, Preview, Achievements, BadgePreview }
+private enum class TrackerScreen { Tabs, Haptics, Preview, Achievements, BadgePreview, Updates }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -165,6 +165,7 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?, initialTab
             },
         ) { page ->
             when (page) {
+                TrackerScreen.Updates -> UpdateSettings(close = ::back)
                 TrackerScreen.Achievements -> screens.SaveableStateProvider("achievements") {
                     AchievementPage(tracker.selected, today, preview = if (BuildConfig.DEBUG) { award ->
                         trialBadge = award
@@ -216,9 +217,9 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?, initialTab
                                     go(Tab.Home)
                                 },
                             )
-                            Tab.Settings -> SettingsPage(tracker, haptics, ::update, account, store.reminders) {
-                                screen = TrackerScreen.Haptics
-                            }
+                            Tab.Settings -> SettingsPage(tracker, haptics, ::update, account, store.reminders,
+                                openHaptics = { screen = TrackerScreen.Haptics },
+                                openUpdates = { screen = TrackerScreen.Updates })
                         }
                     }
                 }
