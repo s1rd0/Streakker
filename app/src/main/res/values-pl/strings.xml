@@ -13,6 +13,12 @@
     <string name="update_title">Streakker %1$s</string>
     <string name="update_message">Kanał %1$s · Zobacz, co nowego na GitHubie.</string>
     <string name="update_alert_summary">Jedno powiadomienie o każdej nowej wersji.</string>
+    <string name="update_automatic">Sprawdzanie w tle</string>
+    <string name="update_automatic_summary">Co 12 godzin, gdy masz dostęp do internetu.</string>
+    <string name="update_manual_only">Wersję możesz sprawdzić ręcznie.</string>
+    <string name="update_alerts">Powiadomienia</string>
+    <string name="update_ask">Zezwól na alerty o nowych wersjach.</string>
+    <string name="update_blocked">Dotknij, aby zezwolić w ustawieniach Androida.</string>
 
     <!-- Home screen widget -->
     <string name="add_counter">Dodaj licznik</string>

@@ -13,6 +13,12 @@
     <string name="update_title">Streakker %1$s</string>
     <string name="update_message">%1$s channel · See what’s new on GitHub.</string>
     <string name="update_alert_summary">One notification per new version.</string>
+    <string name="update_automatic">Background checks</string>
+    <string name="update_automatic_summary">Check GitHub every 12 hours when online.</string>
+    <string name="update_manual_only">Check manually whenever you like.</string>
+    <string name="update_alerts">Update notifications</string>
+    <string name="update_ask">Allow notifications for new versions.</string>
+    <string name="update_blocked">Tap to allow notifications in Android settings.</string>
 
     <!-- Home screen widget -->
     <string name="add_counter">Add counter</string>

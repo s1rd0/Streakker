@@ -45,4 +45,22 @@ class UpdateSettingsTest {
         ui.onNodeWithContentDescription(ui.activity.inLanguage("pl").getString(R.string.back_to_settings)).performClick()
         ui.onNodeWithTag("updates-section").assertIsDisplayed()
     }
+
+    @Test fun mutingAlertsLeavesChecksOnAndSwitchingToManualDoesNotForgetTheChoice() {
+        var automatic by mutableStateOf(true)
+        var notify by mutableStateOf(true)
+        ui.setContent {
+            TestLocale("en") {
+                TouchProvider(Tracker(haptics = false, reduceMotion = true)) {
+                    UpdateSwitches(automatic, notify, R.string.update_alert_summary,
+                        { automatic = it }, { notify = it })
+                }
+            }
+        }
+        ui.onNodeWithTag("updates-notifications").assertIsOn().performClick().assertIsOff()
+        ui.onNodeWithTag("updates-auto").assertIsOn().performClick().assertIsOff()
+        ui.onNodeWithTag("updates-notifications").assertDoesNotExist()
+        ui.onNodeWithTag("updates-auto").performClick().assertIsOn()
+        ui.onNodeWithTag("updates-notifications").assertIsOff()
+    }
 }

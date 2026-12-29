@@ -62,6 +62,7 @@ internal fun UpdateSettings(close: () -> Unit) {
                     if (state.automatic) scope.launch { store.check(background = false) }
                 }
             }
+            UpdateOptions(updates, state)
         }
     }
 }
