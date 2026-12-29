@@ -20,6 +20,12 @@ def api(path, method="GET", **data):
     ))
 
 
+def display(version):
+    number, suffix = version.split("-")
+    tier, index = suffix.split(".")
+    return f"{number} {tier.title()} {index}"
+
+
 def notes(build, digest):
     tag = "v" + build.name
     preview = build.tier != "Stable"
@@ -31,12 +37,14 @@ def notes(build, digest):
         f'<img src="https://raw.githubusercontent.com/{REPO}/{tag}/docs/streakker-light.svg" width="220" alt="Streakker">',
         '</picture></p>',
         '',
-        f"**[Download Streakker {build.name} for Android 8.0+]({WEB}/releases/download/{tag}/{APK.name})**"
+        f"**[Download Streakker {display(build.name)} for Android 8.0+]({WEB}/releases/download/{tag}/{APK.name})**"
         f" · [English guide]({guide}/guide.md) · [Instrukcja po polsku]({guide}/guide.pl.md)",
         '',
     ]
     if preview:
         text += [f"**{build.tier} preview.** This build may have bugs. Switching to Stable will offer an update only when its build number is higher.", ""]
+    else:
+        text += ["This preview passed the full Stable test suite. You may still encounter bugs.", ""]
     info = Path("docs/releases", build.name + ".md")
     if info.exists():
         text += [info.read_text(encoding="utf-8").strip(), ""]
@@ -53,7 +61,8 @@ def notes(build, digest):
 
 def release(build, sha, digest):
     tag = "v" + build.name
-    preview = build.tier != "Stable"
+    # Stable is a testing channel. Its current Alpha and Beta releases are prereleases too.
+    preview = "-" in build.name
     found = [r for r in api("releases?per_page=30") if r["tag_name"] == tag]
     if found:
         result, = found
@@ -61,7 +70,7 @@ def release(build, sha, digest):
             raise RuntimeError("The tag is already in use for a different build")
     else:
         result = api("releases", "POST", tag_name=tag, target_commitish=sha,
-                     name="Streakker " + build.name, draft=True, prerelease=preview,
+                     name="Streakker " + display(build.name), draft=True, prerelease=preview,
                      body=notes(build, digest))
     rid = result["id"]
     if result["draft"] and not result["assets"]:

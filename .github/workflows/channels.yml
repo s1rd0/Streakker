@@ -16,6 +16,9 @@ on:
 permissions:
   contents: read
 
+env:
+  STABLE_STAGE: ${{ vars.STABLE_STAGE }}
+
 # Keep the plan and the eventual promotion in the same serialized run.
 concurrency:
   group: streakker-channels

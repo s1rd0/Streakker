@@ -8,6 +8,7 @@ BASE = "v1.9.3"
 BASE_CODE = 14
 NIGHTLY_CHANGES = 3
 STABLE_CHANGES = 9
+STABLE_TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta)\.([1-9]\d*))?")
 APP = ("app/src/main", "app/build.gradle.kts", "build.gradle.kts", "settings.gradle.kts",
        "gradle.properties", "gradle/wrapper", "gradle/libs.versions.toml")
 
@@ -28,17 +29,24 @@ class Plan:
     name: str
 
 
-def plan(revision, nightly_gap, stable_gap, previous):
+def plan(revision, nightly_gap, stable_gap, previous, stage="alpha"):
     if not 0 <= nightly_gap <= stable_gap <= revision:
         raise ValueError("Check ancestry of the three channels")
-    match = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", previous)
+    match = STABLE_TAG.fullmatch(previous)
     if not match:
         raise ValueError("Stable must have a version tag")
-    major, minor, patch = map(int, match.groups())
-    version = "1.10.0" if previous == BASE else f"{major}.{minor}.{patch+1}"
+    major, minor, patch = map(int, match.groups()[:3])
+    old_stage, old_number = match.groups()[3:]
+    if stage not in ("alpha", "beta") or (old_stage == "beta" and stage == "alpha"):
+        raise ValueError("Keep the current stage or advance from alpha to beta")
+    if old_stage:
+        version = f"{major}.{minor}.{patch}"
+    else:
+        version = "1.10.0" if previous == BASE else f"{major}.{minor}.{patch+1}"
     code = BASE_CODE + revision
     if stable_gap >= STABLE_CHANGES:
-        return Plan("Stable", code, version)
+        serial = int(old_number) + 1 if old_stage == stage else 1
+        return Plan("Stable", code, f"{version}-{stage}.{serial}")
     tier = "Nightly" if nightly_gap >= NIGHTLY_CHANGES else "Master"
     return Plan(tier, code, f"{version}-{tier.lower()}.{code}")
 
@@ -46,8 +54,9 @@ def plan(revision, nightly_gap, stable_gap, previous):
 def candidate():
     git("merge-base", "--is-ancestor", "origin/Stable", "origin/Nightly")
     tags = git("tag", "--points-at", "origin/Stable").splitlines()
-    stable, = [v for v in tags if re.fullmatch(r"v\d+\.\d+\.\d+", v)]
-    return plan(changes(BASE), changes("origin/Nightly"), changes("origin/Stable"), stable)
+    stable, = [v for v in tags if STABLE_TAG.fullmatch(v)]
+    stage = os.environ.get("STABLE_STAGE") or ("beta" if "-beta." in stable else "alpha")
+    return plan(changes(BASE), changes("origin/Nightly"), changes("origin/Stable"), stable, stage)
 
 
 if __name__ == "__main__":

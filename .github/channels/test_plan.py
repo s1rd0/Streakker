@@ -1,5 +1,4 @@
 import os
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,9 +12,15 @@ class Channels(unittest.TestCase):
         self.assertEqual(plan(1, 1, 1, "v1.9.3"), Plan("Master", 15, "1.10.0-master.15"))
         self.assertEqual(plan(3, 3, 3, "v1.9.3"), Plan("Nightly", 17, "1.10.0-nightly.17"))
         self.assertEqual(plan(8, 2, 8, "v1.9.3").tier, "Master")
-        self.assertEqual(plan(9, 3, 9, "v1.9.3"), Plan("Stable", 23, "1.10.0"))
-        self.assertEqual(plan(10, 1, 1, "v1.10.0"), Plan("Master", 24, "1.10.1-master.24"))
-        self.assertEqual(plan(21, 4, 12, "v1.10.0"), Plan("Stable", 35, "1.10.1"))
+        self.assertEqual(plan(9, 3, 9, "v1.9.3"), Plan("Stable", 23, "1.10.0-alpha.1"))
+        self.assertEqual(plan(10, 1, 1, "v1.10.0-alpha.1"), Plan("Master", 24, "1.10.0-master.24"))
+        self.assertEqual(plan(21, 4, 12, "v1.10.0-alpha.1"), Plan("Stable", 35, "1.10.0-alpha.2"))
+
+    def test_beta_starts_at_one_and_cannot_revert_silently(self):
+        self.assertEqual(plan(18, 3, 9, "v1.10.0-alpha.3", "beta").name, "1.10.0-beta.1")
+        self.assertEqual(plan(27, 3, 9, "v1.10.0-beta.1", "beta").name, "1.10.0-beta.2")
+        with self.assertRaises(ValueError):
+            plan(36, 3, 9, "v1.10.0-beta.2", "alpha")
 
     def test_reject_unknown_base_or_divergent_branches(self):
         with self.assertRaises(ValueError):
@@ -62,9 +67,9 @@ class Channels(unittest.TestCase):
                         git("update-ref", "refs/remotes/origin/Nightly", "HEAD")
                     else:
                         self.assertEqual(build.tier, "Master")
-                git("tag", "v1.10.0")
+                git("tag", "v1.10.0-alpha.1")
                 git("update-ref", "refs/remotes/origin/Stable", "HEAD")
                 commit("app/build.gradle.kts")
-                self.assertEqual(candidate().name, "1.10.1-master.24")
+                self.assertEqual(candidate().name, "1.10.0-master.24")
             finally:
                 os.chdir(original)
