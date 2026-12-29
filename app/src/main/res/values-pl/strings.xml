@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- Aktualizacje aplikacji -->
+    <string name="updates">Aktualizacje</string>
+    <string name="update_title">Streakker %1$s</string>
+    <string name="update_message">Kanał %1$s · Zobacz, co nowego na GitHubie.</string>
+    <string name="update_alert_summary">Jedno powiadomienie o każdej nowej wersji.</string>
+
     <!-- Home screen widget -->
     <string name="add_counter">Dodaj licznik</string>
     <string name="add_streak_counter">Dodaj licznik serii</string>

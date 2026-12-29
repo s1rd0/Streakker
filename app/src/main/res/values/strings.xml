@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!-- App updates -->
+    <string name="updates">Updates</string>
+    <string name="update_title">Streakker %1$s</string>
+    <string name="update_message">%1$s channel · See what’s new on GitHub.</string>
+    <string name="update_alert_summary">One notification per new version.</string>
+
     <!-- Home screen widget -->
     <string name="add_counter">Add counter</string>
     <string name="add_streak_counter">Add streak counter</string>
