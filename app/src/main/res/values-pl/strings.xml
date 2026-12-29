@@ -4,11 +4,24 @@
     <!-- Aktualizacje aplikacji -->
     <string name="updates">Aktualizacje</string>
     <string name="update_channel">Kanał aktualizacji</string>
-    <string name="update_stable">Wersje Alpha i Beta po pełnych testach.</string>
-    <string name="update_nightly">Kilka zmian po podstawowych testach.</string>
-    <string name="update_master">Każda zmiana. Możliwe częstsze błędy.</string>
+    <string name="update_stable">Alpha i Beta po pełnych testach.</string>
+    <string name="update_nightly">Kilka zmian po krótkich testach.</string>
+    <string name="update_master">Każda zmiana. Możliwe błędy.</string>
     <string name="update_version">Streakker %1$s</string>
     <string name="update_available">Dostępna wersja %1$s</string>
+    <string name="update_check">Sprawdź teraz</string>
+    <string name="update_checking">Sprawdzam…</string>
+    <string name="update_current">Masz najnowszą wersję</string>
+    <string name="update_newer">Masz nowszą wersję niż w %1$s.</string>
+    <string name="update_waiting">Sprawdzam kanał %1$s…</string>
+    <string name="update_unchecked">Kanał %1$s nie był jeszcze sprawdzany.</string>
+    <string name="update_checked">Ostatnio sprawdzono %1$s</string>
+    <string name="update_offline">Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="update_limit">Osiągnięto limit zapytań GitHuba. Spróbuj później.</string>
+    <string name="update_unavailable">Nie udało się sprawdzić aktualizacji. Spróbuj później.</string>
+    <string name="update_download">Pobierz APK</string>
+    <string name="update_notes">Co nowego</string>
+    <string name="update_no_browser">Brak aplikacji do otwarcia tego linku.</string>
     <string name="update_setting">%1$s · %2$s</string>
     <string name="update_title">Streakker %1$s</string>
     <string name="update_message">Kanał %1$s · Zobacz, co nowego na GitHubie.</string>

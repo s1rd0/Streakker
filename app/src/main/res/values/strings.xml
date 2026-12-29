@@ -4,11 +4,24 @@
     <!-- App updates -->
     <string name="updates">Updates</string>
     <string name="update_channel">Update channel</string>
-    <string name="update_stable">Alpha and Beta releases after full testing.</string>
-    <string name="update_nightly">A few changes at a time, with basic tests.</string>
-    <string name="update_master">Every change. Expect more bugs.</string>
+    <string name="update_stable">Fully tested Alpha and Beta builds.</string>
+    <string name="update_nightly">Small batches with basic tests.</string>
+    <string name="update_master">Every change. Bugs are more likely.</string>
     <string name="update_version">Streakker %1$s</string>
     <string name="update_available">%1$s available</string>
+    <string name="update_check">Check now</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_current">You’re up to date</string>
+    <string name="update_newer">You’re ahead of %1$s.</string>
+    <string name="update_waiting">Checking %1$s…</string>
+    <string name="update_unchecked">No checks yet for %1$s.</string>
+    <string name="update_checked">Last checked %1$s</string>
+    <string name="update_offline">Check your connection and try again.</string>
+    <string name="update_limit">GitHub’s request limit was reached. Try again later.</string>
+    <string name="update_unavailable">Couldn’t check for updates. Try again later.</string>
+    <string name="update_download">Download APK</string>
+    <string name="update_notes">What’s new</string>
+    <string name="update_no_browser">No app can open this link.</string>
     <string name="update_setting">%1$s · %2$s</string>
     <string name="update_title">Streakker %1$s</string>
     <string name="update_message">%1$s channel · See what’s new on GitHub.</string>

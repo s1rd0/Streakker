@@ -1,9 +1,9 @@
 package pl.streakker.app
 
 import android.Manifest
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -40,7 +40,7 @@ internal fun UpdateOptions(updates: AppUpdates, state: UpdateState) {
     UpdateSwitches(state.automatic, state.notify && allowed, explanation, updates::automatic) { enable ->
         when {
             !enable || allowed -> store.notifications(enable)
-            ask && Build.VERSION.SDK_INT >= 33 -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            ask -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             else -> settings.launch(alerts.settingsIntent())
         }
     }
@@ -48,7 +48,7 @@ internal fun UpdateOptions(updates: AppUpdates, state: UpdateState) {
 
 @Composable
 internal fun UpdateSwitches(
-    automatic: Boolean, notify: Boolean, alertText: Int,
+    automatic: Boolean, notify: Boolean, @StringRes alertText: Int,
     setAutomatic: (Boolean) -> Unit, setNotifications: (Boolean) -> Unit,
 ) {
     val touch = LocalTouch.current

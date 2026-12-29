@@ -63,4 +63,49 @@ class UpdateSettingsTest {
         ui.onNodeWithTag("updates-auto").performClick().assertIsOn()
         ui.onNodeWithTag("updates-notifications").assertIsOff()
     }
+
+    @Test fun manualChecksWorkWithAutomaticChecksOffAndNeverOfferDowngrades() {
+        val installed = AppRelease.parse("1.10.0-master.24", 24)!!
+        var state by mutableStateOf(UpdateState(automatic = false))
+        var checks = 0
+        ui.setContent {
+            TestLocale("pl") {
+                TouchProvider(Tracker(haptics = false)) {
+                    UpdateStatus(installed, state, check = { checks++ })
+                }
+            }
+        }
+        ui.onNodeWithText("Sprawdź teraz").performClick()
+        assertEquals(1, checks)
+        ui.runOnIdle { state = state.copy(checking = true) }
+        ui.onNodeWithText("Sprawdzam…").assertIsNotEnabled()
+        ui.runOnIdle { state = state.copy(checking = false, issue = UpdateIssue.Connection) }
+        ui.onNodeWithText("Sprawdź połączenie", substring = true).assertIsDisplayed()
+        ui.runOnIdle { state = state.copy(issue = null, latest = AppRelease.parse("1.10.0-alpha.1", 23)) }
+        ui.onNodeWithText("Masz nowszą wersję", substring = true).assertIsDisplayed()
+        ui.onNodeWithText("Pobierz APK").assertDoesNotExist()
+        ui.runOnIdle { state = state.copy(channel = UpdateChannel.Master, latest = installed) }
+        ui.onNodeWithText("Masz najnowszą wersję").assertIsDisplayed()
+        ui.onNodeWithText("Pobierz APK").assertDoesNotExist()
+    }
+
+    @Test fun availableBuildLinksToItsOwnSignedApkAndNotesOnlyOnTap() {
+        val installed = AppRelease.parse("1.9.3", 14)!!
+        val latest = AppRelease.parse("1.10.0-alpha.1", 23)!!
+        val state = UpdateState(latest = latest, checkedAt = System.currentTimeMillis())
+        val opened = mutableListOf<String>()
+        ui.setContent {
+            TestLocale("en") {
+                TouchProvider(Tracker(haptics = false)) {
+                    UpdateStatus(installed, state, check = {}, open = { opened.add(it) })
+                }
+            }
+        }
+        ui.onNodeWithText("1.10.0 Alpha 1 available").assertIsDisplayed()
+        ui.onNodeWithText("Last checked", substring = true).assertIsDisplayed()
+        assertTrue(opened.isEmpty())
+        ui.onNodeWithText("What’s new").performClick()
+        ui.onNodeWithText("Download APK").performClick()
+        assertEquals(listOf(latest.page, latest.download), opened)
+    }
 }

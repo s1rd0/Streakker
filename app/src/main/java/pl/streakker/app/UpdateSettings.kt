@@ -53,9 +53,9 @@ internal fun UpdateSettings(close: () -> Unit) {
         DetailHeader(stringResource(R.string.updates), stringResource(R.string.back_to_settings), close)
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(20.dp, 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.fillMaxWidth().background(Panel, card).padding(18.dp)) {
-                InstalledVersion(store.installed)
-            }
+            UpdateStatus(store.installed, state, check = {
+                scope.launch { store.check(background = false) }
+            })
             ChannelPicker(state.channel) { option ->
                 if (state.channel != option) {
                     store.select(option)
@@ -75,7 +75,7 @@ internal fun InstalledVersion(installed: AppRelease) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.update_version, installed.number),
-                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-.5).sp)
+                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.sp)
             installed.stage?.let {
                 Text(it, color = Ember, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                     modifier = Modifier.background(Ember.copy(alpha = .12f), CircleShape).padding(10.dp, 4.dp))
