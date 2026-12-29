@@ -6,8 +6,13 @@ export ANDROID_SERIAL=emulator-5554
 image='system-images;android-37.0;default;x86_64'
 sdkmanager --install 'emulator' "$image" >/dev/null
 sudo chown "$(id -u)" /dev/kvm
-echo no | avdmanager create avd --name test37 --package "$image" --device pixel_6
-cat >> "$HOME/.android/avd/test37.avd/config.ini" <<'EOF'
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd="$ANDROID_AVD_HOME/test37.avd"
+echo no | avdmanager create avd --name test37 --package "$image" --device pixel_6 --path "$avd"
+test -f "$avd/config.ini"
+sed -i -E '/^hw\.(lcd\.(width|height|density)|keyboard|vibrator)\s*=/d' "$avd/config.ini"
+cat >> "$avd/config.ini" <<'EOF'
 hw.lcd.width=1080
 hw.lcd.height=2340
 hw.lcd.density=440
@@ -23,7 +28,10 @@ for _ in {1..100}; do
   if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
   sleep 3
 done
-[[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]]; then
+  tail -60 "$RUNNER_TEMP/emulator.log"
+  exit 1
+fi
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell settings put system screen_off_timeout 1800000
