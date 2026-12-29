@@ -46,7 +46,13 @@ jobs:
       - name: Prepare the Android SDK
         run: |
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
-          sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0' >/dev/null
+          sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)
+          test -x "$sdkmanager"
+          dirname "$sdkmanager" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          if [[ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" || ! -d "$ANDROID_HOME/build-tools/36.0.0" ]]; then
+            "$sdkmanager" --install 'platforms;android-37.0' 'build-tools;36.0.0' >/dev/null
+          fi
       - name: Run unit tests and build the unsigned APK
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -100,7 +106,7 @@ jobs:
           CODE: ${{ needs.build.outputs.code }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          sdkmanager --install 'build-tools;36.0.0' >/dev/null
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
           echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging app-release-unsigned.apk > badging
           grep -F "package: name='pl.streakker.app' versionCode='$CODE' versionName='$VERSION'" badging
