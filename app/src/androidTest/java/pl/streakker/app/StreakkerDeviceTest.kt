@@ -376,6 +376,26 @@ class StreakkerDeviceTest {
         ui.onNodeWithText("Seria 0").assertIsNotDisplayed()
     }
 
+    @Test fun verticalFlickAfterExploringSidewaysScrollsTheListInsteadOfChangingTabs() {
+        val habits = List(12) { Habit("Seria $it") }
+        ui.runOnIdle { store.save(Tracker(habits, haptics = false, reduceMotion = true)) }
+        ui.onNodeWithText("Serie").performClick()
+        val slop = android.view.ViewConfiguration.get(ui.activity).scaledTouchSlop.toFloat()
+        ui.onNodeWithText("Seria 1").performTouchInput {
+            down(Offset(width * .72f, center.y))
+            advanceEventTime(300)
+            repeat(24) { moveBy(Offset(-.02f * width, .1f * slop), 36) }
+            advanceEventTime(180)
+            // Reverse the small downward drift and cross the starting row again at speed.
+            repeat(4) { moveBy(Offset(0f, -.7f * slop), 10) }
+            repeat(17) { moveBy(Offset(0f, -slop), 15) }
+            up()
+        }
+        ui.onNode(hasText("Serie") and hasClickAction()).assertIsSelected()
+        ui.onNodeWithText("Seria 0").assertIsNotDisplayed()
+        assertEquals(habits.first().id, store.read().selectedId)
+    }
+
     @Test fun calendarCapturesHorizontalDragsUntilRelease() {
         ui.runOnIdle { store.save(store.tracker.copy(reduceMotion = false)) }
         val calendar = ui.onNodeWithContentDescription("Historia serii")

@@ -31,8 +31,10 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+import kotlin.math.sign
 
 
 internal class TouchFeedback(
@@ -60,6 +62,15 @@ internal fun TouchProvider(tracker: Tracker, content: @Composable () -> Unit) {
 
 private const val PRESS_SETTLE_MS = 180L
 
+// Compose resumes a drag from the original down. After a change of direction, old
+// sideways travel must not turn a new vertical flick into a page swipe.
+private fun Velocity.isFlick(delta: Offset, slop: Float): Boolean {
+    val vertical = abs(y) >= abs(x)
+    val speed = if (vertical) y else x
+    val travel = if (vertical) delta.y else delta.x
+    return abs(speed) > 45f * slop && travel * sign(speed) > 1.5f * slop
+}
+
 /** Only take a drag after a quiet press. Keep the system's normal scroll threshold otherwise. */
 private suspend fun AwaitPointerEventScope.followPress(
     down: PointerInputChange, retainOnHold: Boolean, update: (Offset, Float) -> Unit,
@@ -85,10 +96,7 @@ private suspend fun AwaitPointerEventScope.followPress(
         if (velocity != null && settled && (exploring || distance >= slop)) {
             // Let the list or pager pick up a deliberate pull or flick without another down.
             if (abs(delta.y) > pullLimit) return
-            if (distance > 1.5f * slop) {
-                val v = velocity.calculateVelocity()
-                if (maxOf(abs(v.x), abs(v.y)) > 45f * slop) return
-            }
+            if (velocity.calculateVelocity().isFlick(delta, slop)) return
             // Cancel the pending click even if the finger later returns to its starting point.
             exploring = true
             finger.consume()
