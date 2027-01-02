@@ -329,6 +329,53 @@ class StreakkerDeviceTest {
         assertTrue(store.read().selected.days.isEmpty())
     }
 
+    @Test fun theTabBarStillScrubsAfterAHold() {
+        ui.onNodeWithTag("tab-bar").performTouchInput {
+            down(Offset(width * .16f, center.y))
+            advanceEventTime(350)
+            repeat(32) { moveBy(Offset(width * .021f, 0f), 38) }
+            up()
+        }
+        ui.onNodeWithTag("haptics-section").assertIsDisplayed()
+    }
+
+    @Test fun movingAcrossAHeldSwitchDoesNotToggleScrollOrChangeTabs() {
+        ui.onNodeWithText("Ustawienia").performClick()
+        val row = ui.onNodeWithText("Ogranicz ruch").assertIsOn()
+        val reference = ui.onNodeWithTag("haptics-section")
+        val before = reference.fetchSemanticsNode().boundsInRoot
+        row.performTouchInput {
+            down(center)
+            advanceEventTime(280)
+            repeat(16) { moveBy(Offset(width * .012f, -height * .02f), 32) }
+            up()
+        }
+        row.assertIsOn()
+        assertEquals(before, reference.fetchSemanticsNode().boundsInRoot)
+        ui.onNode(hasText("Ustawienia") and hasClickAction()).assertIsSelected()
+        row.performTouchInput { click() }
+        row.assertIsOff()
+    }
+
+    @Test fun inspectingAStreakRowLeavesTheListAndSelectionAlone() {
+        val habits = List(12) { Habit("Seria $it") }
+        ui.runOnIdle { store.save(Tracker(habits, haptics = false, reduceMotion = true)) }
+        ui.onNodeWithText("Serie").performClick()
+        val row = ui.onNodeWithText("Seria 1")
+        val before = row.fetchSemanticsNode().boundsInRoot
+        row.performTouchInput {
+            down(center)
+            advanceEventTime(280)
+            repeat(8) { moveBy(Offset(0f, -height * .022f), 28) }
+            up()
+        }
+        assertEquals(before, row.fetchSemanticsNode().boundsInRoot)
+        assertEquals(habits.first().id, store.read().selectedId)
+        ui.onNode(hasText("Serie") and hasClickAction()).assertIsSelected()
+        row.performTouchInput { swipe(center, center.copy(y = -height * 1.2f), 250) }
+        ui.onNodeWithText("Seria 0").assertIsNotDisplayed()
+    }
+
     @Test fun calendarCapturesHorizontalDragsUntilRelease() {
         ui.runOnIdle { store.save(store.tracker.copy(reduceMotion = false)) }
         val calendar = ui.onNodeWithContentDescription("Historia serii")
@@ -349,26 +396,72 @@ class StreakkerDeviceTest {
         ui.onNodeWithContentDescription("Dodaj serię").assertIsDisplayed()
     }
 
-    @Test fun calendarHoldKeepsTheFlameAnimating() {
-        val calendar = ui.onNodeWithContentDescription("Historia serii")
+    private fun assertFlameAnimatesInPlace() {
         val flame = ui.onNodeWithTag("flame")
-        ui.mainClock.autoAdvance = false
+        val bounds = flame.fetchSemanticsNode().boundsInRoot
+        val first = flame.captureToImage().asAndroidBitmap()
+        // FireRitual reads uptime, independent of the Compose test clock.
+        SystemClock.sleep(340L)
+        ui.mainClock.advanceTimeBy(340L)
+        val second = flame.captureToImage().asAndroidBitmap()
+        assertEquals("The page itself must stay still", bounds, flame.fetchSemanticsNode().boundsInRoot)
+        assertFalse("A stationary finger froze the visible flame", first.sameAs(second))
+        ui.onNodeWithTag("charge").assertDoesNotExist()
+    }
+
+    @Test fun calendarHoldKeepsTheFlameAnimating() = withMotion {
+        val calendar = ui.onNodeWithContentDescription("Historia serii")
+        calendar.performTouchInput { down(center) }
         try {
-            ui.runOnIdle { store.save(store.tracker.copy(reduceMotion = false)) }
-            ui.mainClock.advanceTimeBy(180L)
-            calendar.performTouchInput { down(center) }
             ui.mainClock.advanceTimeBy(170L)
-            val first = flame.captureToImage().asAndroidBitmap()
-            // FireRitual reads uptime, independent of the Compose test clock.
-            SystemClock.sleep(340L)
-            ui.mainClock.advanceTimeBy(340L)
-            val second = flame.captureToImage().asAndroidBitmap()
-            calendar.performTouchInput { cancel() }
-            ui.mainClock.advanceTimeBy(120L)
-            assertFalse("Holding the calendar froze Start", first.sameAs(second))
+            assertFlameAnimatesInPlace()
         } finally {
-            ui.mainClock.autoAdvance = true
+            calendar.performTouchInput { cancel() }
         }
+        ui.mainClock.advanceTimeBy(120L)
+        ui.onNodeWithText("Start").assertIsSelected()
+    }
+
+    @Test fun pausingAPartialTabSwipeKeepsTheVisibleFlameAlive() = withMotion {
+        val pages = ui.onNodeWithTag("tab-pages")
+        val flame = ui.onNodeWithTag("flame")
+        val start = flame.fetchSemanticsNode().boundsInRoot.center.x
+        pages.performTouchInput {
+            down(Offset(width * .86f, height * .21f))
+            moveBy(Offset(-width * .2f, 0f), 140)
+        }
+        try {
+            ui.mainClock.advanceTimeBy(180L)
+            val paused = flame.fetchSemanticsNode().boundsInRoot
+            assertTrue("Start must actually be partway off screen", paused.center.x < start * .85f)
+            flame.performSemanticsAction(SemanticsActions.OnClick)
+            assertFlameAnimatesInPlace()
+        } finally {
+            pages.performTouchInput { cancel() }
+        }
+        ui.mainClock.advanceTimeBy(800L)
+        ui.onNodeWithText("Start").assertIsSelected()
+        assertTrue(store.read().selected.days.isEmpty())
+    }
+
+    @Test fun litFlameIsAlreadyMovingWhenSwipingBackToStart() = withMotion {
+        ui.runOnIdle { store.save(store.tracker.mark(store.tracker.selectedId, LocalDate.now())) }
+        ui.onNodeWithText("Serie").performClick()
+        ui.mainClock.advanceTimeBy(900L)
+        val pages = ui.onNodeWithTag("tab-pages")
+        ui.onNodeWithTag("flame").assertDoesNotExist()
+        pages.performTouchInput {
+            down(Offset(width * .08f, height * .8f))
+            moveBy(Offset(width * .78f, 0f), 250)
+        }
+        try {
+            ui.mainClock.advanceTimeBy(180L)
+            ui.onNodeWithTag("flame").assertIsNotEnabled()
+            assertFlameAnimatesInPlace()
+        } finally {
+            pages.performTouchInput { up() }
+        }
+        ui.mainClock.advanceTimeBy(900L)
         ui.onNodeWithText("Start").assertIsSelected()
     }
 

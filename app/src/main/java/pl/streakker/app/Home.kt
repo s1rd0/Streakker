@@ -54,7 +54,7 @@ internal fun MiniFire(height: Int, lit: Boolean = true, honors: Honors = Honors.
 
 @Composable
 internal fun Home(
-    habit: Habit, today: LocalDate, tracker: Tracker, active: Boolean, motion: Boolean,
+    habit: Habit, today: LocalDate, tracker: Tracker, active: Boolean, animateFlame: Boolean, motion: Boolean,
     haptics: FireHaptics, openHistory: () -> Unit, openAchievements: () -> Unit,
     selectHabit: () -> Unit, complete: () -> Milestone?,
     onCalendarHold: (Boolean) -> Unit = {},
@@ -122,7 +122,7 @@ internal fun Home(
                 today, openHistory, honors)
             FireRitual(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                active = active, motion = motion, haptics = haptics, tracker = tracker,
+                active = active, animateFlame = animateFlame, motion = motion, haptics = haptics, tracker = tracker,
                 name = habit.name, selectHabit = selectHabit, days = days,
                 milestone = pendingBadge ?: upcoming,
                 honors = honors,
@@ -250,7 +250,7 @@ internal fun FirePreview(
 private fun FireRitual(
     modifier: Modifier, active: Boolean, motion: Boolean, haptics: FireHaptics, tracker: Tracker,
     name: String, selectHabit: () -> Unit, days: Int, done: Boolean, complete: () -> Unit, preview: Boolean,
-    honors: Honors, milestone: Milestone?,
+    honors: Honors, milestone: Milestone?, animateFlame: Boolean = active,
 ) {
     var downAt by remember { mutableLongStateOf(-1L) }
     var ignition by remember { mutableLongStateOf(-1L) }
@@ -325,9 +325,10 @@ private fun FireRitual(
             if (active && ignition >= 0) haptics.stopFlame()
         }
     }
-    LaunchedEffect(active, motion, holding, done, ignition, release) {
-        if (!active || !motion || done) release = null
-        if (!active || (!motion && !holding)) return@LaunchedEffect
+    // A partly visible page still draws frames. Only a settled page accepts a hold.
+    LaunchedEffect(animateFlame, motion, holding, done, ignition, release) {
+        if (!animateFlame || !motion || done) release = null
+        if (!animateFlame || (!motion && !holding)) return@LaunchedEffect
         while (true) {
             // Follow every display frame during touch and ignition. Limit the
             // gentle idle motion without adding a delay on top of frame time.

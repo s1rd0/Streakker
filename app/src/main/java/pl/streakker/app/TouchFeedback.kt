@@ -22,11 +22,17 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 
 
 internal class TouchFeedback(
@@ -52,12 +58,52 @@ internal fun TouchProvider(tracker: Tracker, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalTouch provides feedback, content = content)
 }
 
-/** Observe, never consume. The enclosing click, toggle or scroll owns its gesture. */
+private const val PRESS_SETTLE_MS = 180L
+
+/** Only take a drag after a quiet press. Keep the system's normal scroll threshold otherwise. */
+private suspend fun AwaitPointerEventScope.followPress(
+    down: PointerInputChange, retainOnHold: Boolean, update: (Offset, Float) -> Unit,
+) {
+    val slop = viewConfiguration.touchSlop
+    val pullLimit = (size.height * .4f).coerceIn(2.5f * slop, 6f * slop)
+    var anchor = down
+    var exploring = false
+    val velocity = if (retainOnHold && down.type == PointerType.Touch) VelocityTracker() else null
+    velocity?.addPointerInputChange(down)
+    while (true) {
+        val finger = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull() ?: return
+        if (!finger.pressed || finger.id != down.id) return
+        val p = finger.position
+        if (p.x < -slop || p.x > size.width + slop || p.y < -slop || p.y > size.height + slop) return
+
+        // A slow, continuous pan can take longer than the dwell time to cross touch slop.
+        val settled = finger.uptimeMillis - anchor.uptimeMillis >= PRESS_SETTLE_MS
+        if (!settled && (p - anchor.position).getDistance() > slop * .5f) anchor = finger
+        velocity?.addPointerInputChange(finger)
+        val delta = p - down.position
+        val distance = delta.getDistance()
+        if (velocity != null && settled && (exploring || distance >= slop)) {
+            // Let the list or pager pick up a deliberate pull or flick without another down.
+            if (abs(delta.y) > pullLimit) return
+            if (distance > 1.5f * slop) {
+                val v = velocity.calculateVelocity()
+                if (maxOf(abs(v.x), abs(v.y)) > 45f * slop) return
+            }
+            // Cancel the pending click even if the finger later returns to its starting point.
+            exploring = true
+            finger.consume()
+        }
+        update(p, finger.pressure)
+        if (!exploring && awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) return
+    }
+}
+
 internal fun Modifier.touchSurface(
     shape: Shape = CircleShape,
     enabled: Boolean = true,
     light: Boolean = false,
     depth: Float = 1f,
+    retainOnHold: Boolean = true,
 ): Modifier = composed {
     if (!enabled) return@composed this
     val motion = LocalTouch.current.motion
@@ -79,9 +125,9 @@ internal fun Modifier.touchSurface(
             amount.animateTo(0f, spring(dampingRatio = .58f, stiffness = 620f))
         }
     }
-    this.pointerInput(Unit) {
+    this.pointerInput(retainOnHold) {
         awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val down = awaitFirstDown(pass = PointerEventPass.Initial)
             val bounds = size
             fun position(p: Offset, value: Float) {
                 location.value = Offset((p.x / bounds.width.coerceAtLeast(1)).coerceIn(0f,1f),
@@ -92,15 +138,7 @@ internal fun Modifier.touchSurface(
             stamp = SystemClock.uptimeMillis()
             pressed = true
             try {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                    val finger = event.changes.singleOrNull() ?: break
-                    if (!finger.pressed || finger.id != down.id) break
-                    val p = finger.position
-                    if (p.x < 0f || p.x > bounds.width || p.y < 0f || p.y > bounds.height) break
-                    if (finger.isConsumed && (p - down.position).getDistance() > viewConfiguration.touchSlop) break
-                    position(p, finger.pressure)
-                }
+                followPress(down, retainOnHold, ::position)
             } finally { pressed = false }
         }
     }.graphicsLayer {

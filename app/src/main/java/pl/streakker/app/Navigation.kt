@@ -225,7 +225,7 @@ private fun Navigation(selected: Tab, position: () -> Float, enabled: Boolean, s
                     tween(if (motion) 150 else 0), label = "tab tint")
                 val lift by animateFloatAsState(if (active) 1f else 0f,
                     if (motion) spring(dampingRatio = .48f, stiffness = 480f) else snap(), label = "tab lift")
-                Column(Modifier.weight(1f).touchSurface(enabled = enabled, depth = .9f)
+                Column(Modifier.weight(1f).touchSurface(enabled = enabled, depth = .9f, retainOnHold = false)
                     .selectable(selected = tab == selected, enabled = enabled, role = Role.Tab,
                         interactionSource = remember { MutableInteractionSource() }, indication = null) {
                         onSelect(tab, true)

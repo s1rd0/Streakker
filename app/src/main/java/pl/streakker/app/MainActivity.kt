@@ -187,14 +187,16 @@ private fun TrackerPages(store: TrackerStore, account: AccountModel?, initialTab
                     }, close = ::back)
                 }
                 TrackerScreen.Tabs -> screens.SaveableStateProvider("tabs") {
-                    TabDeck(enabled = screen == page && !history, navigationLocked = calendarHeld,
+                    val tabsVisible = screen == page && !history
+                    TabDeck(enabled = tabsVisible, navigationLocked = calendarHeld,
                         initialTab = initialTab) { tab, stationary, go ->
                         when (tab) {
                             Tab.Home -> {
                                 val habit = tracker.selected
                                 key(habit.id, today) {
                                     Home(
-                                        habit = habit, today = today, active = active && stationary, motion = motion,
+                                        habit = habit, today = today, active = active && stationary,
+                                        animateFlame = active && tabsVisible, motion = motion,
                                         tracker = tracker, haptics = haptics,
                                         openHistory = { history = true },
                                         openAchievements = { screen = TrackerScreen.Achievements },
